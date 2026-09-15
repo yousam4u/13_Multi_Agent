@@ -68,8 +68,11 @@ YouDefine Platform은 교육, 콘텐츠, AI 자동화, 지식, 프로젝트를 �
   - Prompt Library
   - Templates
   - YouTube
-- CONTACT (D-19)
-  - 문의하기 (`/contact`) — 메일·카카오톡·텔레그램 3개 채널 바로가기 버튼만 (양식 없음)
+- CONTACT (D-06)
+  - 일반 문의 (`/contact`)
+  - 강의 문의 (`/contact/lecture`)
+  - 프로젝트 문의 (`/contact/project`)
+  - 협업 문의 (`/contact/collaboration`)
 
 ## 5. 관리자 메뉴 (Sidebar 최종안)
 
@@ -91,13 +94,14 @@ PROFILE
   자격사항               /admin/qualifications
   활동·경력              /admin/career        (D-05)
 BUSINESS
+  문의 관리               /admin/inquiries
   정산 관리               /admin/finance
 SYSTEM
   Settings               /admin/settings
 ```
 
 ### Dashboard 구성 (D-07)
-- 카드 7개(D-19: "신규 문의" 카드 제거 — `inquiries` 테이블 폐지): 이번 달 강의 / 예정 강의 / 이번 주 방과후 수업 / SNS 예약 / Agent 실행 / Wiki 문서 / 최근 콘텐츠
+- 카드 8개: 이번 달 강의 / 예정 강의 / 이번 주 방과후 수업 / 신규 문의 / SNS 예약 / Agent 실행 / Wiki 문서 / 최근 콘텐츠
 - 빠른 실행 8개: +강의 등록 / +자격사항 등록 / +콘텐츠 작성 / +SNS 작성 / +Wiki 작성 / +Agent 실행 / AfterSchool Engine 열기 / YouRecall 열기
 - 상단 통합 검색 "Search YouDefine" (대상: 강의·기관·콘텐츠·프로젝트·자격사항·Wiki·Agent). Ctrl+K Command Palette는 Phase 8
 
@@ -190,7 +194,7 @@ SYSTEM
 ### MVP 완료 기준 = ROADMAP Phase 0~3
 - 공개 기본 레이아웃 + 핵심 GNB 페이지 접근 가능 (Phase 2)
 - Supabase 연결, 관리자 로그인, 보호 라우트, redirect 복귀, Dashboard (Phase 1)
-- 자격사항 / 기관 / 강의 / 활동·경력 CRUD (Phase 3), 문의하기 채널 링크 3종 연결 (Phase 2, D-19)
+- 자격사항 / 기관 / 강의 / 활동·경력 CRUD, 문의 접수 (Phase 3)
 - RLS 적용, public 데이터가 공개 페이지에 반영 (Phase 3)
 
 각 Phase의 세부 완료 기준은 ROADMAP.md를 따른다.

@@ -102,7 +102,7 @@ src/
 /solutions        /solutions/{automation|instructor|agent|notion-system|content-automation|workflow|custom-ai}
 /projects         /projects/{youdefine-ai-os|afterschool-engine|yourecall|ai-education-lab|publishing|experiments}
 /insights         /insights/{blog|trends|tutorials|guides|prompts|templates|youtube}   상세: /insights/{type}/[slug]
-/contact          메일·카카오톡·텔레그램 3개 채널 바로가기 버튼만 (양식 없음, D-19) — 하위 라우트 없음
+/contact          /contact/{lecture|project|collaboration}
 ```
 - `/education/*` 슬러그 8종 = `lectures.category` 값 (D-08)
 - `/projects/afterschool-engine`, `/projects/yourecall`은 소개 페이지. 실제 앱은 외부
@@ -120,6 +120,7 @@ src/
 /admin/social              /dashboard /create /calendar /queue /accounts /templates /history
 /admin/agents              /[agent_id] /workflows /runs /logs /tools /models
 /admin/knowledge           /wiki /wiki/[slug] /search /documents /entities /prompts /projects
+/admin/inquiries           /lecture /project /collaboration
 /admin/finance
 /admin/settings            /profile /users /security /integrations /api /notifications
 ```
@@ -141,14 +142,10 @@ Session Check
              +-- else  -> 403
 ```
 
-PUBLIC 메뉴의 "Control Center" 항목은 로그인 여부와 무관하게 항상 노출한다(D-18). 로그아웃 상태에서 클릭하면 위 흐름을 그대로 타고 `/admin/login?redirect=/admin`으로 이동한다 — 메뉴 노출과 인증은 별도 분기 없이 이 흐름 하나로 처리한다.
-
 ## 7. 외부 앱 연결 (D-03·D-04)
 코드에 로컬 경로를 하드코딩하지 않는다. Control Center는 앱당 런처 페이지 1개만 가진다(외부 URL 새 탭 + 상태 카드).
 
-도메인 확정(D-17, 2026-09-16): `youdefine.kr` 구매 완료. 서브도메인 — AfterSchool Engine = `school.youdefine.kr`, YouRecall = `yourecall.youdefine.kr`.
-
-로컬 개발 환경변수:
+환경변수:
 ```env
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_SUPABASE_URL=
@@ -158,22 +155,8 @@ AFTERSCHOOL_APP_URL=http://localhost:3001
 YOURECALL_APP_URL=http://localhost:3002
 ```
 
-운영 환경변수(도메인 확정 반영, D-17):
-```env
-NEXT_PUBLIC_SITE_URL=https://youdefine.kr
-AFTERSCHOOL_APP_URL=https://school.youdefine.kr
-YOURECALL_APP_URL=https://yourecall.youdefine.kr
-```
-
-**주의**: 서브도메인은 이름만 확정된 상태다 — 두 앱이 실제로 그 주소에 배포·DNS 연결되기 전까지는 로컬 URL을 계속 쓴다(O-02, ROADMAP Phase 4에서 전환). 공통 Auth/SSO/API는 ROADMAP Phase 8.
+운영 환경에서는 실제 배포 URL로 교체한다(O-02). 공통 Auth/SSO/API는 ROADMAP Phase 8.
 같은 Supabase 프로젝트(`auth.users`)를 쓰므로 SSO 전환 비용이 낮다.
-
-문의하기 채널 링크(D-19, DB 불필요 — 정적 값):
-```env
-NEXT_PUBLIC_CONTACT_EMAIL=
-NEXT_PUBLIC_CONTACT_KAKAO_URL=
-NEXT_PUBLIC_CONTACT_TELEGRAM_URL=
-```
 
 ## 8. 데이터 통합 원칙
 모든 DB를 하나로 강제 통합하지 않는다.

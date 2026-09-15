@@ -22,15 +22,12 @@
 | D-14 | Supabase 프로젝트 | 신규 vs 기존 | **기존 `AfterSchool-Pro`(arhykgctsixmgtvntlrj, ACTIVE) 재사용.** 이유: ① 계정에 활성 프로젝트가 이미 2개(무료 플랜 한도)라 신규 생성 시 하나를 일시정지해야 함 ② 같은 `auth.users`를 쓰면 Phase 8 "공통 Auth/SSO"가 자동 해결 ③ 대시보드 1개로 관리. 테이블명 충돌 없음(기존: schools, students, attendance, class_sessions… / 신규: profiles, institutions, lectures…). 도메인 분리는 RLS + 테이블 prefix 없이 이름으로 구분. 나중에 분리가 필요하면 `pg_dump`로 플랫폼 테이블만 이관 | DATABASE, ARCHITECTURE |
 | D-15 | 문서 정본 체계 | 5개 분할 문서와 2개 v1.0 종합 문서가 같은 내용을 중복 서술 | 5개 분할 문서 = **정본(SSOT)**. v1.0 문서 2개는 **참고 아카이브**(수정 안 함, 상단에 안내 헤더만 추가). 이후 변경은 5개 문서에만 반영 | DOCS_INDEX, v1.0 헤더 |
 | D-16 | Next.js 16 규칙 | create-next-app이 Next 16을 설치 (middleware → `proxy.ts`로 개명, `params`는 Promise). 학습 데이터와 다르므로 구현 전 `node_modules/next/dist/docs/` 참조 (AGENTS.md 규칙) | Phase 1 보호 라우트는 `src/proxy.ts`로 구현 | ARCHITECTURE |
-| D-17 | 서비스 도메인 확정 (O-01 해소) | `youdefine.kr` 구매 여부 미정이었음 | **`youdefine.kr` 구매 완료(2026-09-16, owner 확인).** 플랫폼 본체는 `youdefine.kr`(`NEXT_PUBLIC_SITE_URL=https://youdefine.kr`). 서브도메인: AfterSchool Engine = `school.youdefine.kr`, YouRecall = `yourecall.youdefine.kr` — 두 외부 앱은 D-03·D-04에 따라 계속 별도 코드/배포로 유지하고, Control Center 런처(`/admin/afterschool`, `/admin/yourecall`)가 이 URL로 새 탭 연결만 한다 | ARCHITECTURE, APPS_REGISTRY |
-| D-18 | Control Center 진입 동작 | 로그아웃 상태에서 "Control Center" 메뉴 항목을 아예 숨길지, 보여주되 클릭 시 로그인으로 보낼지 불명확했음(v1.0 아카이브 §33은 "로그아웃 시 숨김"으로만 서술) | **로그아웃 상태에서도 "Control Center" 항목을 PUBLIC 메뉴에 노출한다.** 클릭하면 기존 인증 흐름(ARCHITECTURE §6)을 그대로 타고 `/admin/login?redirect=/admin`으로 이동 — 별도 분기 없이 보호 라우트 진입 시도로 처리 | ARCHITECTURE |
-| D-19 | 문의하기 방식 (D-06 대체) | D-06은 일반/강의/프로젝트/협업 4종 양식 + `inquiries` DB 테이블 + `/admin/inquiries` 관리 화면이었음 | **완전 대체.** `/contact`는 폼이 아니라 메일·카카오톡·텔레그램 3개 채널로 바로 연결하는 버튼 3개만 있는 페이지로 바꾼다(각각 `mailto:`, 카카오톡 채널 외부 링크, 텔레그램 외부 링크). `/contact/lecture`·`/project`·`/collaboration` 하위 라우트, `inquiries` 테이블, `/admin/inquiries` 관리 화면, Dashboard "신규 문의" 카드를 전부 제거한다. 채널 링크(카카오톡 채널 URL·텔레그램 링크·문의 메일 주소)는 `.env`의 `NEXT_PUBLIC_CONTACT_EMAIL`·`NEXT_PUBLIC_CONTACT_KAKAO_URL`·`NEXT_PUBLIC_CONTACT_TELEGRAM_URL`로 관리 | PRD, ARCHITECTURE, DATABASE, ROADMAP |
 
 ## 열린 결정 (Open)
 
 | ID | 주제 | 필요한 결정 | 기한 |
 |----|------|-------------|------|
-| ~~O-01~~ | ~~서비스 도메인~~ | **해소(D-17) — `youdefine.kr` 구매 완료** | - |
-| O-02 | AfterSchool Engine·YouRecall 실제 배포 | 서브도메인은 확정(D-17: school.youdefine.kr, yourecall.youdefine.kr)했으나 두 앱이 아직 그 주소에 실제로 떠 있지 않음(현재 로컬 3001/3002만 있음). DNS 연결·배포·헬스체크 필요 | Phase 4 |
+| O-01 | 서비스 도메인 | `youdefine.kr` 구매 여부 또는 다른 도메인 | Phase 2 배포 전 |
+| O-02 | AfterSchool Engine·YouRecall 배포 URL | 현재 로컬(3001/3002)만 있음. Control Center 런처에 넣을 실제 URL | Phase 4 |
 | O-03 | Supabase 플랜 | 플랫폼 트래픽이 늘면 Pro 전환 또는 프로젝트 분리(D-14 재검토) | Phase 5 이후 |
 | O-04 | 코드 작업 경로 | 현재 경로가 Google Drive(G:) 안이라 `npm install` 시 node_modules(약 370 패키지, 수만 파일)가 Drive와 동기화됨 → 느려지고 충돌 위험. 권장: 코드는 `E:\Workspace\Projects\youdefine-platform`(다른 두 앱과 같은 위치)에서 git clone으로 작업하고, G: 폴더는 기획 문서 정본으로만 유지. 채택 시 APPS_REGISTRY §1 Local Path와 D-11 갱신 | Phase 1 시작 전 |

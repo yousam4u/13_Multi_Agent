@@ -63,6 +63,8 @@ ledger: action-ledger
 
 38. 외부 정본 파일이 재확인 결과 더 이상 존재하지 않는다고 확정되면(3회 이상 경로 탐색 실패 + 사용자도 위치를 모름), 이 저장소 안의 스펙 사본을 "참고용 사본"에서 "새 정본"으로 승격시켜 실제 실행 파일을 만든다 — 사라진 외부 정본이 돌아오길 기다리며 무기한 HOLD로 남기지 않는다. `/content-flow` 사례(2026-09-16): `D:\OpenClawData\Skill\.claude\commands\content-flow.md`가 D드라이브 초기화(2026-07-29 안전계획 실행, E:\_migration_report.txt 2026-09-09)로 유실 확인 → `knowledge/contentflow-command.md`(그동안 실제 갱신이 반영되고 있던 스펙 사본)를 원본 삼아 `.claude/commands/content-flow.md`를 이 프로젝트의 새 정본으로 신설, 스펙 사본은 "정본의 읽기용 사본"으로 역할 전환.
 
+39. `apps/<app>/` 아래 정본 문서를 고치기 전에는 **그 폴더 전체 파일 목록**부터 봐야 한다 — `MOVED.md`처럼 "여기는 스냅샷, 정본은 다른 경로"라고 알려주는 포인터 파일이 있을 수 있다. 2026-09-16 실제 사고: `apps/youdefine-platform/MOVED.md`(2026-09-05 작성, "정본은 E:\Workspace\Projects\youdefine-platform, 여기는 이전 시점 스냅샷이라 더 이상 갱신 안 함")가 이미 있었는데 이걸 못 보고 이 G: 사본의 DECISIONS.md에 D-17~D-19를 새로 지어 넣었다 — 실제 E: 쪽 DECISIONS.md는 이미 D-59까지 있었고 번호가 충돌했다(진짜 D-17은 "프로젝트 위치 이전" 결정 그 자체였음). 나중에 E: 쪽의 진짜 문서를 발견하고 나서야 G: 쪽 오기입을 되돌렸다. 교훈: 문서 편집 전 `ls`로 폴더 전체를 먼저 훑고, `MOVED.md`·`DOCS_INDEX.md`·"정본 위치" 같은 표현이 있는지 확인한다 — 파일 하나만 열어보고 바로 고치지 않는다.
+
 ## HOLD (미확인 보류)
 
 - TOKKIZ 기존 산출물(`tokki-sheet.png` 2026-09-02, 디자인 시스템 v3 2026-09-03 등)의 **현재 실제 로컬 저장 위치** — workboard 작업 이력에만 남아있고 경로는 미기록. owner 확인 후 `outputs/case-character-assets/2026-09/`로 이동하거나 포인터 등록.

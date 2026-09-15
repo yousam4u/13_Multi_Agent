@@ -45,7 +45,7 @@
 - Solutions
 - Projects
 - Insights
-- Contact — 메일·카카오톡·텔레그램 3개 채널 바로가기 버튼(D-19, DB 불필요·정적 페이지)
+- Contact
 - 반응형 Navigation
 - 기본 SEO metadata
 
@@ -58,6 +58,7 @@
 - institutions CRUD
 - lectures CRUD
 - lecture detail tabs
+- inquiries (문의 폼 → 관리자 목록)
 - activities CRUD (활동·경력, D-05)
 - visibility
 - public profile/career 연동
