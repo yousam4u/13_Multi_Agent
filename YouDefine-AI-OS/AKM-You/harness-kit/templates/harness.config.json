@@ -1,0 +1,23 @@
+{
+  "kit_version": "1.0",
+  "os_root": "{{OS_ROOT}}",
+  "project_id": "{{PROJECT_ID}}",
+  "wiki_dir": "wiki",
+  "doc_dirs": ["wiki/knowledge", "wiki/concepts", "wiki/rules", "wiki/designs"],
+  "ledger_dir": "wiki/ledger",
+  "output_dirs": ["wiki/outputs"],
+  "index_file": "wiki/INDEX.md",
+  "hold_file": "wiki/knowledge/k-{{PROJECT_ID}}.md",
+  "frozen_files": [],
+  "frozen_prefixes": [],
+  "skip_dirs": [".git", ".claude", ".obsidian", ".bkit", ".omc", "node_modules", "_trash", "_archive", "__pycache__", ".venv", "venv", "dist", "build", ".next"],
+  "virtual_ids": ["youdefine-ai-os", "{{PROJECT_ID}}"],
+  "session_pointers": [],
+  "index_extra_dirs": ["{{OS_ROOT}}/rules", "{{OS_ROOT}}/concepts", "{{OS_ROOT}}/AKM-You/knowledge"],
+  "loop": {
+    "start_condition": "wiki/INDEX.md 와 k-{{PROJECT_ID}}.md 의 HOLD 를 읽은 뒤",
+    "verify": "/review <산출물> (리뷰어 4명 독립·규칙 합산)",
+    "retry_cap": { "tier1": 1, "tier2": 1, "tier3": 2 },
+    "stop_condition": "PASS 또는 Cap 도달 또는 HOLD 4필드 기록. Tier 3 은 사람 승인"
+  }
+}

@@ -1,0 +1,33 @@
+@prefix akm: <https://you-sam.example/akm/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+akm:StatusScheme a skos:ConceptScheme ;
+    dcterms:title "AKM 지식 상태"@ko ;
+    skos:hasTopConcept akm:Draft, akm:Reviewed, akm:Approved, akm:Hold, akm:Deprecated .
+
+akm:Draft a akm:KnowledgeStatus, skos:Concept ;
+    skos:inScheme akm:StatusScheme ;
+    skos:prefLabel "초안"@ko ;
+    skos:notation "DRAFT" .
+
+akm:Reviewed a akm:KnowledgeStatus, skos:Concept ;
+    skos:inScheme akm:StatusScheme ;
+    skos:prefLabel "검토됨"@ko ;
+    skos:notation "REVIEWED" .
+
+akm:Approved a akm:KnowledgeStatus, skos:Concept ;
+    skos:inScheme akm:StatusScheme ;
+    skos:prefLabel "승인됨"@ko ;
+    skos:notation "APPROVED" .
+
+akm:Hold a akm:KnowledgeStatus, skos:Concept ;
+    skos:inScheme akm:StatusScheme ;
+    skos:prefLabel "보류"@ko ;
+    skos:notation "HOLD" .
+
+akm:Deprecated a akm:KnowledgeStatus, skos:Concept ;
+    skos:inScheme akm:StatusScheme ;
+    skos:prefLabel "폐기 예정"@ko ;
+    skos:notation "DEPRECATED" .
+

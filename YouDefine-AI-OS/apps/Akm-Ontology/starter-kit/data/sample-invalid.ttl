@@ -1,0 +1,20 @@
+@prefix akm: <https://you-sam.example/akm/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+akm:InvalidProgram a akm:Program .
+
+akm:MissingLocatorSource a akm:SourceDocument ;
+    dcterms:title "원문 위치가 빠진 가상 문서"@ko .
+
+akm:UnsupportedRule a akm:Rule ;
+    dcterms:title "근거 없는 승인 규칙"@ko ;
+    akm:appliesTo akm:InvalidProgram ;
+    akm:status akm:Approved .
+
+akm:UnexplainedHold a akm:KnowledgeItem ;
+    dcterms:title "이유 없는 보류 지식"@ko ;
+    akm:derivedFrom akm:MissingLocatorSource ;
+    akm:authority "검토자 미정" ;
+    akm:scope "가상 파일럿" ;
+    akm:status akm:Hold .
+

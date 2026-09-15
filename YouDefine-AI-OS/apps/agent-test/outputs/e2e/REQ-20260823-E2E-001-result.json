@@ -1,0 +1,16 @@
+{
+  "request_id": "REQ-20260823-E2E-001",
+  "status": "DONE",
+  "owner": "document_builder",
+  "reviewer": "reviewer",
+  "outputs": [
+    "G:\\내 드라이브\\13_Multi_Agent\\YouDefine-AI-OS\\apps\\agent-test\\outputs\\e2e\\REQ-20260823-E2E-001-report.md"
+  ],
+  "evidence": [
+    "G:\\내 드라이브\\13_Multi_Agent\\YouDefine-AI-OS\\apps\\agent-test\\fixtures\\approved-source.txt"
+  ],
+  "hold_reason": "",
+  "next_action": "실제 업무 요청으로 교체 가능",
+  "started_at": "2026-08-23T20:28:46+09:00",
+  "finished_at": "2026-08-23T20:28:46+09:00"
+}

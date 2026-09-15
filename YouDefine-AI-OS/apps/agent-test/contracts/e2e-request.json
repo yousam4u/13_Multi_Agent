@@ -1,0 +1,12 @@
+{
+  "request_id": "REQ-20260823-E2E-001",
+  "requester": "You쌤",
+  "channel": "local_ui",
+  "request_type": "문서생성",
+  "summary": "승인된 테스트 원본으로 업무자동화 E2E 점검 보고서를 생성한다.",
+  "source_paths": ["fixtures/approved-source.txt"],
+  "deadline": "2026-08-23T23:59:00+09:00",
+  "approval_required": false,
+  "contains_personal_data": false
+}
+

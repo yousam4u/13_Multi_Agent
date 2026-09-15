@@ -1,0 +1,99 @@
+version: 1
+team_id: yousam-automation-core
+display_name: You쌤 업무자동화 핵심팀
+
+canonical_agents_root: "G:\\내 드라이브\\10_Agent_Team\\yousam_agents\\agents"
+
+agents:
+  orchestrator:
+    display_name: 총괄샘
+    soul: "G:\\내 드라이브\\10_Agent_Team\\yousam_agents\\agents\\orchestrator\\SOUL.md"
+    responsibility: 요청 접수, 분류, 담당 배정, 인계, 완료 통제
+
+  automation_engineer:
+    display_name: 자동화샘
+    soul: "G:\\내 드라이브\\10_Agent_Team\\yousam_agents\\agents\\automation_engineer\\SOUL.md"
+    responsibility: 자동화 흐름 설계, 구현, 실행 점검
+
+  data_analyst:
+    display_name: 분석샘
+    soul: "G:\\내 드라이브\\10_Agent_Team\\yousam_agents\\agents\\data_analyst\\SOUL.md"
+    responsibility: 입력 데이터 분석, 근거와 예외 도출
+
+  document_builder:
+    display_name: 서류생성샘
+    soul: "G:\\내 드라이브\\10_Agent_Team\\yousam_agents\\agents\\document_builder\\SOUL.md"
+    responsibility: 승인된 원본으로 문서와 파일 생성
+
+  reviewer:
+    display_name: 검수샘
+    soul: "G:\\내 드라이브\\10_Agent_Team\\yousam_agents\\agents\\reviewer\\SOUL.md"
+    responsibility: 정확성, 완전성, 개인정보, 제출 조건 검수
+
+  archivist:
+    display_name: 기록샘
+    soul: "G:\\내 드라이브\\10_Agent_Team\\yousam_agents\\agents\\archivist\\SOUL.md"
+    responsibility: 결과 위치, 처리 근거, 상태와 이력 기록
+
+routing:
+  - request_types: [총괄, 복합요청, 담당불명, 상태조회]
+    owner: orchestrator
+    required_review: false
+
+  - request_types: [자동화, 반복업무, 연동, 스크립트, 오류수정]
+    owner: automation_engineer
+    required_review: true
+
+  - request_types: [분석, 비교, 집계, 통계, 이상치]
+    owner: data_analyst
+    required_review: true
+
+  - request_types: [문서생성, 명단, 안내장, 계획서, 보고서]
+    owner: document_builder
+    required_review: true
+
+  - request_types: [검수, 승인전점검, 개인정보, 제출]
+    owner: reviewer
+    required_review: true
+
+  - request_types: [기록, 로그, 색인, 보관, 이력]
+    owner: archivist
+    required_review: false
+
+workflow:
+  - orchestrator
+  - data_analyst
+  - automation_engineer
+  - document_builder
+  - reviewer
+  - archivist
+
+approval_required_for:
+  - 외부 발송
+  - 학교 제출
+  - 정산 확정
+  - 개인정보 포함
+  - 저작권 또는 라이선스 판단
+  - 기존 자료 삭제 또는 덮어쓰기
+
+hold_conditions:
+  - 필수 원본 없음
+  - 승인된 자료 중복
+  - 학교 또는 대상 불명확
+  - 숫자나 날짜의 근거 없음
+  - 개인정보 처리 권한 불명확
+
+interfaces:
+  slack:
+    runtime: yd_slack_jarvis
+    responsibility: 공식 접수와 승인
+  telegram:
+    runtime: yd_genesis_bot
+    responsibility: 모바일 지시와 빠른 확인
+  local_dashboard:
+    url: "http://127.0.0.1:8100"
+    responsibility: 일정, 할 일, 현황 조회
+  afterschool_engine:
+    url: "http://127.0.0.1:8000"
+    responsibility: 학교 업무 실행
+

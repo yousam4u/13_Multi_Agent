@@ -1,0 +1,63 @@
+{
+  "_note": "이 OS 도 harness-kit 로 설치된 프로젝트 중 하나다(2026-09-14 교체). 훅·리뷰어·스킬은 키트판이며 install.mjs --force 로 갱신한다.",
+  "kit_version": "1.0",
+  "os_root": "G:/내 드라이브/13_Multi_Agent/YouDefine-AI-OS",
+  "project_id": "youdefine-ai-os",
+  "wiki_dir": ".",
+  "doc_dirs": [
+    "concepts",
+    "knowledge",
+    "rules",
+    "designs"
+  ],
+  "ledger_dir": "ledger",
+  "output_dirs": [
+    "outputs"
+  ],
+  "index_file": "INDEX.md",
+  "hold_file": "knowledge/k-doc-system.md",
+  "frozen_files": [
+    "ledger/action-ledger.md"
+  ],
+  "frozen_prefixes": [
+    "AKM-You/tools/"
+  ],
+  "skip_dirs": [
+    ".git",
+    ".claude",
+    ".obsidian",
+    ".bkit",
+    ".omc",
+    "node_modules",
+    "_trash",
+    "_archive",
+    "Architecture-Constitution",
+    "apps",
+    "Inbox",
+    "workboard",
+    "AKM-You"
+  ],
+  "virtual_ids": [
+    "youdefine-ai-os"
+  ],
+  "session_pointers": [
+    "AKM-You/knowledge/akm-operating-pointers.md"
+  ],
+  "loop": {
+    "start_condition": "akm-operating-pointers → INDEX 상단 → k-doc-system §HOLD 를 읽은 뒤",
+    "verify": "/review <파일>",
+    "retry_cap": {
+      "tier1": 1,
+      "tier2": 1,
+      "tier3": 2
+    },
+    "stop_condition": "PASS 또는 Cap 도달 또는 HOLD 4필드. Tier 3 은 사람 승인"
+  },
+  "index_extra_dirs": [
+    "AKM-You/knowledge"
+  ],
+  "lint_exclude_prefixes": [
+    "knowledge/afterschool-harness/",
+    "knowledge/afterschool-legacy/"
+  ]
+}

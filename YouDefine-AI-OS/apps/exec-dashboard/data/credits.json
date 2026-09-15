@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "provider": "Claude (Cowork·Max)",
+    "used_by": "Cowork 세션·문서작업",
+    "remain": "",
+    "unit": "주간 한도 %",
+    "check_url": "https://claude.ai/settings/usage",
+    "note": "구독제 — 사용량 페이지에서 확인",
+    "updated": ""
+  },
+  {
+    "id": 2,
+    "provider": "ChatGPT (OpenClaw genesis)",
+    "used_by": "genesis_bot 총괄",
+    "remain": "",
+    "unit": "구독 한도",
+    "check_url": "https://chatgpt.com",
+    "note": "OAuth 구독 — 잔여 조회 API 없음",
+    "updated": ""
+  },
+  {
+    "id": 3,
+    "provider": "OpenAI API (gpt-4.1)",
+    "used_by": "slack_jarvis",
+    "remain": "",
+    "unit": "USD 크레딧",
+    "check_url": "https://platform.openai.com/usage",
+    "note": "Usage 페이지에서 잔액·사용량 확인",
+    "updated": ""
+  },
+  {
+    "id": 4,
+    "provider": "Gemini API (2.5-flash)",
+    "used_by": "volt_class·lab·studio",
+    "remain": "",
+    "unit": "RPD 무료쿼터",
+    "check_url": "https://aistudio.google.com/usage",
+    "note": "무료 티어 일일 한도 — AI Studio에서 확인",
+    "updated": ""
+  }
+]

@@ -1,0 +1,66 @@
+diff --git a/bots/slack_jarvis/app/intake_contract.py b/bots/slack_jarvis/app/intake_contract.py
+new file mode 100644
+--- /dev/null
++++ b/bots/slack_jarvis/app/intake_contract.py
+@@ -0,0 +1,53 @@
++"""Slack 메시지를 You쌤 공통 업무 요청 계약으로 기록한다."""
++from __future__ import annotations
++
++import json
++import re
++from datetime import datetime
++from pathlib import Path
++
++DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "intake"
++
++
++def _request_type(text: str) -> str:
++    rules = [
++        ("문서생성", ("문서", "보고서", "안내장", "계획서", "명단")),
++        ("자동화", ("자동화", "연동", "스크립트", "오류")),
++        ("분석", ("분석", "비교", "집계", "통계")),
++        ("검수", ("검수", "확인", "제출", "개인정보")),
++        ("기록", ("기록", "로그", "색인", "보관")),
++    ]
++    for kind, keywords in rules:
++        if any(keyword in text for keyword in keywords):
++            return kind
++    return "총괄"
++
++
++def record_slack_intake(text: str, event: dict) -> dict:
++    now = datetime.now().astimezone()
++    personal = bool(re.search(r"개인정보|학생명|전화번호|주소|주민", text))
++    approval = personal or any(word in text for word in ("발송", "제출", "정산", "게시"))
++    request_id = f"SLACK-{now.strftime('%Y%m%d-%H%M%S-%f')}"
++    envelope = {
++        "request": {
++            "request_id": request_id,
++            "requester": event.get("user", "unknown"),
++            "channel": "slack",
++            "request_type": _request_type(text),
++            "summary": text,
++            "source_paths": [],
++            "deadline": "",
++            "approval_required": approval,
++            "contains_personal_data": personal,
++        },
++        "source": {
++            "channel_id": event.get("channel"),
++            "thread_ts": event.get("thread_ts") or event.get("ts"),
++        },
++    }
++    DATA_DIR.mkdir(parents=True, exist_ok=True)
++    path = DATA_DIR / f"{request_id}.json"
++    path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2), encoding="utf-8")
++    return {"request_id": request_id, "request_type": envelope["request"]["request_type"], "approval_required": approval}
+diff --git a/bots/slack_jarvis/app/slack_app.py b/bots/slack_jarvis/app/slack_app.py
+--- a/bots/slack_jarvis/app/slack_app.py
++++ b/bots/slack_jarvis/app/slack_app.py
+@@ -34,0 +35,1 @@
++from app.intake_contract import record_slack_intake
+@@ -87,0 +89,3 @@
++        intake = record_slack_intake(goal, event)
++        logger.info("intake request=%s type=%s approval=%s", intake["request_id"], intake["request_type"], intake["approval_required"])
++
+

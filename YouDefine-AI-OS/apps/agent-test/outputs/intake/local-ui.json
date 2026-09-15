@@ -1,0 +1,18 @@
+{
+  "request": {
+    "request_id": "REQ-20260823-204404",
+    "requester": "You쌤",
+    "channel": "local_ui",
+    "request_type": "분석",
+    "summary": "지난 처리 결과를 분석해줘",
+    "source_paths": [],
+    "deadline": "",
+    "approval_required": false,
+    "contains_personal_data": false
+  },
+  "routing": {
+    "owner": "data_analyst",
+    "display_name": "분석샘",
+    "approval_required": false
+  }
+}

@@ -1,0 +1,13 @@
+PREFIX akm: <https://you-sam.example/akm/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?currentTitle ?previousTitle ?currentStatus ?previousStatus
+WHERE {
+  ?current akm:supersedes ?previous ;
+           dcterms:title ?currentTitle ;
+           akm:status ?currentStatus .
+  ?previous dcterms:title ?previousTitle ;
+            akm:status ?previousStatus .
+}
+ORDER BY ?currentTitle
+

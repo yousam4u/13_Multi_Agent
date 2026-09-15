@@ -1,0 +1,12 @@
+{
+  "request_id": "REQ-20260823-E2E-HOLD-001",
+  "status": "HOLD",
+  "owner": "data_analyst",
+  "reviewer": "reviewer",
+  "outputs": [],
+  "evidence": [],
+  "hold_reason": "필수 원본 없음: G:\\내 드라이브\\13_Multi_Agent\\YouDefine-AI-OS\\apps\\agent-test\\fixtures\\not-provided.xlsx",
+  "next_action": "승인된 원본 경로 제공",
+  "started_at": "2026-08-23T20:29:11+09:00",
+  "finished_at": "2026-08-23T20:29:11+09:00"
+}

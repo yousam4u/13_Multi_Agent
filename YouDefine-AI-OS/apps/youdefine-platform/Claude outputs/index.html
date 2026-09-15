@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전자책 만들기 가이드 — 연령대별 · 장르별 | You쌤융합교육원</title>
+<meta name="description" content="EPUB 3.3·EPUB 접근성 1.1·2022 개정 국어과 교육과정을 기준으로 초등 1학년부터 중학생까지, 그림책·소설·정보책·시집·만화·에세이·주장글 7개 장르의 전자책 제작을 단계별로 안내하는 인터랙티브 가이드.">
+<style>
+  :root{
+    --primary:#1a56db;--primary-dark:#1245b8;--primary-light:#ebf5ff;--secondary:#4338ca;
+    --cyan:#0891b2;--green:#059669;--purple:#7c3aed;--orange:#d97706;--pink:#db2777;
+    --g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;--g400:#94a3b8;--g500:#64748b;--g600:#475569;--g700:#334155;--g800:#1e293b;--g900:#0f172a;
+    --border:#e2e8f0;--shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);--shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -2px rgba(0,0,0,.04);--shadow-blue:0 8px 30px rgba(26,86,219,.22);
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Pretendard,"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--g900);background:var(--g50);line-height:1.65;font-size:15px;-webkit-font-smoothing:antialiased}
+  a{color:var(--primary)}
+  button{font:inherit;cursor:pointer}
+  .wrap{width:min(1180px,100% - 32px);margin:0 auto}
+  /* header */
+  .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.3px;text-decoration:none;color:var(--g900)}
+  .brand .dot{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-size:15px}
+  .brand small{font-weight:600;color:var(--g500);font-size:12px}
+  .top nav{margin-left:auto;display:flex;gap:4px;overflow-x:auto}
+  .top nav button{border:0;background:transparent;padding:8px 12px;border-radius:999px;font-weight:700;color:var(--g600);white-space:nowrap;font-size:13.5px}
+  .top nav button[aria-selected="true"]{background:var(--primary-light);color:var(--primary)}
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:56px 0 40px;background:radial-gradient(600px 300px at 10% 0%,rgba(26,86,219,.12),transparent 60%),radial-gradient(500px 260px at 90% 10%,rgba(67,56,202,.12),transparent 60%),#fff}
+  .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,86,219,.2);background:var(--primary-light);color:var(--primary);font-weight:700;font-size:12.5px;padding:5px 12px;border-radius:999px}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--primary);display:inline-block}
+  h1{font-size:clamp(28px,4.2vw,44px);line-height:1.2;letter-spacing:-1px;margin:16px 0 10px;font-weight:900}
+  .grad{background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{max-width:720px;color:var(--g600);font-size:16.5px;margin:0 0 22px}
+  .stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:8px}
+  .stats div strong{display:block;font-size:24px;color:var(--primary);line-height:1}
+  .stats div span{font-size:12.5px;color:var(--g500)}
+  /* layout */
+  section.tab{display:none;padding:40px 0 60px}
+  section.tab.on{display:block}
+  .sec-badge{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:6px}
+  h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.6px;margin:0 0 8px;font-weight:900}
+  .sub{color:var(--g600);margin:0 0 24px;max-width:760px}
+  h3{font-size:17px;margin:0 0 8px;font-weight:800;letter-spacing:-.3px}
+  h4{font-size:13px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 6px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px;box-shadow:var(--shadow-sm);transition:.2s}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .card .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:12px;background:color-mix(in srgb,var(--c,var(--primary)) 12%,#fff);color:var(--c,var(--primary))}
+  .card p{margin:6px 0 0;color:var(--g600);font-size:14px}
+  .chip{display:inline-block;border:1px solid var(--border);background:var(--g50);color:var(--g700);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin:3px 3px 0 0}
+  .chip.b{background:var(--primary-light);color:var(--primary);border-color:transparent}
+  .chip.g{background:#ecfdf5;color:var(--green);border-color:transparent}
+  .chip.o{background:#fffbeb;color:var(--orange);border-color:transparent}
+  .chip.p{background:#f5f3ff;color:var(--purple);border-color:transparent}
+  .std{border-left:3px solid var(--primary);background:var(--primary-light);padding:10px 14px;border-radius:0 10px 10px 0;font-size:13.5px;margin:8px 0}
+  .std code{font-weight:800;color:var(--primary);background:transparent;font-family:inherit}
+  .note{background:#fffbeb;border:1px solid #fde68a;color:#78350f;padding:12px 16px;border-radius:12px;font-size:13.5px}
+  .warn{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;padding:12px 16px;border-radius:12px;font-size:13.5px}
+  .ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#064e3b;padding:12px 16px;border-radius:12px;font-size:13.5px}
+  /* selector */
+  .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .seg button{border:1.5px solid var(--border);background:#fff;padding:10px 16px;border-radius:999px;font-weight:800;color:var(--g700);display:flex;align-items:center;gap:8px}
+  .seg button span{font-size:11.5px;font-weight:600;color:var(--g500)}
+  .seg button[aria-pressed="true"]{border-color:var(--primary);background:var(--primary);color:#fff;box-shadow:var(--shadow-blue)}
+  .seg button[aria-pressed="true"] span{color:rgba(255,255,255,.8)}
+  .pane{display:none}.pane.on{display:block}
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  th{background:var(--g50);font-weight:800;color:var(--g700);font-size:12.5px}
+  tr:last-child td{border-bottom:0}
+  .tbl{overflow-x:auto;border-radius:var(--r)}
+  .fit{font-weight:900;text-align:center!important;font-size:16px}
+  .fit.a{color:var(--green)}.fit.b{color:var(--primary)}.fit.c{color:var(--g400)}
+  /* steps */
+  .steps{counter-reset:s}
+  .step{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px 22px 18px;margin-bottom:14px;position:relative}
+  .step .n{position:absolute;left:22px;top:-14px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:900;font-size:12px;padding:4px 12px;border-radius:999px;letter-spacing:.08em}
+  .step h3{margin-top:6px}
+  .two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .col{display:flex;flex-direction:column;gap:16px}.col .card{flex:1}
+  .grid.bal{align-items:stretch}.grid.bal>.card{height:100%}
+  .card table th{width:5.5rem;white-space:nowrap}
+  .pane .std{margin:8px 0 0}.pane .std:first-of-type{margin-top:0}
+  .tool{border:1px dashed var(--g300);border-radius:12px;padding:12px 14px;background:var(--g50);font-size:13.5px}
+  .tool b{display:block;margin-bottom:4px}
+  .prompt{background:var(--g900);color:#e2e8f0;border-radius:12px;padding:14px 72px 14px 16px;font-size:13px;white-space:pre-wrap;line-height:1.6;position:relative;font-family:inherit;margin:8px 0 0}
+  .prompt button{position:absolute;right:10px;top:10px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:12px;padding:5px 10px;border-radius:8px;font-weight:700}
+  .prompt button:hover{background:var(--primary)}
+  .prompt .v{color:#93c5fd;font-weight:700}
+  /* checklist */
+  .check{list-style:none;padding:0;margin:0}
+  .check li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--border);font-size:14px}
+  .check li:last-child{border-bottom:0}
+  .check input{width:18px;height:18px;margin-top:2px;accent-color:var(--primary);flex:none}
+  .check label{cursor:pointer}
+  .check li.done label{color:var(--g400);text-decoration:line-through}
+  .prog{height:8px;background:var(--g200);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));width:0;transition:.3s}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;border:1.5px solid transparent;text-decoration:none}
+  .btn.p{background:var(--primary);color:#fff;box-shadow:var(--shadow-blue)}
+  .btn.o{border-color:var(--border);background:#fff;color:var(--g800)}
+  .btn.s{padding:7px 14px;font-size:13px}
+  .src{font-size:13.5px}
+  .src li{margin-bottom:8px}
+  footer{background:var(--g900);color:var(--g400);padding:28px 0;font-size:13px;margin-top:20px}
+  footer a{color:#fff}
+  .sr{position:absolute;left:-9999px}
+  @media (max-width:640px){.top .wrap{height:auto;flex-wrap:wrap;padding:8px 0}.top nav{width:100%;margin-left:0}.hero{padding:36px 0 28px}}
+  @media print{.top,.seg,.btn,.prompt button,footer .noprint{display:none!important}section.tab{display:block!important;page-break-before:always}.pane{display:block!important}body{background:#fff}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="dot">📘</span><span>전자책 만들기 가이드 <small>You쌤융합교육원</small></span></a>
+    <nav role="tablist" aria-label="가이드 섹션">
+      <button role="tab" data-tab="start" aria-selected="true">시작하기</button>
+      <button role="tab" data-tab="age">연령대별</button>
+      <button role="tab" data-tab="genre">장르별</button>
+      <button role="tab" data-tab="steps">제작 6단계</button>
+      <button role="tab" data-tab="prompts">학년별 예시 프롬프트</button>
+      <button role="tab" data-tab="check">표준·윤리 체크</button>
+      <button role="tab" data-tab="src">출처</button>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <span class="badge"><i></i>표준 문서 기반 · 초등 1학년 ~ 중학생 · 7개 장르</span>
+    <h1>내 생각을 한 권의 책으로,<br><span class="grad">전자책 만들기 가이드</span></h1>
+    <p class="lead">W3C EPUB 3.3, EPUB 접근성 1.1, 2022 개정 국어과 교육과정 성취기준을 기준으로 삼아 <b>연령대(4단계)</b>와 <b>장르(7종)</b>에 맞는 전자책 제작 방법을 정리했습니다. 도구는 <b>Canva</b>(디자인·내보내기)와 <b>Gemini Gem</b>(① 전자책 인터뷰 제작기 · ② 소설·동화 제작기)을 사용합니다. 도구 자체 사용법은 <a href="../ebook-tools/">「전자책 만들기 · AI 도구 사용법」</a>을 보세요.</p>
+    <div class="stats">
+      <div><strong>4</strong><span>연령대 단계</span></div>
+      <div><strong>7</strong><span>장르 템플릿</span></div>
+      <div><strong>6</strong><span>제작 단계</span></div>
+      <div><strong>24</strong><span>학년별 예시 프롬프트</span></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ================= 시작하기 ================= -->
+<section class="tab on" id="tab-start" role="tabpanel">
+  <span class="sec-badge">Standards</span>
+  <h2>이 가이드가 기준으로 삼은 문서</h2>
+  <p class="sub">"전자책은 이렇게 만든다"는 감이 아니라, 공개된 표준과 국가 교육과정을 근거로 삼았습니다. 각 항목이 가이드의 어느 부분에 쓰였는지 함께 표시합니다.</p>
+  <div class="grid g3">
+    <div class="card" style="--c:var(--primary)"><div class="ico">📦</div><h3>EPUB 3.3 (W3C 권고, 2026.1)</h3><p>전자책 국제 표준. 필수 메타데이터 3종(<b>식별자·제목·언어</b>), 차례(내비게이션 문서), <b>리플로우</b>(글자 크기에 따라 흐름) vs <b>고정 레이아웃</b>(그림책처럼 쪽이 고정) 구분, 이미지 형식(JPEG·PNG·GIF·WebP·SVG).</p><span class="chip b">→ 표준·윤리 체크</span><span class="chip b">→ 제작 4·5단계</span></div>
+    <div class="card" style="--c:var(--green)"><div class="ico">♿</div><h3>EPUB 접근성 1.1 (W3C, 2024.10)</h3><p>최소 WCAG 2 <b>Level A</b>, 권장 <b>AA</b>. 이미지 대체 텍스트, 읽기 순서, 접근성 메타데이터. 이 가이드의 글자 크기·대비·대체 텍스트 기준의 근거.</p><span class="chip g">→ 연령대별 판형·글자</span><span class="chip g">→ 체크리스트</span></div>
+    <div class="card" style="--c:var(--purple)"><div class="ico">🎓</div><h3>2022 개정 국어과 교육과정 (교육부 고시 2022-33호)</h3><p>학년군별 <b>쓰기·문학·매체</b> 성취기준을 연령대·장르 매칭의 기준으로 사용. 예: [6국06-03] 복합양식 매체 자료 제작·공유, [9국03-07] 복합양식 자료 활용 글쓰기.</p><span class="chip p">→ 연령대별</span><span class="chip p">→ 장르별</span></div>
+    <div class="card" style="--c:var(--orange)"><div class="ico">©</div><h3>생성형 AI 저작권 안내서 (문체부·한국저작권위원회, 2023.12)</h3><p>인간의 창작적 개입 없는 AI 산출물은 저작권 등록 대상이 아님. 학생이 <b>직접 쓰고 고친 부분</b>이 작품의 핵심이어야 하는 이유.</p><span class="chip o">→ 제작 2단계</span><span class="chip o">→ 윤리 체크</span></div>
+    <div class="card" style="--c:var(--cyan)"><div class="ico">🔢</div><h3>한국문헌번호편람 · 국립중앙도서관 ISBN</h3><p>ISBN은 유통(판매·도서관 등록)을 위한 번호. 학급·학교 안에서만 공유하는 교육용 전자책은 <b>필요 없음</b>. 유통할 땐 형식(PDF/EPUB)별로 별도 ISBN, 독자대상 부가기호 <b>7(아동)</b>·<b>4(청소년)</b>.</p><span class="chip">→ 체크리스트</span></div>
+    <div class="card" style="--c:var(--pink)"><div class="ico">🎨</div><h3>Canva 공식 안내</h3><p>다중 페이지 문서 내보내기는 <b>PDF 표준</b>(가벼움·화면용) / <b>PDF 인쇄</b>(고화질). EPUB은 직접 지원하지 않음 → 필요 시 별도 변환. 한 디자인 최대 100쪽.</p><span class="chip">→ 제작 3·5단계</span></div>
+  </div>
+
+  <h4 style="margin-top:30px">전자책 결과물, 3가지 형태 중 고르기</h4>
+  <div class="grid g3">
+    <div class="card"><h3>① PDF 전자책 <span class="chip g">기본</span></h3><p>Canva에서 바로 내보내기. 쪽이 고정되어 그림책·만화·시집처럼 <b>배치가 중요한 장르</b>에 유리. 학교 배포·발표에 가장 간단.</p></div>
+    <div class="card"><h3>② 공유 링크 / 플립북 <span class="chip b">발표용</span></h3><p>Canva "보기 전용 링크" 또는 프레젠테이션 모드. 인쇄 없이 태블릿·전자칠판에서 넘겨 보기 좋음. 링크 공개 범위 확인 필수.</p></div>
+    <div class="card"><h3>③ EPUB <span class="chip o">심화</span></h3><p>글자 크기를 독자가 바꿀 수 있는 리플로우 형식. 중학생 에세이·정보책에 적합. Canva PDF → 변환 도구(예: Calibre) 또는 문서 편집기의 EPUB 내보내기 사용.</p></div>
+  </div>
+  <p class="note" style="margin-top:18px"><b>수업 원칙:</b> 도구 사용법 설명은 최소로, 학생이 <b>자기 생각을 결과물로</b> 만드는 시간을 최대로. Gem은 "대신 써 주는 도구"가 아니라 "질문해 주는 코치"로만 씁니다.</p>
+</section>
+
+<!-- ================= 연령대별 ================= -->
+<section class="tab" id="tab-age" role="tabpanel">
+  <span class="sec-badge">By Age</span>
+  <h2>연령대별 가이드</h2>
+  <p class="sub">학년군을 고르면 성취기준, 권장 분량·판형·글자 크기, 교사·학생 역할, 4차시 수업 흐름이 바뀝니다. 글자 크기·분량은 표준이 아니라 접근성 기준(WCAG 대비·행간)과 교육 현장 관례를 종합한 <b>권장값</b>입니다.</p>
+  <div class="seg" id="ageSeg" role="tablist" aria-label="연령대 선택">
+    <button data-age="e12" aria-pressed="true">초등 1–2학년 <span>그림+한 문장</span></button>
+    <button data-age="e34" aria-pressed="false">초등 3–4학년 <span>문단 만들기</span></button>
+    <button data-age="e56" aria-pressed="false">초등 5–6학년 <span>독자·매체 고려</span></button>
+    <button data-age="m" aria-pressed="false">중학교 <span>복합양식·성찰</span></button>
+  </div>
+
+  <!-- 초1-2 -->
+  <div class="pane on" data-age="e12">
+    <p class="note" style="margin:0 0 16px"><b>이 연령의 핵심 키워드 — 반복 · 리듬 · 그림</b> (You쌤 동화 장르별 정리표: 유아·저학년은 "반복", 초등은 "모험·성장", 청소년은 "선택·정체성")</p>
+    <div class="grid g2 bal">
+      <div class="card">
+        <h3>🎯 성취기준 연결</h3>
+        <div class="std"><code>[2국03-02]</code> 쓰기에 흥미를 가지며 자신의 생각이나 느낌을 문장으로 표현한다.</div>
+        <div class="std"><code>[2국03-04]</code> 겪은 일을 표현하는 글을 자유롭게 쓰고, 쓴 글을 함께 읽고 생각이나 느낌을 나눈다.</div>
+        <div class="std"><code>[2국05-03]</code> 작품 속 인물의 모습, 행동, 마음을 상상하여 시, 노래, 이야기, 그림 등으로 표현한다.</div>
+        <div class="std"><code>[2국06-02]</code> 일상의 경험과 생각을 글과 그림으로 표현한다.</div>
+        <p>→ 핵심은 <b>"그림 + 한두 문장"</b>. 문장 완성도보다 "내 책이 생겼다"는 경험이 목표.</p>
+      </div>
+      <div class="col">
+        <div class="card">
+        <h3>📐 권장 규격</h3>
+        <div class="tbl"><table>
+          <tr><th>분량</th><td>8–12쪽 (표지 포함)</td></tr>
+          <tr><th>한 쪽 글</th><td>1–3문장, 쪽당 40자 이내</td></tr>
+          <tr><th>판형 (Canva)</th><td>정사각 21×21cm 또는 A4 가로 — 그림이 주인공</td></tr>
+          <tr><th>본문 글자</th><td>20–24pt, 고딕 계열, 행간 1.5 이상</td></tr>
+          <tr><th>색 대비</th><td>글자/배경 대비 4.5:1 이상 (그림 위 글자는 흰 상자 깔기)</td></tr>
+          <tr><th>결과물</th><td>PDF 표준 + 학급 공유 링크</td></tr>
+        </table></div>
+        </div>
+        <div class="card">
+        <h3>🗓 4차시 흐름 (40분 × 4)</h3>
+        <ol style="margin:0;padding-left:18px;color:var(--g700);font-size:14px">
+          <li><b>이야기 씨앗</b> — 겪은 일·좋아하는 것 말하기, 8장면 그림 순서 카드</li>
+          <li><b>그림 그리기</b> — 장면별 그림, 사진 찍어 Canva 업로드(교사 보조)</li>
+          <li><b>한 문장 쓰기</b> — 장면마다 문장 1개, 소리 내어 읽기</li>
+          <li><b>표지·발표</b> — 제목·이름 넣기, 전자칠판으로 함께 읽기 [2국03-04]</li>
+        </ol>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+        <h3>👩‍🏫 교사 · 학생 역할</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--g700);font-size:14px">
+          <li><b>교사</b>: Canva 템플릿을 미리 만들어 배포(쪽마다 그림 자리 + 글 상자 1개). 학생은 템플릿 안에서만 작업.</li>
+          <li><b>학생</b>: 그림은 직접 그려 사진 찍거나 Canva 스티커 사용. 글은 손으로 먼저 쓰고 옮겨 적기.</li>
+          <li><b>Gem</b>: 교사가 대신 사용. "이 그림에 어울리는 질문 3개" 정도로만.</li>
+        </ul>
+        <p class="warn" style="margin-top:12px">이 연령은 AI가 문장을 만들어 주면 학생 글쓰기 성취기준을 <b>대체</b>해 버립니다. 문장 생성은 금지, 질문 생성만.</p>
+    </div>
+    <p style="margin-top:14px"><span class="chip g">적합 장르</span> 그림책 ◎ · 시집(동시) ○ · 정보책(우리 반 도감) ○</p>
+  </div>
+
+  <!-- 초3-4 -->
+  <div class="pane" data-age="e34">
+    <p class="note" style="margin:0 0 16px"><b>핵심 키워드 — 모험 · 우정 · 문제 해결</b> (동물동화·생활동화·모험동화가 잘 맞는 시기)</p>
+    <div class="grid g2 bal">
+      <div class="card">
+        <h3>🎯 성취기준 연결</h3>
+        <div class="std"><code>[4국03-01]</code> 중심 문장과 뒷받침 문장을 갖추어 문단을 쓰고, 문장과 문단을 중심으로 고쳐 쓴다.</div>
+        <div class="std"><code>[4국03-02]</code> 절차와 결과가 드러나게 정확한 표현으로 보고하는 글을 쓴다.</div>
+        <div class="std"><code>[4국05-04]</code> 감각적 표현을 활용하여 자신의 생각이나 감정을 표현한다.</div>
+        <div class="std"><code>[4국06-02]</code> 매체를 활용하여 간단한 발표 자료를 만든다. · <code>[4국06-03]</code> 매체 소통 윤리를 고려하여 매체 자료를 활용하고 공유한다.</div>
+        <p>→ 핵심은 <b>"문단"</b>. 한 쪽 = 중심 문장 1 + 뒷받침 문장 2–3. 출처 표시·공유 예절이 처음 등장.</p>
+      </div>
+      <div class="col">
+        <div class="card">
+        <h3>📐 권장 규격</h3>
+        <div class="tbl"><table>
+          <tr><th>분량</th><td>12–16쪽</td></tr>
+          <tr><th>한 쪽 글</th><td>1문단(3–5문장), 쪽당 150자 내외</td></tr>
+          <tr><th>판형</th><td>A4 세로 또는 A5 — 글과 그림 반반</td></tr>
+          <tr><th>본문 글자</th><td>16–18pt, 제목 28pt+, 행간 1.5</td></tr>
+          <tr><th>구성 요소</th><td>표지 · 차례 · 본문 · 뒷표지(작가 소개)</td></tr>
+          <tr><th>결과물</th><td>PDF 표준, 학급 도서관 링크</td></tr>
+        </table></div>
+        </div>
+        <div class="card">
+        <h3>🗓 4차시 흐름</h3>
+        <ol style="margin:0;padding-left:18px;color:var(--g700);font-size:14px">
+          <li><b>기획</b> — 주제·독자 정하기, 쪽 구성표(8칸) 채우기</li>
+          <li><b>원고</b> — 쪽마다 문단 쓰기, 짝과 바꿔 읽고 표시</li>
+          <li><b>디자인</b> — Canva 옮기기, 이미지 출처 적기 [4국06-03]</li>
+          <li><b>내보내기·공유</b> — PDF 저장, 차례 확인, 학급 발표</li>
+        </ol>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+        <h3>👩‍🏫 교사 · 학생 역할</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--g700);font-size:14px">
+          <li><b>교사</b>: 템플릿 제공하되, 학생이 쪽 추가·순서 바꾸기까지 하도록 허용.</li>
+          <li><b>학생</b>: 원고를 먼저 공책에 문단 단위로 작성 → Canva에 옮기며 고쳐 쓰기 [4국03-01].</li>
+          <li><b>Gem</b>: 학생이 교사 안내 아래 사용. "내 문단에서 중심 문장이 뭔지 찾아 줘", "뒷받침 문장 하나 더 필요한 곳은?" 같은 <b>점검 질문</b>만.</li>
+        </ul>
+    </div>
+    <p style="margin-top:14px"><span class="chip g">적합 장르</span> 그림책 ◎ · 정보책 ◎ · 시집 ◎ · 에세이(체험 보고) ○ · 만화 ○</p>
+  </div>
+
+  <!-- 초5-6 -->
+  <div class="pane" data-age="e56">
+    <p class="note" style="margin:0 0 16px"><b>핵심 키워드 — 성장 · 선택 · 독자 의식</b> (판타지×성장, 환경×판타지, SF×모험 결합 장르 가능)</p>
+    <div class="grid g2 bal">
+      <div class="card">
+        <h3>🎯 성취기준 연결</h3>
+        <div class="std"><code>[6국03-04]</code> 독자와 매체를 고려하여 내용을 생성하고 표현하며 글을 쓴다.</div>
+        <div class="std"><code>[6국03-02]</code> 적절한 근거를 사용하고 인용의 출처를 밝히며 주장하는 글을 쓴다.</div>
+        <div class="std"><code>[6국03-05]</code> 쓰기 과정을 점검·조정하며 글을 쓰고, 글 전체를 대상으로 통일성 있게 고쳐 쓴다.</div>
+        <div class="std"><code>[6국05-05]</code> 자신의 경험을 시, 소설, 극, 수필 등 적절한 갈래로 표현한다.</div>
+        <div class="std"><code>[6국06-03]</code> 적합한 양식과 수용자의 반응을 고려하여 복합양식 매체 자료를 제작하고 공유한다.</div>
+        <p>→ 핵심은 <b>"독자와 매체"</b>. 누가 읽을 책인지 정하고, 갈래(장르)를 스스로 고르며, 출처를 밝힌다.</p>
+      </div>
+      <div class="col">
+        <div class="card">
+        <h3>📐 권장 규격</h3>
+        <div class="tbl"><table>
+          <tr><th>분량</th><td>16–24쪽</td></tr>
+          <tr><th>한 쪽 글</th><td>1–2문단, 쪽당 300자 내외</td></tr>
+          <tr><th>판형</th><td>A5 세로(책 느낌) 또는 A4 — 장르에 따라 선택</td></tr>
+          <tr><th>본문 글자</th><td>13–15pt, 행간 1.5, 문단 사이 여백</td></tr>
+          <tr><th>구성 요소</th><td>표지 · 판권(제목·지은이·학교·연도) · 차례 · 본문 · 참고 자료 · 작가의 말</td></tr>
+          <tr><th>결과물</th><td>PDF 표준 + (선택) EPUB 변환 체험</td></tr>
+        </table></div>
+        </div>
+        <div class="card">
+        <h3>🗓 4차시 흐름 (6차시로 늘리면 EPUB까지)</h3>
+        <ol style="margin:0;padding-left:18px;color:var(--g700);font-size:14px">
+          <li><b>기획</b> — 독자·목적·갈래 결정, 차례 초안</li>
+          <li><b>초고</b> — 쪽 단위 원고, Gem 점검 질문 1회</li>
+          <li><b>고쳐쓰기·디자인</b> — 동료 피드백 반영, Canva 디자인, 이미지 출처</li>
+          <li><b>내보내기·발표</b> — PDF, 판권·참고 자료 확인, 독자 반응 받기 [6국06-03]</li>
+        </ol>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+        <h3>👩‍🏫 교사 · 학생 역할</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--g700);font-size:14px">
+          <li><b>교사</b>: 템플릿 대신 <b>판형과 필수 구성 요소</b>만 지정. 디자인은 학생이 Canva 템플릿 검색으로 고름.</li>
+          <li><b>학생</b>: 기획서(독자·목적·갈래) → 초고 → 동료 피드백 → 고쳐쓰기 → 디자인 순서를 스스로 관리 [6국03-05].</li>
+          <li><b>Gem</b>: 학생 개인 사용. "내 글의 독자가 5학년이면 어려운 단어 표시해 줘", "근거에 출처가 빠진 문장 찾아 줘".</li>
+        </ul>
+        <p class="ok" style="margin-top:12px">이 연령부터 <b>참고 자료 쪽</b>을 의무화하세요. [6국03-02]와 저작권 교육이 자연스럽게 연결됩니다.</p>
+    </div>
+    <p style="margin-top:14px"><span class="chip g">적합 장르</span> 정보책 ◎ · 에세이 ◎ · 만화 ◎ · 주장글 ◎ · 시집 ○ · 그림책(저학년 독자용 제작) ○</p>
+  </div>
+
+  <!-- 중학 -->
+  <div class="pane" data-age="m">
+    <p class="note" style="margin:0 0 16px"><b>핵심 키워드 — 선택 · 정체성 · 가치</b> (문체 카드로 말투·시점·시제를 스스로 정하는 단계)</p>
+    <div class="grid g2 bal">
+      <div class="card">
+        <h3>🎯 성취기준 연결</h3>
+        <div class="std"><code>[9국03-02]</code> 복수의 자료를 활용하여 다양한 형식으로 정보를 전달하는 글을 쓴다.</div>
+        <div class="std"><code>[9국03-05]</code> 자신의 삶과 경험을 바탕으로 정서를 진솔하게 표현하는 글을 쓴다.</div>
+        <div class="std"><code>[9국03-07]</code> 복합양식 자료를 활용하여 내용을 생성하고 글의 유형을 고려하여 내용을 조직하며 글을 쓴다.</div>
+        <div class="std"><code>[9국03-08]</code> 쓰기 과정과 전략을 점검·조정하며 글을 쓰고, 독자를 고려하여 글을 고쳐 쓴다.</div>
+        <div class="std"><code>[9국05-01]</code> 운율, 비유, 상징의 특성과 효과에 유의하며 작품을 감상하고 창작한다. · <code>[9국05-06]</code> 자신의 경험을 개성적인 발상과 표현으로 형상화한다.</div>
+        <div class="std"><code>[9국03-09]</code> 언어 공동체의 구성원인 필자로서 자신에 대해 성찰하며, 윤리적 소통 문화를 형성하는 데에 기여한다.</div>
+        <p>→ 핵심은 <b>"복합양식 + 윤리적 필자"</b>. 글·이미지·도표·QR을 조직하고, AI 활용을 스스로 밝힌다.</p>
+      </div>
+      <div class="col">
+        <div class="card">
+        <h3>📐 권장 규격</h3>
+        <div class="tbl"><table>
+          <tr><th>분량</th><td>20–40쪽 (Canva 한 디자인 100쪽 제한 내)</td></tr>
+          <tr><th>한 쪽 글</th><td>2–3문단, 쪽당 500자 내외 (리플로우면 무관)</td></tr>
+          <tr><th>판형</th><td>A5 세로 기본 · 만화는 B5 · 시집은 A5/정사각</td></tr>
+          <tr><th>본문 글자</th><td>11–13pt, 행간 1.5–1.6, 소제목 위계 2단계</td></tr>
+          <tr><th>구성 요소</th><td>표지 · 판권 · 차례 · 머리말 · 본문(장 구분) · 참고 문헌 · AI 활용 표기 · 작가 소개</td></tr>
+          <tr><th>결과물</th><td>PDF 표준 + EPUB (리플로우, 접근성 메타데이터 포함)</td></tr>
+        </table></div>
+        </div>
+        <div class="card">
+        <h3>🗓 6차시 흐름 (자유학기·동아리)</h3>
+        <ol style="margin:0;padding-left:18px;color:var(--g700);font-size:14px">
+          <li><b>출판 기획</b> — 독자·목적·갈래·판형, 차례와 쪽 배분</li>
+          <li><b>자료·초고</b> — 복수 자료 수집, 출처 카드, 초고</li>
+          <li><b>편집 회의</b> — 모둠 상호 편집, Gem 점검, 고쳐쓰기 [9국03-08]</li>
+          <li><b>디자인</b> — Canva 판형·글꼴 체계, 도표·이미지·대체 텍스트</li>
+          <li><b>내보내기·변환</b> — PDF → EPUB, 메타데이터·차례 검수</li>
+          <li><b>출판·성찰</b> — 공유, 독자 반응, AI 활용 성찰문 [9국03-09]</li>
+        </ol>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+        <h3>👩‍🏫 교사 · 학생 역할</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--g700);font-size:14px">
+          <li><b>교사</b>: 편집장 역할. 출판 기준(구성 요소·출처·AI 표기)만 정하고 주제·형식은 학생 선택.</li>
+          <li><b>학생</b>: 기획서 → 자료 조사(복수 자료, 신뢰성 평가) → 초고 → 편집 회의 → 디자인 → EPUB 변환·검수.</li>
+          <li><b>Gem</b>: 편집 코치. "이 장의 논리 구멍 찾기", "독자가 중1이면 설명이 필요한 용어 표시", "표절 위험 문장 점검". 생성한 문장을 쓸 땐 <b>AI 활용 표기</b>.</li>
+        </ul>
+        <p class="note" style="margin-top:12px">문체부 안내서 기준: AI가 만든 부분은 저작권 보호 대상이 아닙니다. 책의 가치는 학생이 <b>직접 쓰고 편집한 부분</b>에 있다는 것을 평가 기준에 명시하세요.</p>
+    </div>
+    <p style="margin-top:14px"><span class="chip g">적합 장르</span> 에세이 ◎ · 정보책 ◎ · 주장글 ◎ · 만화 ◎ · 시집 ◎ · 그림책(저학년 독자 대상 기획) ○</p>
+  </div>
+
+  <h4 style="margin-top:34px">연령 × 장르 적합도 한눈에</h4>
+  <div class="tbl"><table>
+    <thead><tr><th>장르</th><th>초1–2</th><th>초3–4</th><th>초5–6</th><th>중학</th><th>핵심 성취기준</th></tr></thead>
+    <tbody>
+      <tr><td>📖 그림책·동화</td><td class="fit a">◎</td><td class="fit a">◎</td><td class="fit b">○</td><td class="fit b">○</td><td>[2국05-03] [4국05-04] [6국05-05]</td></tr>
+      <tr><td>📚 소설·이야기책</td><td class="fit c">△</td><td class="fit b">○</td><td class="fit a">◎</td><td class="fit a">◎</td><td>[4국05-01] [6국05-05] [9국05-02]</td></tr>
+      <tr><td>🔬 정보책·도감</td><td class="fit b">○</td><td class="fit a">◎</td><td class="fit a">◎</td><td class="fit a">◎</td><td>[4국03-02] [6국03-01] [9국03-02]</td></tr>
+      <tr><td>🌙 시집</td><td class="fit b">○</td><td class="fit a">◎</td><td class="fit b">○</td><td class="fit a">◎</td><td>[2국05-03] [4국05-04] [9국05-01]</td></tr>
+      <tr><td>💬 만화·그래픽노블</td><td class="fit c">△</td><td class="fit b">○</td><td class="fit a">◎</td><td class="fit a">◎</td><td>[6국06-03] [9국03-07]</td></tr>
+      <tr><td>✍️ 에세이·체험기</td><td class="fit c">△</td><td class="fit b">○</td><td class="fit a">◎</td><td class="fit a">◎</td><td>[2국03-04] [6국03-03] [9국03-05]</td></tr>
+      <tr><td>📣 주장·제안서</td><td class="fit c">△</td><td class="fit b">○</td><td class="fit a">◎</td><td class="fit a">◎</td><td>[4국03-03] [6국03-02] [9국03-03]</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:12.5px;color:var(--g500);margin-top:8px">◎ 권장 · ○ 가능(지원 필요) · △ 교사 주도 시에만</p>
+</section>
+
+<!-- ================= 장르별 ================= -->
+<section class="tab" id="tab-genre" role="tabpanel">
+  <span class="sec-badge">By Genre</span>
+  <h2>장르별 제작 템플릿</h2>
+  <p class="sub">장르마다 <b>쪽 구성 템플릿 · Canva 판형과 검색어 · Gem 코치 프롬프트 · 평가 기준</b>을 제공합니다. 위에서 연령을 고르면 그 연령에 맞는 성취기준과 분량이 표시됩니다.</p>
+  <div class="seg" id="ageSeg2" aria-label="연령대 선택 (장르)">
+    <button data-age="e12" aria-pressed="true">초등 1–2</button>
+    <button data-age="e34" aria-pressed="false">초등 3–4</button>
+    <button data-age="e56" aria-pressed="false">초등 5–6</button>
+    <button data-age="m" aria-pressed="false">중학교</button>
+  </div>
+  <div class="grid g2" id="genreGrid"></div>
+</section>
+
+<!-- ================= 제작 6단계 ================= -->
+<section class="tab" id="tab-steps" role="tabpanel">
+  <span class="sec-badge">Workflow</span>
+  <h2>제작 6단계 — Canva + Gemini Gem</h2>
+  <p class="sub">어느 연령·장르든 순서는 같습니다. 각 단계의 체크박스는 이 기기에 저장되어 다음 시간에 이어서 볼 수 있습니다.</p>
+  <div class="prog"><i id="stepProg"></i></div>
+  <div class="steps">
+
+    <div class="step"><span class="n">STEP 1</span><h3>기획 — 독자·목적·갈래 정하기</h3>
+      <div class="two">
+        <div><ul class="check" data-store="s1">
+          <li><input type="checkbox" id="s1a"><label for="s1a">이 책을 읽을 사람(독자)을 한 명 구체적으로 정했다</label></li>
+          <li><input type="checkbox" id="s1b"><label for="s1b">장르(갈래)를 골랐고, 그 이유를 한 문장으로 말할 수 있다</label></li>
+          <li><input type="checkbox" id="s1c"><label for="s1c">쪽 구성표(8~12칸)에 각 쪽의 내용을 한 줄씩 적었다</label></li>
+          <li><input type="checkbox" id="s1d"><label for="s1d">제목 후보 3개를 적었다</label></li>
+        </ul></div>
+        <div class="tool"><b>🤖 Gem 코치 프롬프트 (기획)</b>
+          <div class="prompt"><button data-copy>복사</button>나는 <span class="v">[학년]</span> 학생이고 <span class="v">[장르]</span> 전자책을 만들 거야. 주제는 "<span class="v">[주제]</span>", 독자는 <span class="v">[독자]</span>야.
+문장을 대신 써 주지 말고, 내가 내용을 떠올릴 수 있도록 질문만 5개 해 줘. 질문은 한 번에 하나씩, 내 대답을 들은 뒤 다음 질문을 해 줘.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step"><span class="n">STEP 2</span><h3>원고 — 내가 쓰고, Gem은 묻는다</h3>
+      <div class="two">
+        <div><ul class="check" data-store="s2">
+          <li><input type="checkbox" id="s2a"><label for="s2a">쪽 구성표 순서대로 초고를 썼다 (공책 또는 문서)</label></li>
+          <li><input type="checkbox" id="s2b"><label for="s2b">Gem에게 "점검 질문"만 요청했고, 받은 문장을 그대로 붙여 넣지 않았다</label></li>
+          <li><input type="checkbox" id="s2c"><label for="s2c">짝·모둠에게 읽어 주고 한 가지씩 고쳤다</label></li>
+          <li><input type="checkbox" id="s2d"><label for="s2d">남의 글·자료를 쓴 곳에 출처를 적었다 (초5 이상 필수)</label></li>
+        </ul>
+        <p class="warn" style="margin-top:10px">문체부·한국저작권위원회 「생성형 AI 저작권 안내서」: AI가 자동 생성한 부분은 저작권 보호를 받지 못합니다. AI 문장을 쓴 경우 <b>어디에, 어떻게</b> 썼는지 책 끝에 표기하세요.</p></div>
+        <div class="tool"><b>🤖 코치 세팅 (맨 처음 한 번, 모든 장르 공통)</b>
+          <div class="prompt"><button data-copy>복사</button>지금부터 너는 20년차 편집자이자 초·중등 창작교육 경험이 있는 '글쓰기 코치'야.
+나 대신 글을 써 주는 게 아니라, 질문으로 내 생각을 끌어내서 내가 직접 쓰게 도와줘.
+규칙: 1) 질문은 한 번에 최대 3개(초등 저학년이면 1~2개) 2) 내가 "확정"이라고 말하기 전에는 다음 단계로 넘어가지 마 3) 내가 "몰라요"라고 하면 예시 3개를 주고 고르게 해 줘 4) 네가 먼저 완성된 글을 만들지 마.
+이해했으면 "준비 완료"라고만 답해.</div>
+          <b style="margin-top:12px">🤖 Gem 코치 프롬프트 (퇴고)</b>
+          <div class="prompt"><button data-copy>복사</button>아래는 내가 쓴 <span class="v">[n]</span>쪽 원고야. 고쳐 쓰지 말고,
+1) 독자(<span class="v">[독자]</span>)가 이해하기 어려울 단어나 문장을 표시해 줘
+2) 중심 문장이 없는 문단이 있으면 알려 줘
+3) 근거가 있는데 출처가 없는 문장을 찾아 줘
+각 항목은 "어디가, 왜"만 말하고 답은 내가 쓸게.
+
+[원고 붙여넣기]</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step"><span class="n">STEP 3</span><h3>디자인 — Canva에서 판형·글꼴·이미지</h3>
+      <div class="two">
+        <div><ul class="check" data-store="s3">
+          <li><input type="checkbox" id="s3a"><label for="s3a">연령·장르에 맞는 판형으로 새 디자인을 만들었다 (맞춤 크기 cm 입력)</label></li>
+          <li><input type="checkbox" id="s3b"><label for="s3b">본문 글꼴 1개 + 제목 글꼴 1개, 글자 크기는 연령 권장값</label></li>
+          <li><input type="checkbox" id="s3c"><label for="s3c">글자와 배경 대비가 충분하다 (그림 위 글자는 상자·그림자)</label></li>
+          <li><input type="checkbox" id="s3d"><label for="s3d">이미지는 직접 그림/사진, Canva 무료 요소, 또는 출처를 적은 자료만 사용</label></li>
+          <li><input type="checkbox" id="s3e"><label for="s3e">모든 그림에 대체 텍스트(설명)를 적었다 — Canva 요소 "대체 텍스트"</label></li>
+        </ul></div>
+        <div class="tool"><b>🎨 Canva 사용 팁</b>
+          <ul style="margin:6px 0 0;padding-left:18px">
+            <li>템플릿 검색어: <span class="chip">ebook</span><span class="chip">그림책</span><span class="chip">사진집</span><span class="chip">잡지</span><span class="chip">만화</span></li>
+            <li>차례는 <b>페이지 링크</b>로 연결 (요소 선택 → 링크 → 페이지). PDF에서 클릭 이동됨.</li>
+            <li>쪽 번호는 자동이 아님 → 텍스트 상자로 넣기.</li>
+            <li>한 디자인 최대 100쪽. 넘으면 PDF 두 개를 합치기.</li>
+            <li>학교 계정이면 <b>브랜드 키트</b>로 학급 색·글꼴 통일.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step"><span class="n">STEP 4</span><h3>표지·판권·차례 — 책의 얼굴과 신분증</h3>
+      <div class="two">
+        <div><ul class="check" data-store="s4">
+          <li><input type="checkbox" id="s4a"><label for="s4a">앞표지: 제목 · 부제 · 지은이(그린이) · 학교/학급</label></li>
+          <li><input type="checkbox" id="s4b"><label for="s4b">판권 쪽: 제목 · 지은이 · 발행(학교명·연도) · 언어(한국어) — EPUB 필수 메타데이터 3종과 같음</label></li>
+          <li><input type="checkbox" id="s4c"><label for="s4c">차례 쪽 (초3 이상), 쪽 번호 일치 확인</label></li>
+          <li><input type="checkbox" id="s4d"><label for="s4d">뒷표지 또는 마지막 쪽: 작가 소개 · 참고 자료 · AI 활용 표기</label></li>
+        </ul></div>
+        <div class="tool"><b>📦 EPUB 3.3 기준으로 보면</b>
+          <p style="margin:6px 0 0">패키지 문서에 <b>dc:identifier(식별자) · dc:title(제목) · dc:language(언어)</b> 3가지가 반드시 있어야 하고, 차례는 별도 <b>내비게이션 문서</b>로 들어갑니다. PDF 전자책이라도 판권 쪽에 이 세 가지를 적어 두면 나중에 EPUB으로 바꿀 때 그대로 옮기면 됩니다. 식별자는 학교 배포용이면 "학교명-학급-연도-번호"처럼 정해도 충분합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step"><span class="n">STEP 5</span><h3>내보내기 — PDF, 공유 링크, (선택) EPUB</h3>
+      <div class="two">
+        <div><ul class="check" data-store="s5">
+          <li><input type="checkbox" id="s5a"><label for="s5a">Canva 공유 → 다운로드 → <b>PDF 표준</b> (화면용) 저장</label></li>
+          <li><input type="checkbox" id="s5b"><label for="s5b">인쇄본도 만들면 <b>PDF 인쇄</b> + 재단선 옵션</label></li>
+          <li><input type="checkbox" id="s5c"><label for="s5c">파일명 규칙: <code>학년반_이름_제목_v1.pdf</code></label></li>
+          <li><input type="checkbox" id="s5d"><label for="s5d">공유 링크는 "보기 전용", 링크 공개 범위를 교사가 확인</label></li>
+          <li><input type="checkbox" id="s5e"><label for="s5e">(초5 이상·선택) EPUB 변환 후 차례·이미지·글자 크기 변경 확인</label></li>
+        </ul></div>
+        <div class="tool"><b>🔁 EPUB이 필요할 때</b>
+          <p style="margin:6px 0 0">Canva는 EPUB을 직접 내보내지 않습니다. 두 가지 길:<br>① <b>고정 레이아웃</b>(그림책·만화): PDF를 Calibre 등으로 변환 — 쪽 그대로 유지<br>② <b>리플로우</b>(에세이·정보책): 원고를 Google Docs/Pages 등 문서 편집기에서 EPUB으로 내보내고, Canva에서는 표지·삽화만 만들어 넣기<br>변환 후 무료 검사기(EPUBCheck)로 오류 확인.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step"><span class="n">STEP 6</span><h3>공유·발표·성찰 — 독자를 만난다</h3>
+      <div class="two">
+        <div><ul class="check" data-store="s6">
+          <li><input type="checkbox" id="s6a"><label for="s6a">학급 전자 도서관(공유 폴더·패들렛 등)에 올렸다</label></li>
+          <li><input type="checkbox" id="s6b"><label for="s6b">독자 반응(댓글·별점·한 줄 감상)을 받았다 [6국06-03]</label></li>
+          <li><input type="checkbox" id="s6c"><label for="s6c">작가의 말 또는 성찰문: 무엇을 배웠고 AI를 어떻게 썼는지</label></li>
+          <li><input type="checkbox" id="s6d"><label for="s6d">본인·타인의 사진·이름이 들어갔다면 공개 전 동의 확인</label></li>
+        </ul></div>
+        <div class="tool"><b>🏫 학교 밖으로 나갈 때 (선택)</b>
+          <p style="margin:6px 0 0">서점·도서관 유통이나 공모전 출품이라면 <b>ISBN</b>이 필요합니다. 국립중앙도서관 서지정보유통지원시스템에서 발행자 등록 → 도서별 ISBN. 부가기호 독자대상은 초등 <b>7</b>, 중·고 <b>4</b>. PDF와 EPUB을 둘 다 유통하면 형식별로 별도 ISBN. 학급 배포용은 필요 없습니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:8px"><a class="btn o s" href="#" id="resetChecks">체크 초기화</a> <a class="btn o s" href="#" onclick="window.print();return false;">인쇄 / PDF 저장</a></p>
+</section>
+
+<!-- ================= 학년별 예시 프롬프트 ================= -->
+<section class="tab" id="tab-prompts" role="tabpanel">
+  <span class="sec-badge">Prompts by Grade</span>
+  <h2>학년별 · 단계별 예시 프롬프트</h2>
+  <p class="sub">"빈칸 템플릿"이 아니라 <b>실제로 채워 넣은 예시</b>입니다. 학년을 고르면 STEP 1~6 순서로 학생이 Gem에게 그대로 말할 수 있는 문장이 나옵니다. 복사해서 주제만 바꾸세요. 더 많은 예시와 학생 작품은 <a href="https://you-teacher-ai-ebook-library.vercel.app/" target="_blank" rel="noreferrer">You쌤 AI 전자책 자료실 ↗</a>에 모읍니다.</p>
+  <div class="seg" id="ageSeg3" aria-label="연령대 선택 (프롬프트)">
+    <button data-age="e12" aria-pressed="true">초등 1–2</button>
+    <button data-age="e34" aria-pressed="false">초등 3–4</button>
+    <button data-age="e56" aria-pressed="false">초등 5–6</button>
+    <button data-age="m" aria-pressed="false">중학교</button>
+  </div>
+  <div id="promptIntro" class="note" style="margin-bottom:16px"></div>
+  <div class="steps" id="promptSteps"></div>
+  <h4 style="margin-top:26px">막혔을 때 쓰는 한 줄</h4>
+  <div class="grid g3" id="promptStuck"></div>
+</section>
+
+<!-- ================= 체크 ================= -->
+<section class="tab" id="tab-check" role="tabpanel">
+  <span class="sec-badge">Checklist</span>
+  <h2>표준 · 접근성 · 윤리 체크리스트</h2>
+  <p class="sub">출판 전에 교사와 학생이 함께 확인하는 최종 점검표. 각 항목 옆에 근거 문서를 표시했습니다.</p>
+  <div class="grid g3">
+    <div class="card"><h3>📦 구조 (EPUB 3.3)</h3><ul class="check" data-store="c1">
+      <li><input type="checkbox" id="c1a"><label for="c1a">제목·지은이·언어(한국어)가 판권에 있다 <span class="chip b">dc:title / dc:language</span></label></li>
+      <li><input type="checkbox" id="c1b"><label for="c1b">고유 식별자(학교-학급-연도-번호 등)가 있다 <span class="chip b">dc:identifier</span></label></li>
+      <li><input type="checkbox" id="c1c"><label for="c1c">차례가 있고 쪽/링크가 맞다 <span class="chip b">nav</span></label></li>
+      <li><input type="checkbox" id="c1d"><label for="c1d">이미지 형식은 JPEG·PNG·SVG·WebP·GIF</label></li>
+      <li><input type="checkbox" id="c1e"><label for="c1e">고정형(PDF/그림책) vs 리플로우(EPUB/글 중심)을 장르에 맞게 골랐다</label></li>
+    </ul></div>
+    <div class="card"><h3>♿ 접근성 (EPUB A11y 1.1 · WCAG)</h3><ul class="check" data-store="c2">
+      <li><input type="checkbox" id="c2a"><label for="c2a">모든 의미 있는 그림에 대체 텍스트 <span class="chip g">WCAG 1.1.1</span></label></li>
+      <li><input type="checkbox" id="c2b"><label for="c2b">글자/배경 대비 4.5:1 이상 <span class="chip g">WCAG 1.4.3</span></label></li>
+      <li><input type="checkbox" id="c2c"><label for="c2c">행간 1.5 이상, 문단 간격 확보 <span class="chip g">WCAG 1.4.12</span></label></li>
+      <li><input type="checkbox" id="c2d"><label for="c2d">읽기 순서가 시각 순서와 같다 (만화 컷 번호)</label></li>
+      <li><input type="checkbox" id="c2e"><label for="c2e">색만으로 정보를 구분하지 않는다 (아이콘·글자 병기)</label></li>
+      <li><input type="checkbox" id="c2f"><label for="c2f">번쩍임·급격한 깜빡임 요소 없음 <span class="chip g">accessibilityHazard</span></label></li>
+    </ul></div>
+    <div class="card"><h3>© 저작권 · 윤리</h3><ul class="check" data-store="c3">
+      <li><input type="checkbox" id="c3a"><label for="c3a">사용한 사진·그림·글의 출처를 밝혔다 <span class="chip p">[6국03-02]</span></label></li>
+      <li><input type="checkbox" id="c3b"><label for="c3b">AI로 만든 글·그림의 위치와 도구명을 표기했다 <span class="chip o">AI 저작권 안내서</span></label></li>
+      <li><input type="checkbox" id="c3c"><label for="c3c">친구·가족 사진·실명은 동의를 받았다 (초상권·개인정보)</label></li>
+      <li><input type="checkbox" id="c3d"><label for="c3d">공유 링크 범위(학급/학교/전체)를 교사가 확인했다 <span class="chip p">[4국06-03]</span></label></li>
+      <li><input type="checkbox" id="c3e"><label for="c3e">유통·판매·공모전이라면 ISBN 필요 여부를 확인했다</label></li>
+    </ul></div>
+  </div>
+
+  <h4 style="margin-top:30px">수업 시작 전, AI와 책 쓰기 5가지 약속 (학생용)</h4>
+  <div class="grid g4" style="margin-bottom:8px">
+    <div class="card" style="padding:16px"><h3 style="font-size:15px">🔒 1. 개인정보 지키기</h3><p>실명·학교·주소·얼굴 사진은 AI에게 알려주지 않기</p></div>
+    <div class="card" style="padding:16px"><h3 style="font-size:15px">🔍 2. 사실 확인</h3><p>AI도 틀릴 수 있어요. 정보책은 한 번 더 확인!</p></div>
+    <div class="card" style="padding:16px"><h3 style="font-size:15px">💛 3. 내 생각 더하기</h3><p>뼈대는 AI가 도와도, 내 경험과 감정은 내가 넣기</p></div>
+    <div class="card" style="padding:16px"><h3 style="font-size:15px">🚫 4. 베끼지 않기</h3><p>남의 글·그림·친구의 비밀은 쓰지 않기</p></div>
+    <div class="card" style="padding:16px"><h3 style="font-size:15px">✋ 5. 솔직하게</h3><p>AI 도움을 얼마나 받았는지 책 끝에 적기</p></div>
+  </div>
+  <h4 style="margin-top:30px">AI 활용 표기 예시 (책 끝 쪽)</h4>
+  <div class="prompt"><button data-copy>복사</button>이 책은 <span class="v">[학교·학급]</span> <span class="v">[이름]</span>이(가) 직접 기획하고 썼습니다.
+글쓰기 과정에서 Gemini(Gem)에게 질문을 받아 내용을 떠올리는 데 도움을 받았고, <span class="v">[n]</span>쪽의 <span class="v">[그림/문장]</span>은 <span class="v">[도구명]</span>으로 생성한 뒤 직접 고쳤습니다.
+그 외 모든 글과 그림은 지은이가 만들었습니다. 사용한 자료의 출처는 "참고 자료" 쪽에 있습니다.</div>
+</section>
+
+<!-- ================= 출처 ================= -->
+<section class="tab" id="tab-src" role="tabpanel">
+  <span class="sec-badge">Sources</span>
+  <h2>기준 문서 · 출처</h2>
+  <p class="sub">가이드의 규칙과 인용은 아래 공개 문서를 근거로 했습니다. 글자 크기·분량 등 수치는 표준이 아니라 접근성 기준을 바탕으로 한 교육 현장 권장값입니다.</p>
+  <ol class="src">
+    <li><b>EPUB 3.3</b> — W3C Recommendation, 2026-01-13. <a href="https://www.w3.org/TR/epub-33/" target="_blank" rel="noreferrer">w3.org/TR/epub-33</a> (필수 메타데이터, 내비게이션 문서, 리플로우/고정 레이아웃, 핵심 미디어 타입)</li>
+    <li><b>EPUB Accessibility 1.1</b> — W3C Recommendation, 2024-10-17. <a href="https://www.w3.org/TR/epub-a11y-11/" target="_blank" rel="noreferrer">w3.org/TR/epub-a11y-11</a> (WCAG 2 Level A 최소·AA 권장, 접근성 메타데이터)</li>
+    <li><b>2022 개정 국어과 교육과정</b> — 교육부 고시 제2022-33호 [별책 5]. 국가교육과정정보센터 <a href="https://ncic.re.kr/" target="_blank" rel="noreferrer">ncic.re.kr</a> (학년군별 쓰기·문학·매체 성취기준)</li>
+    <li><b>생성형 AI 저작권 안내서</b> — 문화체육관광부·한국저작권위원회, 2023-12-27. <a href="https://www.copyright.or.kr/information-materials/publication/research-report/view.do?brdctsno=52591" target="_blank" rel="noreferrer">copyright.or.kr</a></li>
+    <li><b>한국문헌번호편람(개정 6판)</b> · <b>국립중앙도서관 ISBN·ISSN·납본 시스템</b> — <a href="https://nl.go.kr/seoji/" target="_blank" rel="noreferrer">nl.go.kr/seoji</a> (ISBN 부여 대상·형식별 부여·독자대상 부가기호 4/7)</li>
+    <li><b>Canva — 전자책 만들기</b> — <a href="https://www.canva.com/create/ebooks/" target="_blank" rel="noreferrer">canva.com/create/ebooks</a> (템플릿, 공유, 내보내기 형식)</li>
+    <li><b>You쌤융합교육원 내부 자료</b> (03_창작_출판/전자책만들기) — 「전자책 만들기 · AI 도구 사용법」 가이드, 「제미나이 전자책 스텝바이스텝 프롬프트」, 「20년차 도서출판도우미 제작 지침」, 「초등학생도 따라 하는 소설 만들기 12미션」, 「동화·소설 장르별 종합 정리표」, 「페이지 디자인 가이드」, A5 국판(148×210) 판권 샘플 — 소설 장르 템플릿·코치 프롬프트·문체 카드·연령별 키워드의 출처</li>
+    <li><b>WCAG 2.2</b> — W3C, 2023-10-05. <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">w3.org/TR/WCAG22</a> (1.1.1 대체 텍스트, 1.4.3 대비, 1.4.12 텍스트 간격)</li>
+  </ol>
+  <h4>이 가이드와 함께 쓰는 Gem</h4>
+  <p style="font-size:14px;color:var(--g600)">You쌤융합교육원 전자책 수업용 Gemini Gem 2종. Google 계정으로 로그인 후 열립니다. 첫 마디 예시: "학생 모드로 시작할래요. 반려동물 에세이를 쓰고 싶어요."</p>
+  <p><a class="btn p s" href="https://gemini.google.com/gem/147FbPJiCfJPzBjQ6QM9sBw1niWlQy6SU" target="_blank" rel="noreferrer">① 전자책 인터뷰 제작기 (모든 장르) ↗</a> <a class="btn o s" href="https://gemini.google.com/gem/1rW-DS4MB3yXrVoUtenU0CCMo9aO98DRG" target="_blank" rel="noreferrer">② 소설·동화 제작기 (이야기책) ↗</a> <a class="btn o s" href="../ebook-tools/">도구 사용법 가이드 →</a> <a class="btn o s" href="https://you-teacher-ai-ebook-library.vercel.app/" target="_blank" rel="noreferrer">AI 전자책 자료실 ↗</a></p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+    <span>© <span id="yr"></span> You쌤융합교육원 · YouDefine — <i>AI is what YOU define</i></span>
+    <span class="noprint"><a href="https://youssaem.tistory.com" target="_blank" rel="noreferrer">Blog</a> · <a href="https://youtube.com/@Yousam4u" target="_blank" rel="noreferrer">YouTube</a> · <a href="mailto:yousam4u@gmail.com">yousam4u@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---------- 장르 데이터 ---------- */
+  var AGE = { e12:"초등 1–2", e34:"초등 3–4", e56:"초등 5–6", m:"중학교" };
+  var GENRES = [
+    { id:"picture", icon:"📖", c:"var(--pink)", name:"그림책 · 동화",
+      fit:{e12:"◎",e34:"◎",e56:"○",m:"○"},
+      std:{e12:"[2국05-03] 인물의 모습·행동·마음을 상상하여 그림·이야기로 표현", e34:"[4국05-04] 감각적 표현을 활용하여 생각·감정 표현", e56:"[6국05-05] 경험을 적절한 갈래로 표현 — 저학년 독자를 위한 책 만들기", m:"[9국05-06] 경험을 개성적 발상과 표현으로 형상화 — 동생·유치원생 독자 대상 기획"},
+      len:{e12:"8–12쪽 · 쪽당 1–2문장", e34:"12–16쪽 · 쪽당 2–4문장", e56:"16–24쪽 · 독자 연령에 맞춰 조정", m:"16–24쪽 · 그림 연출·글 배치까지 설계"},
+      pages:["표지(제목·지은이)","1 시작: 주인공과 장소","2–3 문제가 생김","4–6 해결 시도(3번 반복)","7 절정","8 마무리·변화","뒷표지: 작가 소개"],
+      canva:"정사각 21×21cm 또는 A4 가로 · 검색어 「그림책」「children book」 · 고정 레이아웃(PDF)",
+      gem:"내 이야기의 주인공은 [주인공]이고 문제는 [문제]야. 문장을 써 주지 말고, 문제를 해결하려는 시도를 세 가지 떠올릴 수 있게 질문해 줘.",
+      rubric:["장면(그림)과 문장이 서로 맞는가","시작–문제–해결–마무리 흐름이 있는가","글자가 그림 위에서 잘 읽히는가"] },
+    { id:"novel", icon:"📚", c:"var(--secondary)", name:"소설 · 이야기책 (동화·판타지·모험)",
+      fit:{e12:"△",e34:"○",e56:"◎",m:"◎"},
+      std:{e12:"교사 주도: [2국05-03] 인물의 마음을 상상하여 이야기로 표현 — 반 전체가 한 권", e34:"[4국05-01] 인물과 이야기의 흐름 중심 감상 · [4국03-01] 문단 쓰기 — 짧은 이야기 1편", e56:"[6국05-03] 인물·사건·배경 파악 · [6국05-05] 경험을 소설로 표현 · [6국03-05] 통일성 있게 고쳐쓰기", m:"[9국05-02] 갈등의 진행과 해결 · [9국05-06] 개성적 발상과 표현 · [9국03-08] 전략 점검·고쳐쓰기"},
+      len:{e12:"8–12쪽 · 학급 공동 창작(장면 나눠 그리기)", e34:"12–16쪽 · 2,000자 내외 · 발단–전개–결말", e56:"20–32쪽 · 5,000자 내외 · 5단 구성, 챕터 3–5개", m:"32–60쪽 · 8,000–15,000자 · 프롤로그·챕터·에필로그, Style Card 고정"},
+      pages:["표지(제목·부제·작가명·한 줄 카피)","판권(A5 국판 148×210 샘플 기준)","프롤로그(필요할 때만, 300–800자)","목차(챕터 제목 + 마지막 훅)","본문 챕터 ×N (한 챕터 = 한 장면 목표)","에필로그(그 후 이야기 / 여운)","부록: 인물 카드 · Style Card · AI 활용 표기"],
+      canva:"A5 세로(국판 148×210mm) · 검색어 「novel」「book interior」 · 본문 명조 14–16pt(초등)/11–13pt(중등), 줄간격 160–170% · 삽화는 챕터 시작 쪽에만",
+      gem:"지금부터 너는 20년차 편집자이자 초·중등 창작교육 경험이 있는 '소설 창작 코치'야. 나 대신 이야기를 써 주지 말고 질문으로 내 생각을 끌어내 줘. 질문은 한 번에 최대 3개, 내가 \"확정\"이라고 말하기 전엔 다음 단계로 넘어가지 마. 단계: 기획서 → 문체(Style Card) → 인물 카드 → 스토리보드 → 프롤로그 → 목차 → 본문 → 에필로그 → 퇴고 → 전자책 사양. 준비됐으면 \"준비 완료\"라고만 답해. (나는 [학년]이고, [장르] 이야기를 약 [n]천 자로 쓸 거야)",
+      rubric:["주인공이 원하는 것과 방해하는 것이 분명한가","주인공의 선택이 다음 사건의 원인이 되는가","문체(말투·시점·시제)가 끝까지 일정한가"] },
+    { id:"info", icon:"🔬", c:"var(--cyan)", name:"정보책 · 도감",
+      fit:{e12:"○",e34:"◎",e56:"◎",m:"◎"},
+      std:{e12:"[2국03-03] 주변 소재를 소개하는 글 — 우리 반 동물·식물 도감", e34:"[4국03-02] 절차와 결과가 드러나게 보고하는 글 · [4국06-01] 자료 탐색·선택", e56:"[6국03-01] 대상의 특성이 나타나게 설명하는 글 · [6국06-02] 자료 신뢰성 평가", m:"[9국03-02] 복수 자료를 활용해 다양한 형식으로 정보 전달 · [9국03-07] 복합양식 조직"},
+      len:{e12:"8–12쪽 · 항목당 1쪽(그림+이름+한 문장)", e34:"12–16쪽 · 항목당 1쪽 1문단", e56:"16–24쪽 · 항목당 1–2쪽, 도표 1개 이상", m:"24–40쪽 · 장 구분, 도표·인포그래픽, 참고 문헌"},
+      pages:["표지","차례","머리말: 왜 이 주제인가","항목 쪽 ×N (이름·사진·특징·재미있는 사실)","비교표 또는 지도","참고 자료·출처","작가 소개"],
+      canva:"A4 세로 · 검색어 「도감」「magazine」「infographic」 · 표·차트 요소 활용",
+      gem:"나는 [대상]에 대한 정보책을 써. 내가 조사한 내용을 붙여 넣을게. 틀린 정보를 고쳐 주지 말고, 출처가 필요한 문장과 독자([독자])가 궁금해할 질문을 표시해 줘.",
+      rubric:["정보가 정확하고 출처가 있는가","항목 구성이 일관되는가(같은 틀)","도표·그림이 글을 보완하는가"] },
+    { id:"poem", icon:"🌙", c:"var(--purple)", name:"시집 · 동시집",
+      fit:{e12:"○",e34:"◎",e56:"○",m:"◎"},
+      std:{e12:"[2국05-03] 시·노래로 표현 · [2국03-02] 느낌을 문장으로", e34:"[4국05-04] 감각적 표현에 유의하여 감상하고 활용", e56:"[6국05-02] 비유적 표현의 효과 · [6국05-05] 시로 표현", m:"[9국05-01] 운율·비유·상징의 특성과 효과에 유의하며 창작"},
+      len:{e12:"8–10편 · 한 쪽 한 편 · 그림 함께", e34:"10–12편 · 주제별 묶음", e56:"12–16편 · 비유 1개 이상/편", m:"15–20편 · 부(部) 구성, 시인의 말"},
+      pages:["표지","차례(시 제목)","시인의 말","1부 (주제 A) 시 ×N","2부 (주제 B) 시 ×N","해설 또는 창작 노트","작가 소개"],
+      canva:"A5 세로 또는 정사각 · 검색어 「poetry」「시집」 · 여백 크게, 글꼴 1종, 쪽당 1편",
+      gem:"내가 쓴 시를 보여 줄게. 고쳐 쓰지 말고, 감각(보이는·들리는·만져지는)이 드러난 곳과 비유가 있는 곳을 찾아 표시해 줘. 그리고 더 구체적으로 만들 수 있는 행을 하나만 골라 질문해 줘.",
+      rubric:["감각적·비유적 표현이 있는가","행·연 나눔이 의도적인가","여백과 그림이 시를 방해하지 않는가"] },
+    { id:"comic", icon:"💬", c:"var(--orange)", name:"만화 · 그래픽노블",
+      fit:{e12:"△",e34:"○",e56:"◎",m:"◎"},
+      std:{e12:"교사 주도: [2국06-02] 글과 그림으로 표현 (4컷)", e34:"[4국06-02] 매체를 활용한 자료 제작 · 4~8컷 만화", e56:"[6국06-03] 적합한 양식과 수용자 반응을 고려한 복합양식 제작", m:"[9국03-07] 복합양식 자료 활용·조직 · [9국05-02] 갈등의 진행과 해결"},
+      len:{e12:"4컷 ×2–3편", e34:"8컷 × 2–3편 · 쪽당 4컷", e56:"12–16쪽 · 쪽당 4–6컷 · 컷 번호", m:"20–32쪽 · 장면 연출, 대사·해설 구분"},
+      pages:["표지","등장인물 소개","1화… (쪽당 4–6컷, 읽기 순서 번호)","클라이맥스 한 쪽 큰 컷","마지막 컷: 변화","제작 노트(캐릭터 시트·AI 활용)","작가 소개"],
+      canva:"B5 또는 A4 세로 · 검색어 「comic」「만화」 · 프레임·말풍선 요소 · 그리드 활용",
+      gem:"내 만화의 등장인물은 [인물]이고 갈등은 [갈등]이야. 대사를 써 주지 말고, 한 컷에 하나의 사건만 담도록 8컷 흐름을 점검하는 질문을 해 줘. 읽기 순서가 헷갈릴 컷이 있으면 알려 줘.",
+      rubric:["컷 순서가 헷갈리지 않는가(번호·흐름)","대사와 그림이 중복되지 않는가","갈등–해결이 드러나는가"] },
+    { id:"essay", icon:"✍️", c:"var(--green)", name:"에세이 · 체험기 · 일기",
+      fit:{e12:"△",e34:"○",e56:"◎",m:"◎"},
+      std:{e12:"[2국03-04] 겪은 일을 표현하는 글 (그림일기 모음)", e34:"[4국03-04] 목적·주제를 고려해 독자에게 마음을 전하는 글", e56:"[6국03-03] 체험한 일에 대한 감상을 나타내는 글 · [6국03-06] 글 공유 태도", m:"[9국03-05] 삶과 경험을 바탕으로 정서를 진솔하게 표현 · [9국03-06] 다양한 표현으로 생각·느낌"},
+      len:{e12:"8–10쪽 · 그림일기 8편", e34:"12–16쪽 · 편당 1쪽", e56:"16–24쪽 · 편당 1–2쪽, 사진", m:"24–40쪽 · 편당 2–4쪽 · 리플로우 EPUB 적합"},
+      pages:["표지","차례","프롤로그: 이 책을 쓰는 이유","에피소드 ×N (제목·날짜·본문·사진 1장)","에필로그: 달라진 나","작가의 말·AI 활용 표기"],
+      canva:"A5 세로 · 검색어 「journal」「에세이」 · 본문 글꼴 명조·고딕 중 1, 사진은 쪽당 1장",
+      gem:"내 경험을 쓴 글이야. 감정을 대신 표현하지 말고, 그 순간 보이고 들리고 느껴진 것을 더 떠올릴 수 있게 질문 3개만 해 줘. 독자가 [독자]인데 설명이 필요한 부분도 표시해 줘.",
+      rubric:["구체적 장면(감각)이 있는가","감정이 진솔하게 드러나는가","독자를 고려한 설명이 있는가"] },
+    { id:"argue", icon:"📣", c:"var(--primary)", name:"주장 · 제안서 · 캠페인북",
+      fit:{e12:"△",e34:"○",e56:"◎",m:"◎"},
+      std:{e12:"교사 주도: 우리 반 약속 책 (그림+한 문장)", e34:"[4국03-03] 의견과 그렇게 생각한 이유가 드러나게 글쓰기", e56:"[6국03-02] 적절한 근거와 인용 출처를 밝히며 주장하는 글", m:"[9국03-03] 타당한 근거·적절한 표현 · [9국03-04] 자료 수집과 사회·문화적 맥락"},
+      len:{e12:"6–8쪽", e34:"10–12쪽 · 주장 1 + 이유 3", e56:"14–20쪽 · 주장·근거·출처·반론", m:"20–32쪽 · 문제–원인–해결–실천, 자료 인용"},
+      pages:["표지","차례","문제 상황 (사진·수치)","주장 한 문장","근거 1·2·3 (각 1–2쪽, 출처)","예상 반론과 답","실천 제안·QR","참고 자료"],
+      canva:"A4 세로 · 검색어 「proposal」「report」 · 인포그래픽·차트, 강조색 1개",
+      gem:"내 주장은 [주장]이야. 근거를 만들어 주지 말고, 내 근거 세 개가 주장과 연결되는지, 출처가 빠진 곳이 어디인지, 반대하는 사람이 할 질문 하나를 알려 줘.",
+      rubric:["주장이 한 문장으로 분명한가","근거마다 출처가 있는가","반론을 다뤘는가"] }
+  ];
+
+  /* ---------- 학년별 예시 프롬프트 ---------- */
+  var PROMPTS = {
+    e12: { intro:"<b>초등 1–2학년</b> · 교사가 Gem을 화면에 띄우고 <b>학급 전체</b>가 함께 답합니다. AI는 문장을 써 주지 않고 질문만. 예시 주제: <b>우리 반 강아지 '보리' 그림책</b>", gem:"① 전자책 인터뷰 제작기 (선생님 모드)",
+      steps:[
+        {t:"STEP 1 기획 — 이야기 씨앗", who:"교사가 입력", p:"선생님 모드로 시작할게요. 1학년 학생들과 '우리 반에 강아지 보리가 놀러 온 날' 그림책을 만들 거예요. 8장면으로 나눌 수 있게, 아이들이 손들고 대답할 수 있는 쉬운 질문을 한 번에 하나씩만 해 주세요. 문장은 만들어 주지 마세요.", ai:"→ AI가 \"보리가 교실 문으로 들어왔을 때 제일 먼저 누가 봤나요?\" 같은 질문을 하나씩 던짐. 아이들 답을 교사가 칠판에 8칸으로 정리"},
+        {t:"STEP 2 원고 — 한 문장 쓰기", who:"학생이 말하고 교사가 입력", p:"3번 장면은 '보리가 급식실 냄새를 맡고 뛰어갔어요'예요. 이 장면에 어울리는 '소리'나 '냄새'를 아이들이 떠올릴 수 있는 질문 하나만 해 주세요. 답은 우리가 써요.", ai:"→ \"보리가 뛰어갈 때 발소리는 어떤 소리였을까요?\" — 학생이 '타다다닥!' 을 자기 문장에 추가"},
+        {t:"STEP 3 디자인 — 그림 자리", who:"교사", p:"8장면 그림책을 Canva 정사각(21×21cm) 템플릿으로 만들 거예요. 각 쪽에 '그림 사진 1장 + 글 상자 1개(24pt)' 구조로 하려고 해요. 1학년이 글자를 넣기 쉬운 배치 팁 3가지만 알려 주세요.", ai:"→ 글 상자를 아래쪽 흰 띠에 고정, 글꼴 1개, 배경은 밝은 단색 등"},
+        {t:"STEP 4 표지 — 제목 정하기", who:"학급 전체", p:"우리 그림책 제목 후보를 아이들이 고를 수 있게, '보리'와 '우리 반'이 들어간 짧은 제목 형태(5글자 이내)의 예시 틀 3개만 보여 주세요. 제목은 아이들이 정할 거예요.", ai:"→ 「보리와 1반」 「보리 오는 날」 식의 틀 — 투표로 결정"},
+        {t:"STEP 5 내보내기", who:"교사", p:"Canva에서 완성한 8쪽 그림책을 학부모에게 보여 줄 거예요. PDF 표준으로 저장할 때 확인할 것과, 공유 링크를 '보기 전용'으로 만드는 순서를 3단계로 알려 주세요.", ai:"→ 공유 → 다운로드 → PDF 표준 / 링크 권한 '볼 수 있음'"},
+        {t:"STEP 6 공유·발표", who:"학급 전체", p:"완성한 그림책을 전자칠판으로 함께 읽을 거예요. 한 쪽 읽고 나서 친구들에게 물어볼 수 있는 '느낌 질문' 2개만 아주 쉽게 만들어 주세요.", ai:"→ \"이 장면에서 보리 기분은 어땠을까?\" \"나라면 뭐라고 말해 줄까?\""}
+      ],
+      stuck:[["아이들이 조용해요","더 쉬운 질문으로 바꿔 주세요. 예/아니오로 답할 수 있게요."],["장면이 너무 많아요","8장면을 5장면으로 줄이려면 어떤 장면을 합치면 좋을지 물어봐 주세요."],["글자가 안 들어가요","한 문장을 두 줄로 나누는 방법을 알려 주세요."]] },
+    e34: { intro:"<b>초등 3–4학년</b> · 학생이 교사 안내 아래 직접 입력. 핵심은 <b>문단</b>(중심 문장 + 뒷받침 문장). 예시 주제: <b>「우리 동네 새 도감」 정보책</b>", gem:"① 전자책 인터뷰 제작기 (학생 모드)",
+      steps:[
+        {t:"STEP 1 기획 — 독자·주제·쪽 구성", who:"학생", p:"학생 모드로 시작할래요. 저는 3학년이고 '우리 동네에서 본 새 6종류' 정보책을 만들 거예요. 읽는 사람은 우리 반 친구들이에요. 새 한 마리마다 한 쪽씩 쓸 건데, 한 쪽에 꼭 들어가야 할 내용을 정할 수 있게 질문을 3개만 해 주세요.", ai:"→ \"이름·생김새·어디서 봤는지 중 뭐가 제일 먼저 오면 좋을까?\" — 학생이 '항목 틀' 결정"},
+        {t:"STEP 2 원고 — 문단 쓰기", who:"학생", p:"참새 쪽 문단을 썼어요: \"참새는 우리 동네에서 제일 많이 보이는 새다. 갈색이고 볼에 검은 점이 있다. 아파트 화단에서 떼로 다닌다.\" 고쳐 쓰지 말고, 중심 문장이 어느 것인지, 뒷받침 문장을 하나 더 넣으면 좋을 자리가 어디인지만 알려 주세요.", ai:"→ 중심 문장 = 첫 문장, '무엇을 먹는지' 뒷받침 문장 제안 → 학생이 직접 씀"},
+        {t:"STEP 3 디자인 — 같은 틀 반복", who:"학생", p:"Canva A4 세로로 만들 거예요. 새 6종류 쪽이 모두 같은 틀(사진 자리 위, 이름 크게, 문단 아래)이면 좋겠어요. 첫 쪽을 만든 다음 '페이지 복제'로 나머지를 만드는 순서를 알려 주세요. 글자는 16pt로 할게요.", ai:"→ 1쪽 완성 → 복제 → 사진·글만 교체. 출처 적는 자리도 남기기"},
+        {t:"STEP 4 표지·차례", who:"학생", p:"차례 쪽을 만들려고 해요. 새 이름 6개와 쪽 번호를 표처럼 정리하고 싶은데, Canva에서 차례 글자를 눌러 그 쪽으로 이동하게 '페이지 링크' 거는 방법을 순서대로 알려 주세요.", ai:"→ 요소 선택 → 링크 → 페이지 선택"},
+        {t:"STEP 5 내보내기 — 출처 확인", who:"학생", p:"PDF로 저장하기 전에 확인할 게 있어요. 제가 쓴 사진 중 2장은 인터넷에서 가져왔어요. 마지막 쪽에 '사진 출처'를 어떻게 적어야 하는지 예시 형식을 한 줄로 보여 주세요.", ai:"→ 「사진: ○○(사이트 이름), 날짜」 형식 안내 — 매체 소통 윤리 [4국06-03]"},
+        {t:"STEP 6 발표", who:"학생", p:"제 정보책을 발표할 때 30초 안에 소개하고 싶어요. '누가 읽으면 좋은지', '제일 신기한 새 하나'를 넣어서 말할 수 있게 질문 2개만 해 주세요. 말은 제가 만들게요.", ai:"→ 학생이 스스로 소개 문장 완성"}
+      ],
+      stuck:[["뭘 써야 할지 모르겠어요","제가 본 새 이야기를 하면, 거기서 정보를 골라 주세요. 문장은 제가 쓸게요."],["문단이 짧아요","제 문단을 보고 '무엇을·왜·어떻게' 중 빠진 것만 알려 주세요."],["사진이 없어요","Canva에서 '참새' 무료 사진 찾는 검색어를 알려 주세요."]] },
+    e56: { intro:"<b>초등 5–6학년</b> · 학생 개인 사용. 핵심은 <b>독자와 매체</b>, 출처, 스스로 고쳐쓰기. 예시 주제: <b>「겁 많은 드론이 용기를 배우다」 동화(소설)</b>", gem:"② 소설·동화 제작기 (학생 모드)",
+      steps:[
+        {t:"STEP 1 기획 — 코치 세팅 + 기획서", who:"학생", p:"지금부터 너는 소설 창작 코치야. 대신 써 주지 말고 질문으로 도와줘. 질문은 한 번에 3개까지, 내가 '확정'이라고 하기 전엔 다음 단계로 넘어가지 마. 나는 5학년이고, 겁 많은 드론이 용기를 배우는 모험 동화를 약 5천 자로 쓸 거야. 독자는 3~4학년 동생들이야. 먼저 기획서 8가지(가제·로그라인·장르·톤·독자·주제·차별점·배경)를 하나씩 물어봐 줘.", ai:"→ 로그라인 질문: \"드론이 꼭 하고 싶은 게 뭐고, 뭐가 방해해?\" → 학생이 표 완성 후 '확정'"},
+        {t:"STEP 2 원고 — 인물·스토리보드·본문", who:"학생", p:"주인공 드론 '삐삐'의 인물 카드를 만들자. 기본·마음·행동 항목을 3개씩 물어봐 줘. 끝나면 5단 구성(발단·전개·위기·절정·결말)으로 장면 6개 표를 만들고, 주인공의 선택이 다음 사건의 원인이 되는지 확인해 줘. 본문은 내가 한 장씩 쓸게. 내가 쓴 장을 주면 좋은 점 2개, 고칠 점 2개만 힌트로 줘.", ai:"→ 인물 카드 → 스토리보드 표 → 학생이 1장 작성 → 힌트만 받기"},
+        {t:"STEP 3 디자인 — 판형·글꼴·삽화 위치", who:"학생", p:"동화를 Canva A5 세로(148×210mm)로 만들 거야. 본문 14pt, 줄간격 1.6, 챕터 4개야. 삽화는 챕터 시작 쪽에만 넣고 싶어. 각 챕터 첫 쪽에 어떤 장면을 그리면 좋을지 내 스토리보드 기준으로 4개 제안하고, 삽화 설명(대체 텍스트)도 한 줄씩 써 줘.", ai:"→ 삽화 4개 위치·설명 → 학생이 직접 그리거나 AI 생성 후 'AI 활용 표기'"},
+        {t:"STEP 4 표지·판권·차례", who:"학생", p:"표지에 들어갈 요소(제목·부제·작가명·한 줄 카피)와 판권 쪽에 들어갈 것(제목·지은이·발행 학교·연도·언어)을 체크리스트로 정리해 줘. 한 줄 카피는 내가 쓴 로그라인을 바탕으로 후보 3개만 보여 주고, 최종은 내가 고를게.", ai:"→ 체크리스트 + 카피 후보 → 학생 선택"},
+        {t:"STEP 5 내보내기·퇴고", who:"학생", p:"전체 원고를 붙여 넣을게. 3단계로 퇴고해 줘. 1차 구조(복선 회수·속도), 2차 문장(맞춤법·반복 표현), 3차 소리 내어 읽기(말투). 고칠 곳은 '원문 / 이유'만 표로 정리하고 수정문은 내가 쓸게. 끝나면 PDF 표준으로 저장할 때 확인할 것 3가지도 알려 줘.\n[원고]", ai:"→ 표로 점검 → 학생이 수정 → PDF"},
+        {t:"STEP 6 공유·성찰", who:"학생", p:"동생 독자들에게 책을 읽어 주고 반응을 받을 거야. 3~4학년이 답할 수 있는 독자 질문 3개를 만들어 줘. 그리고 '작가의 말'에 넣을 성찰 질문 3개(제일 마음에 드는 문장 / 제일 힘들었던 단계 / AI를 어떻게 썼는지)를 나에게 물어봐 줘.", ai:"→ 독자 반응 [6국06-03] + 작가의 말 초안은 학생이 작성"}
+      ],
+      stuck:[["이야기가 막혔어요","여기서 막혔어. 주인공이 할 수 있는 선택 3가지를 보여 줘. 내가 고르면 이어갈게."],["출처를 어떻게 써요?","내 참고 자료 쪽에 쓸 출처 형식(책·사이트·영상)을 각각 한 줄 예시로 보여 줘."],["말투가 달라졌어요","처음 정한 톤과 비교해서 어느 문장이 달라졌는지만 짚어 줘."]] },
+    m: { intro:"<b>중학교</b> · 학생이 편집자처럼 전 과정을 관리. 핵심은 <b>복합양식 + 윤리적 필자</b>. 예시 주제: <b>「우리 학교 급식 잔반, 데이터로 말하다」 주장·제안서</b> (에세이·소설은 STEP 2만 바꿔 적용)", gem:"① 전자책 인터뷰 제작기 (학생 모드) + ② 소설·동화 제작기 (이야기책일 때)",
+      steps:[
+        {t:"STEP 1 기획 — 독자·목적·자료 계획", who:"학생", p:"학생 모드로 시작할게요. 중학교 2학년이고, '급식 잔반을 줄이자'는 제안서 형태의 전자책(A5, 24쪽)을 만들 거예요. 독자는 학생회와 영양 선생님이에요. 주장 한 문장을 제가 쓸 테니, 그 주장을 뒷받침하려면 어떤 종류의 자료(통계·설문·인터뷰·사진)가 최소 몇 개 필요한지, 그리고 자료의 신뢰성을 어떻게 판단할지 질문으로 점검해 주세요.", ai:"→ 복수 자료 계획 [9국03-02], 신뢰성 기준 [6국06-02]"},
+        {t:"STEP 2 원고 — 근거·반론·출처", who:"학생", p:"1장 원고를 붙여 넣을게요. 고쳐 쓰지 말고 ① 주장과 근거의 연결이 약한 문장 ② 출처가 빠진 수치 ③ 학생회가 제기할 반론 1개와 그에 답할 자료 유형만 알려 주세요. 인용 형식은 「자료명(발행처, 연도)」로 통일할게요.\n[1장 원고]", ai:"→ 타당한 근거·표현 점검 [9국03-03] · 반론 대응 [9국03-04]"},
+        {t:"STEP 3 디자인 — 복합양식 조직", who:"학생", p:"설문 결과(5개 항목)와 잔반량 사진 3장, 인터뷰 인용 2개가 있어요. 24쪽 A5에서 어느 쪽에 어떤 자료를 어떤 형식(막대그래프·인포그래픽·인용 상자·사진+캡션)으로 배치하면 독자가 논리를 따라가기 쉬운지 쪽 배치표로 제안해 주세요. 그래프 대체 텍스트도 한 줄씩 부탁해요.", ai:"→ 복합양식 자료 조직 [9국03-07] + 접근성 대체 텍스트"},
+        {t:"STEP 4 표지·판권·참고 문헌·AI 표기", who:"학생", p:"판권 쪽(제목·지은이·발행·연도·언어·식별자)과 참고 문헌 쪽 형식을 정리해 주세요. 그리고 제가 AI를 쓴 부분은 '자료 배치 제안'과 '그래프 대체 텍스트 초안'이에요. 이걸 책 끝에 어떻게 표기하면 되는지 3문장 예시를 보여 주세요. 문장은 제가 다시 쓸게요.", ai:"→ 문체부 AI 저작권 안내서 기준 표기 · 윤리적 필자 [9국03-09]"},
+        {t:"STEP 5 내보내기 — PDF + EPUB", who:"학생", p:"Canva에서 PDF 표준으로 내보낸 다음, 글이 많은 이 책은 EPUB(리플로우)도 만들려고 해요. 원고를 Google Docs로 옮겨 EPUB으로 내보낼 때 차례·이미지·제목 위계가 깨지지 않게 하는 체크리스트 5개와, EPUBCheck로 검사하는 방법을 알려 주세요.", ai:"→ EPUB 3.3 필수 메타데이터·nav 확인, EPUBCheck"},
+        {t:"STEP 6 출판·성찰", who:"학생", p:"학생회 발표 후 독자 피드백을 받아 2판을 낼 거예요. 피드백을 '반영함 / 보류(이유) / 반영 안 함(이유)'으로 정리하는 표 틀을 만들어 주고, 필자로서 성찰문(300자)에 넣을 질문 3개를 저에게 물어봐 주세요.", ai:"→ 독자 고려 고쳐쓰기 [9국03-08] + 성찰 [9국03-09]"}
+      ],
+      stuck:[["자료가 부족해요","제 주장에 필요한 자료를 '직접 만들 수 있는 것(설문·관찰)'과 '찾아야 하는 것(통계)'으로 나눠 주세요."],["반론이 무서워요","제 주장에 대한 가장 강한 반론 1개와, 그걸 인정하면서도 주장을 지키는 문장 구조만 알려 주세요."],["EPUB이 깨져요","EPUBCheck 오류 메시지를 붙여 넣을게요. 원인과 고칠 위치만 알려 주세요."]] }
+  };
+  function renderPrompts(){
+    var d = PROMPTS[age]; if(!d) return;
+    document.getElementById('promptIntro').innerHTML = d.intro + ' · 추천 도구: <b>'+d.gem+'</b>';
+    var box = document.getElementById('promptSteps'); box.innerHTML='';
+    d.steps.forEach(function(st){
+      var el = document.createElement('div'); el.className='step';
+      el.innerHTML = '<span class="n">'+esc(st.t.split(' ')[0]+' '+st.t.split(' ')[1])+'</span><h3>'+esc(st.t.replace(/^STEP \d+ /,''))+' <span class="chip">'+esc(st.who)+'</span></h3>' +
+        '<div class="prompt"><button data-copy>복사</button>'+esc(st.p).replace(/\\n/g,'\n')+'</div>' +
+        '<p style="margin:10px 0 0;font-size:13px;color:var(--g600)">'+esc(st.ai)+'</p>';
+      box.appendChild(el);
+    });
+    var sb = document.getElementById('promptStuck'); sb.innerHTML='';
+    d.stuck.forEach(function(x){
+      var el=document.createElement('div'); el.className='card'; el.style.padding='16px';
+      el.innerHTML='<h3 style="font-size:14px">'+esc(x[0])+'</h3><div class="prompt" style="font-size:12.5px"><button data-copy>복사</button>'+esc(x[1])+'</div>';
+      sb.appendChild(el);
+    });
+    bindCopy();
+  }
+
+  /* ---------- 탭 ---------- */
+  var tabs = document.querySelectorAll('.top nav [data-tab]');
+  function showTab(id){
+    tabs.forEach(function(b){ b.setAttribute('aria-selected', b.dataset.tab===id); });
+    document.querySelectorAll('section.tab').forEach(function(s){ s.classList.toggle('on', s.id==='tab-'+id); });
+    try{ history.replaceState(null,'','#'+id); }catch(e){}
+    window.scrollTo({top:document.getElementById('top').offsetHeight - 20, behavior:'smooth'});
+  }
+  tabs.forEach(function(b){ b.addEventListener('click', function(){ showTab(b.dataset.tab); }); });
+  var h = location.hash.replace('#','');
+  if(h && document.getElementById('tab-'+h)) { tabs.forEach(function(b){ b.setAttribute('aria-selected', b.dataset.tab===h); }); document.querySelectorAll('section.tab').forEach(function(s){ s.classList.toggle('on', s.id==='tab-'+h); }); }
+
+  /* ---------- 연령 선택 (두 섹션 동기화) ---------- */
+  var age = 'e12';
+  try{ age = localStorage.getItem('ebook-age') || 'e12'; }catch(e){}
+  function setAge(a){
+    age = a;
+    try{ localStorage.setItem('ebook-age', a); }catch(e){}
+    document.querySelectorAll('#ageSeg button, #ageSeg2 button, #ageSeg3 button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.age===a); });
+    document.querySelectorAll('#tab-age .pane').forEach(function(p){ p.classList.toggle('on', p.dataset.age===a); });
+    renderGenres(); renderPrompts();
+  }
+  document.querySelectorAll('#ageSeg button, #ageSeg2 button, #ageSeg3 button').forEach(function(b){ b.addEventListener('click', function(){ setAge(b.dataset.age); }); });
+
+  /* ---------- 장르 렌더 ---------- */
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function renderGenres(){
+    var grid = document.getElementById('genreGrid'); grid.innerHTML='';
+    GENRES.forEach(function(g){
+      var fit = g.fit[age], cls = fit==='◎'?'g':(fit==='○'?'b':'o');
+      var fitLabel = fit==='◎'?'권장':(fit==='○'?'가능':'교사 주도');
+      var el = document.createElement('div'); el.className='card'; el.style.setProperty('--c', g.c);
+      el.innerHTML =
+        '<div style="display:flex;align-items:center;gap:12px"><div class="ico" style="margin:0">'+g.icon+'</div><div><h3 style="margin:0">'+esc(g.name)+'</h3><span class="chip '+cls+'">'+AGE[age]+' · '+fit+' '+fitLabel+'</span></div></div>' +
+        '<div class="std" style="margin-top:14px">'+esc(g.std[age])+'</div>' +
+        '<h4>분량 ('+AGE[age]+')</h4><p style="margin:0">'+esc(g.len[age])+'</p>' +
+        '<h4>쪽 구성 템플릿</h4><ol style="margin:0;padding-left:18px;color:var(--g700);font-size:13.5px">'+g.pages.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ol>' +
+        '<h4>Canva 판형 · 검색어</h4><p style="margin:0">'+esc(g.canva)+'</p>' +
+        '<h4>Gem 코치 프롬프트</h4><div class="prompt"><button data-copy>복사</button>'+esc(g.gem).replace(/\[([^\]]+)\]/g,'<span class="v">[$1]</span>')+'</div>' +
+        '<h4>평가 기준 3가지</h4><ul style="margin:0;padding-left:18px;color:var(--g700);font-size:13.5px">'+g.rubric.map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul>';
+      grid.appendChild(el);
+    });
+    bindCopy();
+  }
+
+  /* ---------- 복사 ---------- */
+  function bindCopy(){
+    document.querySelectorAll('[data-copy]').forEach(function(btn){
+      if(btn._bound) return; btn._bound = true;
+      btn.addEventListener('click', function(){
+        var box = btn.parentElement, txt = box.innerText.replace(/^복사\s*/,'').trim();
+        var done = function(){ btn.textContent='복사됨 ✓'; setTimeout(function(){ btn.textContent='복사'; },1500); };
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt); done(); }); }
+        else { fallback(txt); done(); }
+      });
+    });
+  }
+  function fallback(t){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); }
+
+  /* ---------- 체크리스트 저장 ---------- */
+  function loadChecks(){
+    document.querySelectorAll('.check[data-store] input').forEach(function(i){
+      var v=null; try{ v = localStorage.getItem('ebook-'+i.id); }catch(e){}
+      i.checked = v==='1'; i.closest('li').classList.toggle('done', i.checked);
+    });
+    updateProg();
+  }
+  function updateProg(){
+    var all = document.querySelectorAll('#tab-steps .check input'), n=0;
+    all.forEach(function(i){ if(i.checked) n++; });
+    var p = document.getElementById('stepProg'); if(p) p.style.width = (all.length? Math.round(n/all.length*100):0)+'%';
+  }
+  document.addEventListener('change', function(e){
+    var i = e.target; if(!(i instanceof HTMLInputElement) || i.type!=='checkbox') return;
+    try{ localStorage.setItem('ebook-'+i.id, i.checked?'1':'0'); }catch(err){}
+    i.closest('li').classList.toggle('done', i.checked); updateProg();
+  });
+  document.getElementById('resetChecks').addEventListener('click', function(e){
+    e.preventDefault();
+    document.querySelectorAll('.check[data-store] input').forEach(function(i){ i.checked=false; i.closest('li').classList.remove('done'); try{ localStorage.removeItem('ebook-'+i.id); }catch(err){} });
+    updateProg();
+  });
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  setAge(age); loadChecks(); bindCopy();
+})();
+</script>
+</body>
+</html>

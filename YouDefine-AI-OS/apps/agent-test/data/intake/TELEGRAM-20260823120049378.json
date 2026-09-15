@@ -1,0 +1,13 @@
+{
+  "request": {
+    "request_id": "TELEGRAM-20260823120049378",
+    "requester": "테스트 사용자",
+    "channel": "telegram",
+    "request_type": "문서생성",
+    "summary": "현재 에이전트 운영 현황 보고서를 검수 후 게시해줘",
+    "source_paths": [],
+    "deadline": "",
+    "approval_required": true,
+    "contains_personal_data": false
+  }
+}

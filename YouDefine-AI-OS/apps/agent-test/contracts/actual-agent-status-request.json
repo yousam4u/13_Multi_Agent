@@ -1,0 +1,16 @@
+{
+  "request_id": "REQ-20260823-ACTUAL-001",
+  "requester": "You쌤",
+  "channel": "local_ui",
+  "request_type": "보고서",
+  "summary": "현재 설치·실행 중인 에이전트와 사용자 접점의 운영 현황 보고서를 생성한다.",
+  "source_paths": [
+    "docs/agent-inventory.md",
+    "docs/runtime-contact-map.md",
+    "docs/e2e-test-result.md"
+  ],
+  "deadline": "2026-08-23T23:59:00+09:00",
+  "approval_required": false,
+  "contains_personal_data": false
+}
+

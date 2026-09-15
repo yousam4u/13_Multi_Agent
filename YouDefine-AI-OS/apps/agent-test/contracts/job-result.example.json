@@ -1,0 +1,13 @@
+{
+  "request_id": "REQ-20260823-001",
+  "status": "HOLD",
+  "owner": "document_builder",
+  "reviewer": "reviewer",
+  "outputs": [],
+  "evidence": [],
+  "hold_reason": "예시 원본 경로가 실제 승인 자료가 아니므로 생성하지 않음",
+  "next_action": "승인된 실제 원본 경로 확인",
+  "started_at": "2026-08-23T10:00:00+09:00",
+  "finished_at": "2026-08-23T10:01:00+09:00"
+}
+

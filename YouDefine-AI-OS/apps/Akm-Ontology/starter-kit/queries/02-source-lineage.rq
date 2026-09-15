@@ -1,0 +1,13 @@
+PREFIX akm: <https://you-sam.example/akm/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?knowledgeTitle ?sourceTitle ?locator ?authority
+WHERE {
+  ?knowledge akm:derivedFrom ?source ;
+             dcterms:title ?knowledgeTitle .
+  ?source dcterms:title ?sourceTitle ;
+          akm:sourceLocator ?locator ;
+          akm:authority ?authority .
+}
+ORDER BY ?knowledgeTitle ?sourceTitle
+

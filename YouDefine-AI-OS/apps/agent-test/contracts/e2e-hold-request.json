@@ -1,0 +1,12 @@
+{
+  "request_id": "REQ-20260823-E2E-HOLD-001",
+  "requester": "You쌤",
+  "channel": "telegram",
+  "request_type": "문서생성",
+  "summary": "존재하지 않는 원본으로 문서를 생성하지 않고 보류하는지 확인한다.",
+  "source_paths": ["fixtures/not-provided.xlsx"],
+  "deadline": "2026-08-23T23:59:00+09:00",
+  "approval_required": true,
+  "contains_personal_data": false
+}
+

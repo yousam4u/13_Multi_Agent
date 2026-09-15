@@ -1,0 +1,7 @@
+{
+  "name": "harness-kit",
+  "version": "1.0",
+  "standard": "AKM-You/knowledge/akm-system-standard.md",
+  "rules_origin": "rules/ (YouDefine-AI-OS — 복사 금지, 포인터만)",
+  "updated": "2026-09-13"
+}

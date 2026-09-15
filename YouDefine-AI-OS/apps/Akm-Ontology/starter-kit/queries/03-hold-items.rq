@@ -1,0 +1,12 @@
+PREFIX akm: <https://you-sam.example/akm/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?title ?reason ?scope
+WHERE {
+  ?item akm:status akm:Hold ;
+        dcterms:title ?title ;
+        akm:scope ?scope .
+  OPTIONAL { ?item akm:holdReason ?reason }
+}
+ORDER BY ?title
+

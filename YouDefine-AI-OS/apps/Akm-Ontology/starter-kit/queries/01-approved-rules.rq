@@ -1,0 +1,16 @@
+PREFIX akm: <https://you-sam.example/akm/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?programTitle ?ruleTitle ?sourceTitle ?locator
+WHERE {
+  ?rule a akm:Rule ;
+        akm:status akm:Approved ;
+        akm:appliesTo ?program ;
+        akm:derivedFrom ?source ;
+        dcterms:title ?ruleTitle .
+  ?program dcterms:title ?programTitle .
+  ?source dcterms:title ?sourceTitle ;
+          akm:sourceLocator ?locator .
+}
+ORDER BY ?programTitle ?ruleTitle
+

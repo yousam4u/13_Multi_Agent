@@ -1,0 +1,113 @@
+@prefix akm: <https://you-sam.example/akm/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://you-sam.example/akm/ontology> a owl:Ontology ;
+    dcterms:title "You쌤 AKM 파일럿 온톨로지"@ko ;
+    dcterms:description "교육 프로그램 운영 지식의 원본, 판단, 절차, 규칙, 검증 상태를 표현하는 파일럿 온톨로지"@ko ;
+    owl:versionInfo "0.1.0" .
+
+akm:KnowledgeAsset a owl:Class ;
+    rdfs:label "지식 자산"@ko .
+
+akm:SourceDocument a owl:Class ;
+    rdfs:subClassOf akm:KnowledgeAsset, prov:Entity ;
+    rdfs:label "원출처 문서"@ko .
+
+akm:KnowledgeItem a owl:Class ;
+    rdfs:subClassOf akm:KnowledgeAsset, prov:Entity ;
+    rdfs:label "재사용 지식"@ko .
+
+akm:Rule a owl:Class ;
+    rdfs:subClassOf akm:KnowledgeItem ;
+    rdfs:label "운영 규칙"@ko .
+
+akm:Procedure a owl:Class ;
+    rdfs:subClassOf akm:KnowledgeItem ;
+    rdfs:label "실행 절차"@ko .
+
+akm:Program a owl:Class ;
+    rdfs:label "교육 프로그램"@ko .
+
+akm:Organization a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "조직"@ko .
+
+akm:PersonAgent a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "사람 행위자"@ko .
+
+akm:VerificationActivity a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "검증 활동"@ko .
+
+akm:KnowledgeStatus a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "지식 상태"@ko .
+
+akm:derivedFrom a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:domain akm:KnowledgeItem ;
+    rdfs:range akm:SourceDocument ;
+    rdfs:label "원출처에서 도출됨"@ko .
+
+akm:appliesTo a owl:ObjectProperty ;
+    rdfs:domain akm:KnowledgeItem ;
+    rdfs:range akm:Program ;
+    rdfs:label "적용 대상"@ko .
+
+akm:supersedes a owl:ObjectProperty ;
+    rdfs:domain akm:KnowledgeItem ;
+    rdfs:range akm:KnowledgeItem ;
+    rdfs:label "이전 지식을 대체함"@ko .
+
+akm:conflictsWith a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:domain akm:KnowledgeItem ;
+    rdfs:range akm:KnowledgeItem ;
+    rdfs:label "충돌함"@ko .
+
+akm:verifiedBy a owl:ObjectProperty ;
+    rdfs:domain akm:KnowledgeItem ;
+    rdfs:range akm:VerificationActivity ;
+    rdfs:label "검증됨"@ko .
+
+akm:status a owl:ObjectProperty ;
+    rdfs:domain akm:KnowledgeAsset ;
+    rdfs:range akm:KnowledgeStatus ;
+    rdfs:label "지식 상태"@ko .
+
+akm:authority a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "결정 권한"@ko .
+
+akm:scope a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "적용 범위"@ko .
+
+akm:sourceLocator a owl:DatatypeProperty ;
+    rdfs:domain akm:SourceDocument ;
+    rdfs:range xsd:string ;
+    rdfs:label "원문 위치"@ko .
+
+akm:holdReason a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "보류 이유"@ko .
+
+akm:validFrom a owl:DatatypeProperty ;
+    rdfs:range xsd:date ;
+    rdfs:label "유효 시작일"@ko .
+
+akm:validUntil a owl:DatatypeProperty ;
+    rdfs:range xsd:date ;
+    rdfs:label "유효 종료일"@ko .
+
+akm:outcome a owl:DatatypeProperty ;
+    rdfs:domain akm:VerificationActivity ;
+    rdfs:range xsd:string ;
+    rdfs:label "검증 판정"@ko .
+

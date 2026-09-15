@@ -1,0 +1,3 @@
+{"timestamp": "2026-08-23T20:29:11+09:00", "agent": "orchestrator", "status": "RECEIVED", "detail": "문서생성 흐름으로 분류"}
+{"timestamp": "2026-08-23T20:29:11+09:00", "agent": "data_analyst", "status": "RUNNING", "detail": "원본 0개 확인"}
+{"timestamp": "2026-08-23T20:29:11+09:00", "agent": "archivist", "status": "HOLD", "detail": "필수 원본 없음: G:\\내 드라이브\\13_Multi_Agent\\YouDefine-AI-OS\\apps\\agent-test\\fixtures\\not-provided.xlsx"}

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouDefine-AI-OS 통합 대시보드 — 문서 흐름 · 운영 현황</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1:#fcfcfb; --surface-2:#ffffff; --page-plane:#f9f9f7;
+    --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
+    --gridline:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,0.10);
+    --series-blue:#2a78d6; --series-orange:#eb6834; --series-violet:#7a5cc9; --ink:#0b0b0b;
+    --status-good:#0ca30c; --status-good-bg:#e7f6e7;
+    --status-warning:#b8790a; --status-warning-bg:#fdf1da;
+    --status-serious:#c4552f; --status-serious-bg:#fbe7de;
+    --status-critical:#d03b3b; --status-critical-bg:#fbe2e2;
+    --status-muted:#6b6a66; --status-muted-bg:#ececea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-1:#1a1a19; --surface-2:#212120; --page-plane:#0d0d0d;
+      --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#898781;
+      --gridline:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+      --series-blue:#3987e5; --series-orange:#d95926; --series-violet:#9a83e0; --ink:#e8e8e4;
+      --status-good:#0ca30c; --status-good-bg:#163016;
+      --status-warning:#fab219; --status-warning-bg:#3a2c0d;
+      --status-serious:#ec835a; --status-serious-bg:#3a2116;
+      --status-critical:#e66767; --status-critical-bg:#3a1a1a;
+      --status-muted:#a3a29c; --status-muted-bg:#2a2a28;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1:#1a1a19; --surface-2:#212120; --page-plane:#0d0d0d;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#898781;
+    --gridline:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+    --series-blue:#3987e5; --series-orange:#d95926; --series-violet:#9a83e0; --ink:#e8e8e4;
+    --status-good:#0ca30c; --status-good-bg:#163016;
+    --status-warning:#fab219; --status-warning-bg:#3a2c0d;
+    --status-serious:#ec835a; --status-serious-bg:#3a2116;
+    --status-critical:#e66767; --status-critical-bg:#3a1a1a;
+    --status-muted:#a3a29c; --status-muted-bg:#2a2a28;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--page-plane); color:var(--text-primary); padding:32px 20px 60px;
+  }
+  .wrap { max-width:1140px; margin:0 auto; }
+
+  header.top { margin-bottom:24px; }
+  header.top h1 { font-size:23px; margin:0 0 6px; letter-spacing:-0.01em; }
+  header.top .sub { color:var(--text-secondary); font-size:14px; line-height:1.6; }
+  .theme-toggle { display:inline-flex; gap:6px; margin-top:12px; }
+  .theme-toggle button {
+    font:inherit; font-size:12px; padding:5px 10px; border-radius:6px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text-secondary); cursor:pointer;
+  }
+  .theme-toggle button[aria-pressed="true"] { color:var(--text-primary); border-color:var(--series-blue); }
+
+  .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:30px; }
+  .stat-tile { background:var(--surface-1); border:1px solid var(--border); border-radius:10px; padding:16px 18px; }
+  .stat-tile .label { font-size:12px; color:var(--text-muted); margin-bottom:8px; }
+  .stat-tile .value { font-size:28px; font-weight:600; line-height:1.1; }
+  .stat-tile .value .unit { font-size:14px; font-weight:400; color:var(--text-secondary); margin-left:4px; }
+  .stat-tile .note { font-size:12px; color:var(--text-muted); margin-top:6px; }
+
+  h2.section-title { font-size:15px; font-weight:600; margin:0 0 6px; color:var(--text-primary); display:flex; align-items:center; gap:8px; }
+  section { margin-bottom:34px; }
+  .section-desc { font-size:13px; color:var(--text-secondary); margin:0 0 14px; line-height:1.6; }
+
+  /* ---- lifecycle flow strip ---- */
+  .flow { display:grid; grid-template-columns:repeat(5,1fr); gap:0; background:var(--surface-1); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .flow .step { position:relative; padding:16px 16px 16px 22px; border-right:1px solid var(--gridline); }
+  .flow .step:last-child { border-right:none; }
+  .flow .step::after {
+    content:""; position:absolute; right:-9px; top:50%; transform:translateY(-50%) rotate(45deg);
+    width:16px; height:16px; background:var(--surface-1); border-top:1px solid var(--gridline); border-right:1px solid var(--gridline); z-index:2;
+  }
+  .flow .step:last-child::after { display:none; }
+  .flow .step .num { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--series-blue); color:#fff; font-size:12px; font-weight:700; margin-bottom:8px; }
+  .flow .step .st-name { font-size:13.5px; font-weight:600; margin-bottom:5px; }
+  .flow .step .st-desc { font-size:12px; color:var(--text-secondary); line-height:1.5; }
+  .flow .step .st-docs { font-size:11px; color:var(--text-muted); margin-top:7px; }
+  .flow .step .st-docs code { background:var(--surface-2); padding:1px 4px; border-radius:4px; font-size:10.5px; }
+
+  /* ---- relationship graph ---- */
+  .graph-toolbar { display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:6px 0 10px; font-size:12px; color:var(--text-secondary); }
+  .graph-toolbar label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px 18px; margin:2px 0 14px; font-size:11.5px; color:var(--text-secondary); }
+  .legend .lg { display:inline-flex; align-items:center; gap:6px; }
+  .legend .sw { width:18px; height:12px; border-radius:3px; flex:none; }
+  .legend .sw.moc { background:var(--ink); }
+  .legend .sw.concept { background:var(--series-blue); }
+  .legend .sw.rule { background:var(--status-warning); }
+  .legend .sw.rec { background:var(--series-orange); }
+  .legend .sw.akm { background:var(--series-violet); }
+  .legend .sw.miss { background:var(--status-serious); }
+  .legend .sw.draft { background:transparent; border:1.5px dashed var(--text-muted); }
+  .legend .ln { width:22px; height:0; flex:none; }
+  .legend .ln.dep { border-top:2px solid var(--text-secondary); }
+  .legend .ln.rel { border-top:1.5px dashed var(--baseline); }
+  .legend .ln.map { border-top:2px dotted var(--text-muted); }
+
+  .graph-shell { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .graph-scroll { overflow-x:auto; }
+  #graph-svg { display:block; width:100%; height:auto; min-width:820px; }
+  #graph-svg text { font-family:system-ui,sans-serif; }
+  .band-label { fill:var(--text-muted); font-size:11px; font-weight:600; letter-spacing:0.02em; }
+  .band-rule { stroke:var(--gridline); stroke-width:1; stroke-dasharray:2 4; }
+  .cluster-box { fill:none; stroke:var(--border); stroke-width:1; rx:10; }
+  .cluster-label { fill:var(--text-muted); font-size:10.5px; font-weight:600; }
+  .node-box { cursor:default; transition:opacity .12s; }
+  .node-box rect { stroke-width:1.5; }
+  .node-box .nlabel { font-size:10.5px; fill:#fff; font-weight:600; pointer-events:none; }
+  .node-box .nlabel.dark-ink { fill:var(--text-primary); }
+  .edge { fill:none; transition:opacity .12s; }
+  .edge.dep { stroke:var(--text-secondary); stroke-width:1.6; marker-end:url(#arrow); opacity:.55; }
+  .edge.map { stroke:var(--text-muted); stroke-width:1.6; stroke-dasharray:2 4; opacity:.5; }
+  .edge.rel { stroke:var(--baseline); stroke-width:1.3; stroke-dasharray:4 4; opacity:.4; }
+  .dim { opacity:.08 !important; }
+  .hl { opacity:1 !important; }
+  #g-tooltip {
+    position:absolute; pointer-events:none; background:var(--surface-2); color:var(--text-primary);
+    border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12px; line-height:1.5;
+    box-shadow:0 4px 14px rgba(0,0,0,.16); opacity:0; transition:opacity .1s; max-width:260px; z-index:20;
+  }
+  #g-tooltip b { font-size:12.5px; }
+  #g-tooltip .meta { color:var(--text-muted); font-size:11px; margin-top:2px; }
+  .graph-wrap { position:relative; }
+
+  /* ---- badges / cards / table / timeline (from ops design system) ---- */
+  .badge { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .badge.good{color:var(--status-good);background:var(--status-good-bg);} .badge.warning{color:var(--status-warning);background:var(--status-warning-bg);}
+  .badge.serious{color:var(--status-serious);background:var(--status-serious-bg);} .badge.critical{color:var(--status-critical);background:var(--status-critical-bg);}
+  .badge.muted{color:var(--status-muted);background:var(--status-muted-bg);}
+  .badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+
+  .card-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
+  .card .card-head .name { font-size:15px; font-weight:600; }
+  .card .card-head .sub-name { font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .card ul.facts { margin:0; padding:0; list-style:none; }
+  .card ul.facts li { font-size:13px; color:var(--text-secondary); line-height:1.55; padding-left:14px; position:relative; margin-bottom:5px; }
+  .card ul.facts li::before { content:"·"; position:absolute; left:2px; color:var(--text-muted); }
+  .card .issue-box { margin-top:10px; padding:9px 11px; border-radius:8px; background:var(--status-warning-bg); font-size:12.5px; color:var(--text-primary); line-height:1.5; }
+  .card .issue-box b { color:var(--status-warning); }
+  .card .issue-box.none { background:var(--status-good-bg); } .card .issue-box.none b { color:var(--status-good); }
+  code { background:var(--surface-2); padding:1px 5px; border-radius:4px; font-size:11.5px; }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; background:var(--surface-1); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  thead th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; color:var(--text-muted); font-weight:600; padding:10px 14px; border-bottom:1px solid var(--gridline); }
+  tbody td { padding:10px 14px; border-bottom:1px solid var(--gridline); color:var(--text-secondary); vertical-align:top; }
+  tbody tr:last-child td { border-bottom:none; }
+  tbody td.item-name { color:var(--text-primary); font-weight:500; }
+  td.owner { white-space:nowrap; color:var(--text-muted); }
+  .st-pill { font-size:11px; font-weight:600; padding:2px 7px; border-radius:999px; }
+  .st-pill.confirmed { color:var(--status-good); background:var(--status-good-bg); }
+  .st-pill.draft { color:var(--status-warning); background:var(--status-warning-bg); }
+  .st-pill.missing { color:var(--status-serious); background:var(--status-serious-bg); }
+
+  .timeline { border-left:2px solid var(--gridline); margin-left:6px; padding-left:18px; }
+  .timeline .t-row { position:relative; padding-bottom:16px; }
+  .timeline .t-row:last-child { padding-bottom:0; }
+  .timeline .t-row::before { content:""; position:absolute; left:-23px; top:3px; width:9px; height:9px; border-radius:50%; background:var(--series-blue); border:2px solid var(--page-plane); }
+  .timeline .t-date { font-size:11.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+  .timeline .t-desc { font-size:13px; color:var(--text-secondary); margin-top:2px; line-height:1.5; }
+
+  footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--gridline); font-size:12px; color:var(--text-muted); line-height:1.7; }
+
+  @media (max-width:760px) {
+    .stat-row { grid-template-columns:repeat(2,1fr); }
+    .card-grid { grid-template-columns:1fr; }
+    .flow { grid-template-columns:1fr; }
+    .flow .step { border-right:none; border-bottom:1px solid var(--gridline); }
+    .flow .step::after { display:none; }
+  }
+</style>
+</head>
+<body data-palette="#2a78d6,#eb6834,#7a5cc9,#0b0b0b">
+<div class="wrap">
+
+  <header class="top">
+    <h1>YouDefine-AI-OS 통합 대시보드</h1>
+    <div class="sub">
+      <b>프로젝트 포트폴리오</b> · 지식 문서의 <b>저장·호출 구조</b>(LLM 위키) · <b>운영 시스템 현황</b>을 한 화면에 합쳤습니다 · 기준 2026-08-04.<br>
+      데이터 출처는 이 저장소의 문서·원장(YAML frontmatter·ledger)이며, 최신 상태는 항상 원본 문서가 SSOT입니다 — 이 대시보드는 그 시점의 스냅샷입니다.
+    </div>
+    <div class="theme-toggle" role="group" aria-label="테마 전환">
+      <button type="button" data-theme-btn="light" aria-pressed="false">라이트</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">다크</button>
+      <button type="button" data-theme-btn="system" aria-pressed="true">시스템</button>
+    </div>
+  </header>
+
+  <!-- STAT TILES -->
+  <section>
+    <div class="stat-row">
+      <div class="stat-tile">
+        <div class="label">위키 문서</div>
+        <div class="value">25<span class="unit">건</span></div>
+        <div class="note">개념·설계·사례·규칙·원장 + 전역(AKM) 4</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">confirmed 승격</div>
+        <div class="value">13<span class="unit">건 (52%)</span></div>
+        <div class="note">나머지는 실전 검증 후 승격 대기(draft)</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">운영 시스템</div>
+        <div class="value">6<span class="unit">개</span></div>
+        <div class="note">가동 4 · 부분자동 1 · 미구현 1</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">미해결 액션</div>
+        <div class="value">6<span class="unit">건</span></div>
+        <div class="note">대부분 사용자 결정·수동 작업 대기</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECT PORTFOLIO -->
+  <section>
+    <h2 class="section-title">프로젝트 포트폴리오 — 한 화면에서 관리</h2>
+    <p class="section-desc">
+      You쌤이 굴리는 프로젝트 5개를 진입점(각 프로젝트의 LLM 위키)과 산출물 위치 기준으로 모았습니다. 출처는 전역 지도 <code>AKM-You/INDEX.md</code>(D드라이브 프로젝트 지도)와 방과후 엔진입니다.
+      각 프로젝트의 <b>wiki(MEMORY/CLAUDE.md)를 먼저 읽고</b> 들어가는 것이 기본 동선이며, 산출물 경로는 2026-08-04 각 프로젝트 폴더를 직접 열어 확인한 실제 위치입니다.
+    </p>
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">스토리 팩토리</div><div class="sub-name">D:\Project\YouDefine_Public</div></div><span class="badge good"><span class="dot"></span>활성</span></div>
+        <ul class="facts">
+          <li>동화·소설·그래픽노블 자동 제작 파이프라인 (출간 1편)</li>
+          <li>LLM 위키 진입점: <code>YouDefine_Public\wiki\MEMORY.md</code></li>
+        </ul>
+        <div class="issue-box none"><b>산출물(확인됨)</b> — 완성 작품: <code>works\&lt;작품명&gt;\</code>(book.pdf·images·text.md — 예: 골목의우주선/샘플동화) · 이미지 자산: <code>library\</code>(cardnews·donghwa·graphicnovel·novel)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">멀티에이전트 플랫폼</div><div class="sub-name">D:\Project\multi-platform</div></div><span class="badge good"><span class="dot"></span>활성</span></div>
+        <ul class="facts">
+          <li>기획·문서화 단계. <code>CLAUDE.md</code>가 wiki 역할(별도 wiki 안 만듦 — 중복 생성 금지)</li>
+          <li>LLM 위키 진입점: <code>multi-platform\CLAUDE.md</code></li>
+        </ul>
+        <div class="issue-box none"><b>산출물(확인됨)</b> — 기획·설계 문서: 루트 <code>*.md</code>(PRD·기획서·하네스/루프 설계서 등 12+) · 구현 프로토타입: <code>platform\index.html</code></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">콘텐츠 공방</div><div class="sub-name">D:\Project\Workflow-Own</div></div><span class="badge good"><span class="dot"></span>활성</span></div>
+        <ul class="facts">
+          <li>내 말투 학습·적용 콘텐츠 워크플로 + AI Studio 강의 자료</li>
+          <li>LLM 위키 진입점: <code>Workflow-Own\wiki\MEMORY.md</code></li>
+        </ul>
+        <div class="issue-box none"><b>산출물(확인됨)</b> — 콘텐츠: <code>content-own\outputs\&lt;YYYYMMDD_주제_채널&gt;\</code>(예: 20260620_AI트렌드_4채널) · 강의자료: 루트 <code>*.pptx</code>(AI Studio 3종)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">Fable 스타일 실험</div><div class="sub-name">D:\Project\Rona-Thread</div></div><span class="badge good"><span class="dot"></span>활성</span></div>
+        <ul class="facts">
+          <li>"실전형" 응답 스타일 정의·자동화 (콘텐츠 공방의 선행 작업)</li>
+          <li>LLM 위키 진입점: <code>Rona-Thread\wiki\MEMORY.md</code></li>
+        </ul>
+        <div class="issue-box none"><b>산출물(확인됨)</b> — 주간 블로그 초안: <code>drafts\blog-draft_&lt;YYYY-MM-DD&gt;.md</code>(~2026-07-27 누적) · 스타일 정의: <code>fable-prompt\</code></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">방과후 시스템</div><div class="sub-name">D:\Workspace\Projects\afterschool-engine · apps/afterschool</div></div><span class="badge good"><span class="dot"></span>가동 중</span></div>
+        <ul class="facts">
+          <li>드론 방과후 서류 자동화 2세대 엔진 (FastAPI 상시 가동)</li>
+          <li>정본 진입점: <code>apps/afterschool/…/template</code>(YouDefine-AI-OS 안, 엔진이 매번 읽음)</li>
+        </ul>
+        <div class="issue-box none"><b>산출물(확인됨)</b> — 서류: <code>D:\Workspace\Projects\afterschool-engine\data\output\&lt;YYYY-MM&gt;\</code> · 학생명단: <code>vault\after-school\학생명단\</code> (둘 다 SSOT)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">이 저장소 — YouDefine-AI-OS</div><div class="sub-name">G:\…\13_Multi_Agent\YouDefine-AI-OS</div></div><span class="badge good"><span class="dot"></span>운영</span></div>
+        <ul class="facts">
+          <li>위 프로젝트들을 관통하는 지식·운영 OS (이 대시보드의 본체)</li>
+          <li>LLM 위키 진입점: <code>INDEX.md</code> → 개념·설계·사례·원장</li>
+        </ul>
+        <div class="issue-box none"><b>산출물</b> — case 산출물: <code>outputs/&lt;case-id&gt;/&lt;YYYY-MM&gt;/</code> · 전역 지식: <code>AKM-You/</code></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LIFECYCLE FLOW -->
+  <section>
+    <h2 class="section-title">작업이 흐르는 순서 — 모든 일이 이 5단계를 지난다</h2>
+    <p class="section-desc">이 시스템에서 의미 있는 작업은 예외 없이 아래 흐름을 왼쪽→오른쪽으로 지납니다. 아래 관계 지도는 이 흐름의 ②·④를 문서 단위로 펼친 것입니다.</p>
+    <div class="flow">
+      <div class="step">
+        <div class="num">1</div>
+        <div class="st-name">선조회</div>
+        <div class="st-desc">관련 판단을 먼저 읽어 같은 조사·판단을 반복하지 않는다.</div>
+        <div class="st-docs"><code>knowledge/</code> k-문서</div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div class="st-name">실행</div>
+        <div class="st-desc">하네스(틀) 안에서 루프를 돈다. 규모가 크면 멀티에이전트로.</div>
+        <div class="st-docs"><code>harness</code> · <code>loop</code> · <code>multi-agent</code></div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div class="st-name">검증</div>
+        <div class="st-desc">규칙·시각·LLM 심판 중 작업에 맞는 방식으로 걸러낸다.</div>
+        <div class="st-docs"><code>doc-writing-principles</code></div>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <div class="st-name">복식 기입</div>
+        <div class="st-desc">실행 원장 1행 + 지식 원장 delta를 짝으로 남긴다.</div>
+        <div class="st-docs"><code>action-ledger</code> ↔ <code>k-doc-system</code></div>
+      </div>
+      <div class="step">
+        <div class="num">5</div>
+        <div class="st-name">동기화</div>
+        <div class="st-desc">INDEX(지도)를 갱신하고 노션 사본에 반영한다.</div>
+        <div class="st-docs"><code>INDEX.md</code> → 노션</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATIONSHIP GRAPH -->
+  <section>
+    <h2 class="section-title">문서 호출 관계 지도 — 위에서 아래로 "무엇이 무엇에 기대는가"</h2>
+    <p class="section-desc">
+      화살표는 <b>의존(depends_on)</b> 방향입니다. 위쪽 사례·설계가 아래쪽 개념에 기대고, 개념은 맨 아래 <b>토대 규칙</b>에 기댑니다 — 아래로 내려갈수록 더 근본입니다.
+      노드에 마우스를 올리면 그 문서와 직접 연결된 관계만 밝게 남습니다.
+    </p>
+    <div class="legend">
+      <span class="lg"><span class="sw moc"></span>지도(INDEX)</span>
+      <span class="lg"><span class="sw concept"></span>개념·설계·사례</span>
+      <span class="lg"><span class="sw rule"></span>토대 규칙</span>
+      <span class="lg"><span class="sw rec"></span>원장·지식(복식기입)</span>
+      <span class="lg"><span class="sw akm"></span>전역(AKM-You)</span>
+      <span class="lg"><span class="sw miss"></span>미작성</span>
+      <span class="lg"><span class="sw draft"></span>draft(점선 테두리)</span>
+      <span class="lg"><span class="ln dep"></span>의존</span>
+      <span class="lg"><span class="ln map"></span>지도 연결</span>
+      <span class="lg"><span class="ln rel"></span>관련(참고)</span>
+    </div>
+    <div class="graph-toolbar">
+      <label><input type="checkbox" id="toggle-rel"> "관련(참고)" 연결까지 표시</label>
+      <label><input type="checkbox" id="toggle-map" checked> 지도(INDEX) 연결 표시</label>
+    </div>
+    <div class="graph-shell">
+      <div class="graph-scroll">
+        <div class="graph-wrap">
+          <svg id="graph-svg" viewBox="0 0 980 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="문서 의존 관계 층형 지도"></svg>
+          <div id="g-tooltip"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOC STATUS TABLE -->
+  <section>
+    <h2 class="section-title">문서 현황 (전체 목록)</h2>
+    <p class="section-desc">위 지도는 핵심 뼈대를 보여주며, 전체 문서·버전·상태는 아래 표가 SSOT 기준입니다.</p>
+    <table id="doc-table">
+      <thead><tr><th style="width:30%">문서</th><th style="width:18%">유형</th><th style="width:16%">상태</th><th style="width:12%">버전</th><th style="width:24%">위치</th></tr></thead>
+      <tbody id="doc-tbody"></tbody>
+    </table>
+  </section>
+
+  <!-- OPS SYSTEMS -->
+  <section>
+    <h2 class="section-title">운영 시스템 현황 (6개)</h2>
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">방과후 자동화 엔진</div><div class="sub-name">2세대 · D:\Workspace\Projects\afterschool-engine</div></div><span class="badge good"><span class="dot"></span>가동 중</span></div>
+        <ul class="facts">
+          <li>FastAPI 상시 가동, <code>GET /health</code> = <code>{"ok":true}</code> 확인(2026-07-31)</li>
+          <li>산출물 SSOT: <code>data/output/&lt;YYYY-MM&gt;/</code> · 학생명단 SSOT: <code>vault/after-school/학생명단/</code></li>
+          <li>정본 템플릿 원본은 <code>apps/afterschool/…/template</code> — 엔진이 매번 읽는 살아있는 의존성(삭제 금지)</li>
+          <li>api.py를 학교·출결·문서·영상 4개 라우터로 분리 완료(순수 이동, import 테스트 통과)</li>
+        </ul>
+        <div class="issue-box"><b>잔여</b> — P0 보안: 대시보드 3개 HTML(index/attendance-entry/roster)에 Supabase 키 하드코딩 미해결 · _to_delete(113.5MB) 사용자 삭제 대기 · 엔진 재시작 사용자 예정</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">텔레그램 봇 플릿</div><div class="sub-name">PM2 관리 · 7개 프로세스</div></div><span class="badge good"><span class="dot"></span>가동 중</span></div>
+        <ul class="facts">
+          <li>yd_volt_class · yd_volt_lab · yd_volt_studio · yd_slack_jarvis · youdefine_proactive_nudge · yd_genesis_handoff · yd_genesis_bot</li>
+          <li>소스·실행: <code>10_Agent_Team\yousam_agents\bots\</code>(PM2), 대화 LLM은 Gemini 2.5-flash</li>
+          <li>volt_class 봇만 <code>AFTERSCHOOL_DIR</code>로 방과후 엔진에 연결</li>
+          <li>재시작은 반드시 <code>pm2 restart</code>(수동 실행 시 409 폴링 충돌)</li>
+        </ul>
+        <div class="issue-box"><b>HOLD</b> — telegram-mobile-command 봇의 실제 실행 폴더 미확인. gyeongnam_ai는 무관 프로젝트로 배제됨(원 #22) — 날짜 오류(2026-07-18 고정) 원인 코드 확인엔 실행 폴더 연결 필요</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">ContentFlow</div><div class="sub-name">콘텐츠 자동 발행 · /content-flow</div></div><span class="badge warning"><span class="dot"></span>초안까지만 자동</span></div>
+        <ul class="facts">
+          <li>원본 1편 → 7플랫폼 초안(신문·스레드·블로그·인스타·X·구글블로그·페이스북)</li>
+          <li>Strict Harness — 초안까지만, <b>실제 게시는 금지</b>, 승인 후 수동 게시</li>
+          <li>페르소나 SSOT: <code>knowledge/yousam-persona.md</code> · 아카이브: <code>ledger/contentflow-log.md</code>(실행 0건)</li>
+        </ul>
+        <div class="issue-box"><b>미해결</b> — 명령 정본(content-flow.md)이 연결 폴더 밖이라 페르소나 경로·아카이브 갱신을 수동 반영해야 함</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">카카오 알림장 발송</div><div class="sub-name">드론 방과후 학부모 안내 · notice-log</div></div><span class="badge serious"><span class="dot"></span>수동 운영</span></div>
+        <ul class="facts">
+          <li>drone-notice-writer로 문안 생성 → 현재 수동 발송(결정: "현행 유지 + 사전 조사 후 결정")</li>
+          <li><code>ledger/notice-log.md</code>(호암초·가야초·장복초) — 실제 발송 기록 0건</li>
+          <li>자동화 조사(draft): Apps Script → SOLAPI → 알림톡/친구톡 추천안</li>
+        </ul>
+        <div class="issue-box"><b>결정 대기</b> — 채널친구 여부 · 알림톡 템플릿 변수 · 비용 · 개인정보(전화번호) 동의 · 비즈니스 채널 전환</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">Slack (Jarvis)</div><div class="sub-name">yd_slack_jarvis · 공식 승인 채널</div></div><span class="badge good"><span class="dot"></span>가동 중</span></div>
+        <ul class="facts">
+          <li>팀 공식 <b>접수·보고·승인</b> 채널 — slack-approval-flow 스킬</li>
+          <li>Telegram과 역할 분담: Telegram=모바일 빠른 확인, 공식 승인은 항상 Slack</li>
+          <li>운영 규칙: <code>yousam_agents\vault\10_경영\Slack_Telegram_운영규칙.md</code></li>
+        </ul>
+        <div class="issue-box none"><b>확인(2026-08-03)</b> — #10-class 직접 조회로 실시간 가동 확인: 전날 18:00 스케줄 알림장 발행 + 사용자 명령→멀티에이전트→승인대기 라운드트립 이력. YouDefine-AI-OS는 yousam_agents를 가리키기만 함(판단30)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><div class="name">SNS 자동 발행</div><div class="sub-name">채널 직접 게시 자동화</div></div><span class="badge muted"><span class="dot"></span>미구현</span></div>
+        <ul class="facts">
+          <li>ContentFlow는 초안까지만 — 채널 직접 게시는 정책상 금지(승인 후 수동)</li>
+          <li>"안정화 후 Adaptive(자동 게시 일부 허용)로 점진 전환" 계획만 존재</li>
+        </ul>
+        <div class="issue-box none"><b>계획</b> — "SNS자동발행"은 설계 단계, 실행 이력 없음</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ACTION ITEMS -->
+  <section>
+    <h2 class="section-title">미해결 액션 아이템 (6건)</h2>
+    <table>
+      <thead><tr><th style="width:30%">항목</th><th style="width:44%">내용</th><th style="width:26%">담당</th></tr></thead>
+      <tbody>
+        <tr><td class="item-name">카카오 알림톡 자동화 확정</td><td>Apps Script → SOLAPI → 알림톡/친구톡 중 방식·비용·개인정보 절차 결정</td><td class="owner">사용자 결정</td></tr>
+        <tr><td class="item-name">/content-flow 정본 동기화</td><td>content-flow.md에 페르소나 경로·아카이브 방식 갱신 반영(연결 폴더 밖)</td><td class="owner">사용자 수동</td></tr>
+        <tr><td class="item-name">_to_delete 폴더 삭제</td><td>13_Multi_Agent\_방과후_아카이브\_to_delete (113.5MB) 최종 확인 후 삭제</td><td class="owner">사용자 삭제</td></tr>
+        <tr><td class="item-name">AKM-You 뒷정리</td><td>구 한글 파일 4개 삭제 + 포인터 예약작업(AKM-You-PointerCheck, 매주 월 09:00) 경로 재설정/해제</td><td class="owner">사용자 작업</td></tr>
+        <tr><td class="item-name">키 회전 실행</td><td>akm-key-rotation 체크리스트의 서비스별 실제 키 회전(콘솔 작업, 문서엔 값 없음)</td><td class="owner">You쌤 콘솔</td></tr>
+        <tr><td class="item-name">Telegram 봇 실행 폴더 확인</td><td>telegram-mobile-command 실제 실행 폴더 연결 → 날짜 오류(16일 차이) 원인 진단</td><td class="owner">사용자 연결</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- RECENT ACTIVITY -->
+  <section>
+    <h2 class="section-title">최근 활동 (action-ledger)</h2>
+    <div class="timeline">
+      <div class="t-row"><div class="t-date">2026-08-04 · 정합화</div><div class="t-desc">원장 두 분기 병합 — 덮여 사라졌던 운영 기록(ops-dashboard 제작·api.py 분리·12_Autosystem 삭제·Slack 확인)을 #26~#29로 복구, 판단 35(공용 원장 편집 전 현재본 대조) 신설</div></div>
+      <div class="t-row"><div class="t-date">2026-08-04 · 통합</div><div class="t-desc">이 통합 대시보드 제작 — LLM 위키(문서 흐름) + 운영 현황 합침, 관계 그래프를 층형 방향 흐름도로 개편</div></div>
+      <div class="t-row"><div class="t-date">2026-08-03 · #24~#25</div><div class="t-desc">AKM-You 인스턴스를 OS 안 자립 모듈로 이관 완료 → 지식노트 4개 영문화(akm-*)·내부 참조 갱신, INDEX 등록</div></div>
+      <div class="t-row"><div class="t-date">2026-08-03 · #22~#23</div><div class="t-desc">온톨로지 범위 정리 — gyeongnam_ai(무관) 제외, AKM 프레임워크(youdefine-akm)와 인스턴스(AKM-You) 정체 확인</div></div>
+      <div class="t-row"><div class="t-date">2026-08-03 · #21</div><div class="t-desc">yousam_agents 스킬 저장소 재배치 반영(D:→C:\YouDefine-Local\skills), device_list_dir 대조로 확인</div></div>
+    </div>
+  </section>
+
+  <footer id="foot">
+    출처: 이 저장소의 개념·설계·사례·규칙 문서 frontmatter + <code>ledger/action-ledger.md</code>·<code>notice-log.md</code>·<code>contentflow-log.md</code>·<code>knowledge/k-doc-system.md</code>·<code>INDEX.md</code>.<br>
+    이 파일은 기존 <code>llm-wiki-dashboard.html</code> + <code>ops-dashboard.html</code>를 통합한 것입니다 — 두 원본은 이 대시보드로 대체됩니다. 정적 스냅샷이며, "통합 대시보드 갱신해줘"라고 하면 원본 문서를 다시 조회해 최신화합니다(새 파일 만들지 않음).
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  /* ---------- theme ---------- */
+  var root=document.documentElement;
+  document.querySelectorAll('[data-theme-btn]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var m=b.getAttribute('data-theme-btn');
+      if(m==='system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',m);
+      document.querySelectorAll('[data-theme-btn]').forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-theme-btn')===m));});
+    });
+  });
+
+  /* ---------- data (current as of 2026-08-04) ---------- */
+  // groups → color class: moc, concept(=concept/case/design blue), rule, rec(ledger/knowledge), akm, miss
+  var N=[
+    // band 0
+    {id:'index',label:'INDEX',grp:'moc',type:'지도(moc)',status:'confirmed',ver:'2.1',loc:'root',x:300,y:52},
+    // AKM cluster (top-right)
+    {id:'akm-operating-pointers',label:'운영포인터',grp:'akm',type:'전역·지식',status:'draft',ver:'—',loc:'AKM-You/',x:735,y:60},
+    {id:'akm-notion-obsidian',label:'노션·옵시디언',grp:'akm',type:'전역·지식',status:'draft',ver:'—',loc:'AKM-You/',x:865,y:60},
+    {id:'akm-image-prompt',label:'이미지프롬프트',grp:'akm',type:'전역·지식',status:'draft',ver:'—',loc:'AKM-You/',x:735,y:104},
+    {id:'akm-key-rotation',label:'키회전',grp:'akm',type:'전역·지식',status:'draft',ver:'—',loc:'AKM-You/',x:865,y:104},
+    // band 1 설계·사례
+    {id:'youdefine-os-design',label:'시스템설계서',grp:'concept',type:'설계(design)',status:'draft',ver:'0.12',loc:'designs/',x:120,y:172},
+    {id:'case-drone-notice',label:'드론알림장사례',grp:'concept',type:'사례(case)',status:'draft',ver:'0.3',loc:'concepts/',x:330,y:172},
+    {id:'case-content-pipeline',label:'ContentFlow사례',grp:'concept',type:'사례(case)',status:'draft',ver:'0.4',loc:'concepts/',x:540,y:172},
+    // band 2 상위 개념
+    {id:'llm-wiki',label:'LLM위키',grp:'concept',type:'개념(concept)',status:'draft',ver:'0.1',loc:'concepts/',x:80,y:278},
+    {id:'double-entry-knowledge',label:'복식지식축적',grp:'concept',type:'개념(concept)',status:'draft',ver:'0.1',loc:'concepts/',x:210,y:278},
+    {id:'multi-agent',label:'멀티에이전트',grp:'concept',type:'개념(concept)',status:'draft',ver:'0.1',loc:'concepts/',x:350,y:278},
+    {id:'harness-vs-loop',label:'하네스vs루프',grp:'concept',type:'개념(concept)',status:'draft',ver:'0.1',loc:'concepts/',x:490,y:278},
+    {id:'loop-engineering',label:'루프엔지니어링',grp:'concept',type:'개념(concept)',status:'draft',ver:'0.1',loc:'concepts/',x:610,y:278},
+    // band 3 기반 개념
+    {id:'harness-engineering',label:'하네스엔지니어링',grp:'concept',type:'개념(concept)',status:'draft',ver:'0.1',loc:'concepts/',x:240,y:388},
+    {id:'ontology',label:'온톨로지',grp:'concept',type:'개념(concept)',status:'confirmed',ver:'1.0',loc:'concepts/',x:430,y:388},
+    // band 4 토대
+    {id:'doc-writing-principles',label:'문서작성원칙',grp:'rule',type:'규칙(rule)',status:'confirmed',ver:'1.5',loc:'rules/',x:335,y:478},
+    // right recording cluster
+    {id:'k-doc-system',label:'운영판단노트',grp:'rec',type:'지식(knowledge)',status:'confirmed',ver:'1.24',loc:'knowledge/',x:735,y:250},
+    {id:'action-ledger',label:'실행원장',grp:'rec',type:'원장(ledger)',status:'confirmed',ver:'1.16',loc:'ledger/',x:865,y:250},
+    {id:'k-notice-writing',label:'알림장노트',grp:'rec',type:'지식(knowledge)',status:'draft',ver:'1.0',loc:'knowledge/',x:735,y:312},
+    {id:'notice-log',label:'알림장발송로그',grp:'rec',type:'원장(ledger)',status:'confirmed',ver:'1.1',loc:'ledger/',x:865,y:312},
+    {id:'contentflow-log',label:'ContentFlow로그',grp:'rec',type:'원장(ledger)',status:'confirmed',ver:'1.1',loc:'ledger/',x:800,y:374},
+    // missing
+    {id:'case-afterschool-3gen',label:'방과후3세대(미작성)',grp:'miss',type:'미작성',status:'missing',ver:'—',loc:'—',x:540,y:388}
+  ];
+  var E=[
+    // moc backbone
+    {f:'index',t:'doc-writing-principles',k:'map'},{f:'index',t:'ontology',k:'map'},{f:'index',t:'harness-engineering',k:'map'},{f:'index',t:'loop-engineering',k:'map'},{f:'index',t:'youdefine-os-design',k:'map'},
+    // depends
+    {f:'youdefine-os-design',t:'ontology',k:'dep'},{f:'youdefine-os-design',t:'llm-wiki',k:'dep'},{f:'youdefine-os-design',t:'harness-engineering',k:'dep'},{f:'youdefine-os-design',t:'loop-engineering',k:'dep'},{f:'youdefine-os-design',t:'multi-agent',k:'dep'},{f:'youdefine-os-design',t:'double-entry-knowledge',k:'dep'},
+    {f:'case-drone-notice',t:'harness-engineering',k:'dep'},{f:'case-drone-notice',t:'loop-engineering',k:'dep'},{f:'case-drone-notice',t:'double-entry-knowledge',k:'dep'},
+    {f:'case-content-pipeline',t:'harness-engineering',k:'dep'},{f:'case-content-pipeline',t:'double-entry-knowledge',k:'dep'},
+    {f:'double-entry-knowledge',t:'harness-engineering',k:'dep'},{f:'double-entry-knowledge',t:'ontology',k:'dep'},
+    {f:'harness-vs-loop',t:'harness-engineering',k:'dep'},{f:'harness-vs-loop',t:'loop-engineering',k:'dep'},
+    {f:'llm-wiki',t:'ontology',k:'dep'},{f:'loop-engineering',t:'harness-engineering',k:'dep'},
+    {f:'multi-agent',t:'harness-engineering',k:'dep'},{f:'multi-agent',t:'loop-engineering',k:'dep'},
+    {f:'harness-engineering',t:'ontology',k:'dep'},{f:'ontology',t:'doc-writing-principles',k:'dep'},
+    {f:'action-ledger',t:'double-entry-knowledge',k:'dep'},{f:'contentflow-log',t:'double-entry-knowledge',k:'dep'},{f:'notice-log',t:'k-notice-writing',k:'dep'},
+    // related (faint, toggle)
+    {f:'case-content-pipeline',t:'case-afterschool-3gen',k:'rel'},{f:'case-content-pipeline',t:'case-drone-notice',k:'rel'},{f:'case-content-pipeline',t:'contentflow-log',k:'rel'},
+    {f:'case-drone-notice',t:'multi-agent',k:'rel'},{f:'case-drone-notice',t:'k-notice-writing',k:'rel'},
+    {f:'harness-engineering',t:'loop-engineering',k:'rel'},{f:'harness-engineering',t:'multi-agent',k:'rel'},{f:'harness-engineering',t:'harness-vs-loop',k:'rel'},
+    {f:'llm-wiki',t:'double-entry-knowledge',k:'rel'},{f:'llm-wiki',t:'index',k:'rel'},
+    {f:'k-doc-system',t:'double-entry-knowledge',k:'rel'},{f:'k-doc-system',t:'doc-writing-principles',k:'rel'},
+    {f:'k-notice-writing',t:'case-drone-notice',k:'rel'},
+    {f:'ontology',t:'llm-wiki',k:'rel'},
+    {f:'akm-operating-pointers',t:'index',k:'rel'},{f:'akm-key-rotation',t:'akm-operating-pointers',k:'rel'}
+  ];
+
+  var COLOR={moc:'var(--ink)',concept:'var(--series-blue)',rule:'var(--status-warning)',rec:'var(--series-orange)',akm:'var(--series-violet)',miss:'var(--status-serious)'};
+  var byId={}; N.forEach(function(n){byId[n.id]=n;});
+
+  /* ---------- render graph ---------- */
+  var svg=document.getElementById('graph-svg');
+  var SVGNS='http://www.w3.org/2000/svg';
+  function el(t,a){var e=document.createElementNS(SVGNS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+
+  // defs: arrowhead
+  var defs=el('defs',{});
+  var mk=el('marker',{id:'arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});
+  mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:'var(--text-secondary)'}));
+  defs.appendChild(mk); svg.appendChild(defs);
+
+  // band guide labels
+  var bands=[['설계 · 사례',150],['상위 개념',256],['기반 개념',366],['토대 규칙',456]];
+  bands.forEach(function(b){
+    svg.appendChild(el('line',{x1:16,y1:b[1]+18,x2:640,y2:b[1]+18,class:'band-rule'}));
+    var tl=el('text',{x:16,y:b[1]-6,class:'band-label'}); tl.textContent=b[0]; svg.appendChild(tl);
+  });
+  // cluster boxes
+  function clusterBox(x,y,w,h,label){
+    svg.appendChild(el('rect',{x:x,y:y,width:w,height:h,rx:10,class:'cluster-box'}));
+    var t=el('text',{x:x+8,y:y+15,class:'cluster-label'}); t.textContent=label; svg.appendChild(t);
+  }
+  clusterBox(668,30,300,96,'전역 지식 (AKM-You)');
+  clusterBox(668,214,300,192,'복식 기입 (원장 · 지식)');
+
+  var W=124,H=30;
+  // edges first
+  var edgeEls=[];
+  E.forEach(function(e){
+    var a=byId[e.f],b=byId[e.t]; if(!a||!b)return;
+    var x1=a.x,y1=a.y+H/2,x2=b.x,y2=b.y-H/2;
+    // if target above source (upward edge) attach differently
+    if(b.y<a.y){y1=a.y-H/2;y2=b.y+H/2;}
+    var mx=(x1+x2)/2, my=(y1+y2)/2;
+    var d='M'+x1+','+y1+' Q'+mx+','+(my)+' '+x2+','+y2;
+    var cls='edge '+e.k;
+    var p=el('path',{d:d,class:cls}); p.dataset.f=e.f; p.dataset.t=e.t; p.dataset.k=e.k;
+    if(e.k==='rel') p.style.display='none';
+    svg.appendChild(p); edgeEls.push(p);
+  });
+
+  // nodes
+  var nodeEls=[];
+  N.forEach(function(n){
+    var g=el('g',{class:'node-box',transform:'translate('+(n.x-W/2)+','+(n.y-H/2)+')'});
+    g.dataset.id=n.id;
+    var fill=COLOR[n.grp];
+    var rect=el('rect',{x:0,y:0,width:W,height:H,rx:7,fill:fill,stroke:fill});
+    if(n.status==='draft'){ rect.setAttribute('fill-opacity','0.16'); rect.setAttribute('stroke-dasharray','4 3'); }
+    if(n.status==='missing'){ rect.setAttribute('fill-opacity','0.16'); rect.setAttribute('stroke-dasharray','2 2'); }
+    g.appendChild(rect);
+    var darkInk=(n.status!=='confirmed');
+    var tx=el('text',{x:W/2,y:H/2+3.5,'text-anchor':'middle',class:'nlabel'+(darkInk?' dark-ink':'')});
+    tx.textContent=n.label; g.appendChild(tx);
+    svg.appendChild(g); nodeEls.push(g);
+  });
+
+  /* ---------- interactivity ---------- */
+  var tip=document.getElementById('g-tooltip');
+  var wrap=svg.parentNode;
+  function neighbors(id){var s={};s[id]=1;E.forEach(function(e){if(e.k==='rel'&&relOff())return;if(e.f===id)s[e.t]=1;if(e.t===id)s[e.f]=1;});return s;}
+  function relOff(){return !document.getElementById('toggle-rel').checked;}
+  function focus(id){
+    var s=neighbors(id);
+    nodeEls.forEach(function(g){g.classList.toggle('dim',!s[g.dataset.id]);g.classList.toggle('hl',!!s[g.dataset.id]);});
+    edgeEls.forEach(function(p){
+      var on=(p.dataset.f===id||p.dataset.t===id) && (p.dataset.k!=='rel'||!relOff());
+      p.classList.toggle('dim',!on); p.classList.toggle('hl',on);
+    });
+  }
+  function clearFocus(){nodeEls.forEach(function(g){g.classList.remove('dim','hl');});edgeEls.forEach(function(p){p.classList.remove('dim','hl');});}
+  nodeEls.forEach(function(g){
+    var n=byId[g.dataset.id];
+    g.addEventListener('mouseenter',function(ev){
+      focus(n.id);
+      tip.innerHTML='<b>'+n.label+'</b><div class="meta">'+n.type+' · '+(n.status==='confirmed'?'확정':n.status==='draft'?'draft':'미작성')+(n.ver!=='—'?' · v'+n.ver:'')+'</div><div class="meta">'+n.loc+'</div>';
+      tip.style.opacity='1';
+    });
+    g.addEventListener('mousemove',function(ev){
+      var r=wrap.getBoundingClientRect();
+      var x=ev.clientX-r.left+12, y=ev.clientY-r.top+12;
+      if(x+tip.offsetWidth>r.width)x=ev.clientX-r.left-tip.offsetWidth-12;
+      tip.style.left=x+'px'; tip.style.top=y+'px';
+    });
+    g.addEventListener('mouseleave',function(){clearFocus();tip.style.opacity='0';});
+  });
+  document.getElementById('toggle-rel').addEventListener('change',function(){
+    edgeEls.forEach(function(p){if(p.dataset.k==='rel')p.style.display=this.checked?'':'none';}.bind(this));
+  });
+  document.getElementById('toggle-map').addEventListener('change',function(){
+    edgeEls.forEach(function(p){if(p.dataset.k==='map')p.style.display=this.checked?'':'none';}.bind(this));
+  });
+
+  /* ---------- doc status table (all docs) ---------- */
+  var TABLE=[
+    ['INDEX','지도(moc)','confirmed','2.1','root'],
+    ['doc-writing-principles','규칙(rule)','confirmed','1.5','rules/'],
+    ['ontology','개념(concept)','confirmed','1.0','concepts/'],
+    ['llm-wiki','개념(concept)','draft','0.1','concepts/'],
+    ['harness-engineering','개념(concept)','draft','0.1','concepts/'],
+    ['loop-engineering','개념(concept)','draft','0.1','concepts/'],
+    ['harness-vs-loop','개념(concept)','draft','0.1','concepts/'],
+    ['multi-agent','개념(concept)','draft','0.1','concepts/'],
+    ['double-entry-knowledge','개념(concept)','draft','0.1','concepts/'],
+    ['case-drone-notice','사례(case)','draft','0.3','concepts/'],
+    ['case-content-pipeline','사례(case)','draft','0.4','concepts/'],
+    ['youdefine-os-design','설계(design)','draft','0.12','designs/'],
+    ['k-doc-system','지식(knowledge)','confirmed','1.24','knowledge/'],
+    ['k-notice-writing','지식(knowledge)','draft','1.0','knowledge/'],
+    ['k-kakao-notice-automation','지식(knowledge)','draft','—','knowledge/'],
+    ['yousam-persona','지식(knowledge)','confirmed','—','knowledge/'],
+    ['action-ledger','원장(ledger)','confirmed','1.16','ledger/'],
+    ['notice-log','원장(ledger)','confirmed','1.1','ledger/'],
+    ['contentflow-log','원장(ledger)','confirmed','1.1','ledger/'],
+    ['ledger-afterschool-migration','원장(ledger)','confirmed','—','ledger/'],
+    ['ledger-afterschool-consolidation','원장(ledger)','confirmed','—','ledger/'],
+    ['akm-operating-pointers','전역·지식','draft','—','AKM-You/knowledge/'],
+    ['akm-notion-obsidian','전역·지식','draft','—','AKM-You/knowledge/'],
+    ['akm-image-prompt','전역·지식','draft','—','AKM-You/knowledge/'],
+    ['akm-key-rotation','전역·지식','draft','—','AKM-You/knowledge/']
+  ];
+  var tb=document.getElementById('doc-tbody');
+  TABLE.forEach(function(r){
+    var st=r[2], stl=st==='confirmed'?'확정':st==='draft'?'draft':'미작성';
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="item-name">'+r[0]+'</td><td>'+r[1]+'</td><td><span class="st-pill '+st+'">'+stl+'</span></td><td>'+(r[3]==='—'?'—':'v'+r[3])+'</td><td>'+r[4]+'</td>';
+    tb.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

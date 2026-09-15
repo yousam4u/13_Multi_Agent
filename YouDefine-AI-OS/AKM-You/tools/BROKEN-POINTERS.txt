@@ -1,0 +1,34 @@
+
+AKM-You 포인터 검증  —  G:\내 드라이브\13_Multi_Agent\YouDefine-AI-OS\AKM-You\INDEX.md
+검사 27건 · 유효 26 · 끊김 1
+------------------------------------------------------------------------
+  OK    L12   [절대     ] E:\Workspace\Projects\
+  OK    L19   [Project] 03_플랫폼개발\youdefine-platform\CLAUDE.md
+  OK    L20   [Project] 02_콘텐츠제작\YouRecall\README.md
+  OK    L21   [Project] afterschool-engine\
+  OK    L22   [Project] 02_콘텐츠제작\Own-4ch\
+  OK    L23   [Project] 02_콘텐츠제작\Rona-Thread\
+  OK    L24   [Project] 01_교육운영\edu-portal\
+  OK    L25   [Project] 02_콘텐츠제작\
+  OK    L25   [Project] 03_플랫폼개발\
+  OK    L25   [Project] 01_교육운영\
+  OK    L25   [Project] 99_보관\
+  OK    L27   [절대     ] D:\Workspace\Projects\afterschool-engine
+  OK    L40   [Backup ] Project\YouDefine_Public
+  OK    L41   [Backup ] Project\Workflow-Own
+  OK    L41   [Backup ] Project\Rona-Thread
+  OK    L50   [AKM-You] knowledge/akm-image-prompt.md
+  OK    L51   [AKM-You] knowledge/akm-operating-pointers.md
+  OK    L52   [AKM-You] knowledge/akm-notion-obsidian.md
+  OK    L53   [AKM-You] knowledge/akm-key-rotation.md
+  OK    L54   [AKM-You] knowledge/akm-system-standard.md
+  OK    L59   [AKM-You] tools/check-pointers.ps1
+  OK    L60   [AKM-You] harness-kit/install.mjs
+  OK    L60   [AKM-You] harness-kit/README.md
+  OK    L61   [AKM-You] harness-kit/audit.mjs
+  MISS  L61   [Project] ledger/evidence-*
+        -> 해석 경로: E:\Workspace\Projects\ledger\evidence-*
+  OK    L62   [AKM-You] tools/scheduled-check.ps1
+  OK    L62   [AKM-You] tools/check-pointers.log
+------------------------------------------------------------------------
+끊긴 포인터 1건 — INDEX.md 를 갱신하세요.

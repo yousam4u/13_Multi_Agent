@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM 위키 — 저장·호출 구조 대시보드</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --surface-2:      #ffffff;
+    --page-plane:     #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --series-blue:    #2a78d6;
+    --series-orange:  #eb6834;
+    --series-violet:  #7a5cc9;
+    --status-good:      #0ca30c;
+    --status-good-bg:   #e7f6e7;
+    --status-warning:   #b8790a;
+    --status-warning-bg:#fdf1da;
+    --status-serious:   #c4552f;
+    --status-serious-bg:#fbe7de;
+    --status-critical:  #d03b3b;
+    --status-critical-bg:#fbe2e2;
+    --status-muted:     #6b6a66;
+    --status-muted-bg:  #ececea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-1:      #1a1a19;
+      --surface-2:      #212120;
+      --page-plane:     #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --gridline:       #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --series-blue:    #3987e5;
+      --series-orange:  #d95926;
+      --series-violet:  #9a83e0;
+      --status-good:      #0ca30c;
+      --status-good-bg:   #163016;
+      --status-warning:   #fab219;
+      --status-warning-bg:#3a2c0d;
+      --status-serious:   #ec835a;
+      --status-serious-bg:#3a2116;
+      --status-critical:  #e66767;
+      --status-critical-bg:#3a1a1a;
+      --status-muted:     #a3a29c;
+      --status-muted-bg:  #2a2a28;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1:      #1a1a19;
+    --surface-2:      #212120;
+    --page-plane:     #0d0d0d;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --gridline:       #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --series-blue:    #3987e5;
+    --series-orange:  #d95926;
+    --series-violet:  #9a83e0;
+    --status-good:      #0ca30c;
+    --status-good-bg:   #163016;
+    --status-warning:   #fab219;
+    --status-warning-bg:#3a2c0d;
+    --status-serious:   #ec835a;
+    --status-serious-bg:#3a2116;
+    --status-critical:  #e66767;
+    --status-critical-bg:#3a1a1a;
+    --status-muted:     #a3a29c;
+    --status-muted-bg:  #2a2a28;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    background: var(--page-plane);
+    color: var(--text-primary);
+    padding: 32px 20px 60px;
+  }
+  code, .mono { font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace; }
+  .wrap { max-width: 1160px; margin: 0 auto; }
+
+  header.top { margin-bottom: 28px; }
+  header.top .eyebrow {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--series-blue); font-weight: 600; margin-bottom: 8px;
+  }
+  header.top h1 { font-size: 23px; margin: 0 0 8px; letter-spacing: -0.01em; text-wrap: balance; }
+  header.top .sub { color: var(--text-secondary); font-size: 14px; line-height: 1.65; max-width: 74ch; }
+  header.top .sub code { background: var(--surface-1); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 12.5px; }
+
+  .theme-toggle { display: inline-flex; gap: 6px; margin-top: 14px; }
+  .theme-toggle button {
+    font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .theme-toggle button[aria-pressed="true"] { color: var(--text-primary); border-color: var(--series-blue); }
+
+  /* Stat tiles */
+  .stat-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 30px; }
+  .stat-tile {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .stat-tile .label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .stat-tile .value { font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat-tile .value .unit { font-size: 13px; font-weight: 400; color: var(--text-secondary); margin-left: 3px; }
+  .stat-tile .note { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+  .stat-tile.flag .value { color: var(--status-serious); }
+
+  section { margin-bottom: 38px; }
+  h2.section-title {
+    font-size: 15px; font-weight: 600; margin: 0 0 5px; color: var(--text-primary);
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  h2.section-title .idx { color: var(--text-muted); font-weight: 500; font-size: 12.5px; }
+  .section-desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; line-height: 1.6; max-width: 80ch; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .card-grid { display: grid; gap: 14px; }
+
+  /* ---- Flow animation (00) ---- */
+  .flow-anim-shell { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px 10px; }
+  .flow-anim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .flow-play {
+    font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 7px;
+    border: 1px solid var(--series-blue); background: var(--series-blue); color: #fff; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .flow-play.paused { background: var(--surface-2); color: var(--series-blue); }
+  .flow-speed { display: inline-flex; gap: 4px; }
+  .flow-speed button {
+    font: inherit; font-size: 11.5px; padding: 5px 9px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary);
+  }
+  .flow-speed button[aria-pressed="true"] { border-color: var(--series-blue); color: var(--text-primary); }
+  .flow-caption {
+    margin-left: auto; font-size: 12.5px; color: var(--text-secondary); line-height: 1.5;
+    min-width: 240px; text-align: right;
+  }
+  .flow-caption b { color: var(--text-primary); }
+  .flow-caption .ph { font-family: ui-monospace, monospace; font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+  .flow-svg-wrap { overflow-x: auto; }
+  #flow-svg { display: block; width: 100%; height: auto; min-width: 660px; }
+  #flow-svg text { font-family: system-ui, "Malgun Gothic", sans-serif; }
+  #flow-svg .fbox { fill: var(--surface-2); stroke: var(--border); stroke-width: 1; }
+  #flow-svg .fbox.raw    { stroke: var(--status-muted); }
+  #flow-svg .fbox.wiki   { stroke: var(--series-blue); stroke-width: 2; }
+  #flow-svg .fbox.answer { stroke: var(--series-orange); }
+  #flow-svg .fbox.lint   { stroke: var(--status-warning); }
+  #flow-svg .fbox.schema { stroke: var(--status-warning); stroke-dasharray: 4,3; }
+  #flow-svg .fbox.q      { stroke: var(--text-muted); }
+  #flow-svg .flabel   { fill: var(--text-primary); font-size: 13px; font-weight: 600; }
+  #flow-svg .fsub     { fill: var(--text-muted); font-size: 10px; }
+  #flow-svg .fedge-label { fill: var(--text-secondary); font-size: 10.5px; font-weight: 600; }
+  #flow-svg .fpath    { fill: none; stroke: var(--gridline); stroke-width: 2; }
+  #flow-svg .stage-glow { transition: opacity .25s; }
+  /* stage highlight */
+  .flow-anim-shell[data-stage="ingest"] #flow-svg .fbox.raw,
+  .flow-anim-shell[data-stage="ingest"] #flow-svg .fbox.wiki { stroke-width: 3; }
+  .flow-anim-shell[data-stage="query"] #flow-svg .fbox.answer,
+  .flow-anim-shell[data-stage="query"] #flow-svg .fbox.q { stroke-width: 3; }
+  .flow-anim-shell[data-stage="lint"] #flow-svg .fbox.lint { stroke-width: 3; }
+
+  .compound-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  @media (max-width: 720px) { .compound-row { grid-template-columns: 1fr; } }
+  .compound-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 13px 15px; }
+  .compound-card h4 { margin: 0 0 4px; font-size: 12.5px; display: flex; align-items: center; gap: 7px; }
+  .compound-card h4 .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .compound-card .big { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+  .compound-card .cdesc { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .compound-card.rag { border-left: 3px solid var(--status-muted); }
+  .compound-card.wiki { border-left: 3px solid var(--series-blue); }
+
+  /* ---- Layer architecture ---- */
+  .layer-flow {
+    display: grid; grid-template-columns: 1fr auto 1.4fr auto 1fr; gap: 10px; align-items: stretch;
+    margin-bottom: 14px;
+  }
+  .layer-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .layer-box .tag { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+  .layer-box .name { font-size: 14px; font-weight: 600; }
+  .layer-box .desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .layer-box .path { font-size: 11.5px; color: var(--series-blue); margin-top: 2px; }
+  .layer-box.raw { border-top: 3px solid var(--status-muted); }
+  .layer-box.wiki { border-top: 3px solid var(--series-blue); }
+  .layer-box.schema { border-top: 3px solid var(--status-warning); }
+  .layer-arrow { display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 18px; }
+  .layer-tools { display: flex; gap: 10px; margin-top: 4px; }
+  .layer-tool { flex: 1; background: var(--surface-2); border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--text-secondary); }
+  .layer-tool b { color: var(--text-primary); font-size: 12.5px; }
+  @media (max-width: 860px) { .layer-flow { grid-template-columns: 1fr; } .layer-arrow { transform: rotate(90deg); padding: 2px 0; } }
+
+  /* ---- Storage / retrieval two-col ---- */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+  .flow-card h3 { font-size: 13.5px; margin: 0 0 4px; display: flex; align-items: center; gap: 7px; }
+  .flow-card h3 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .flow-card .flow-sub { font-size: 12px; color: var(--text-muted); margin: 0 0 14px; }
+  .step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .step-list li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary); }
+  .step-list .n { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-muted); padding-top: 1px; }
+  .step-list b { color: var(--text-primary); }
+  .step-list .ex {
+    display: block; margin-top: 5px; padding: 7px 9px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 6px; font-size: 11.5px; color: var(--text-muted);
+  }
+  .step-list .ex code { color: var(--series-blue); }
+
+  pre.code-block {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-size: 11.5px; line-height: 1.6; overflow-x: auto; margin: 10px 0 0;
+    color: var(--text-secondary);
+  }
+  pre.code-block .k { color: var(--series-blue); }
+  pre.code-block .v { color: var(--status-serious); }
+  pre.code-block .c { color: var(--text-muted); }
+
+  /* ---- Graph ---- */
+  .graph-controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--text-secondary); }
+  .graph-controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-left: auto; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); }
+  .legend-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .graph-shell { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .graph-scroll { overflow-x: auto; }
+  #graph-svg { display: block; width: 100%; height: auto; min-width: 680px; }
+  #graph-svg text { font-family: system-ui, sans-serif; fill: var(--text-secondary); }
+  #graph-svg .node-label { font-size: 9.5px; pointer-events: none; }
+  #graph-svg .node-label.missing { fill: var(--status-serious); font-style: italic; }
+  #graph-tooltip {
+    position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 9px; font-size: 11.5px; color: var(--text-primary); box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    opacity: 0; transition: opacity 0.1s; max-width: 260px; z-index: 5;
+  }
+  .graph-wrap { position: relative; }
+
+  /* ---- Table ---- */
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th {
+    text-align: left; font-weight: 600; color: var(--text-muted); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--gridline);
+    white-space: nowrap;
+  }
+  tbody td { padding: 9px 10px; border-bottom: 1px solid var(--gridline); color: var(--text-secondary); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+  td.id-cell { color: var(--text-primary); font-family: ui-monospace, monospace; font-size: 12px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .pill.confirmed { background: var(--status-good-bg); color: var(--status-good); }
+  .pill.draft { background: var(--status-warning-bg); color: var(--status-warning); }
+  .pill.missing { background: var(--status-critical-bg); color: var(--status-critical); }
+  .layer-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-secondary);
+  }
+  .layer-chip .sw { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* ---- Lint findings ---- */
+  .lint-list { display: flex; flex-direction: column; gap: 10px; }
+  .lint-item {
+    display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 12px 14px;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px;
+  }
+  .lint-item .ico { font-size: 15px; line-height: 1.4; }
+  .lint-item .title { color: var(--text-primary); font-weight: 600; margin-bottom: 2px; }
+  .lint-item .body { color: var(--text-secondary); line-height: 1.55; }
+  .lint-item .body code { color: var(--series-blue); }
+  .lint-item.serious { border-left: 3px solid var(--status-serious); }
+  .lint-item.warning { border-left: 3px solid var(--status-warning); }
+
+  footer.note { margin-top: 44px; font-size: 11.5px; color: var(--text-muted); line-height: 1.7; border-top: 1px solid var(--gridline); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">YouDefine-AI-OS · Knowledge Ops</div>
+    <h1>LLM 위키 — 지식 파일이 저장되고 호출되는 구조</h1>
+    <p class="sub">
+      이 프로젝트의 지식 문서(<code>concepts/</code>·<code>knowledge/</code>·<code>ledger/</code>·<code>designs/</code>·<code>rules/</code>)는
+      Karpathy의 <code>llm-wiki</code> 3계층 구조를 그대로 구현한 것이다 — 매번 원문을 다시 검색하는 RAG 대신,
+      한 번 컴파일한 판단을 파일로 저장해두고 계속 갱신·재사용한다. 아래는 실제 20개 위키 문서의 frontmatter를
+      읽어 재구성한 저장 스키마, 호출 경로, 그리고 의존 관계 그래프다 — 그래프의 색과 선은 이 저장소의
+      실제 <code>relations</code> 필드에서 나온 것이지 예시가 아니다.
+    </p>
+    <div class="theme-toggle" role="group" aria-label="테마 전환">
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+      <button type="button" data-theme-btn="system" aria-pressed="true">System</button>
+    </div>
+  </header>
+
+  <div class="stat-row">
+    <div class="stat-tile">
+      <div class="label">위키 문서 총계</div>
+      <div class="value">20<span class="unit">개</span></div>
+      <div class="note">concepts 9 · knowledge 3 · ledger 5 · designs 1 · rules 1 · moc 1</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">상태 분포</div>
+      <div class="value">9<span class="unit">confirmed</span></div>
+      <div class="note">draft 11 · deprecated 0</div>
+    </div>
+    <div class="stat-tile flag">
+      <div class="label">고아 문서 (Lint)</div>
+      <div class="value">4<span class="unit">건</span></div>
+      <div class="note">어떤 문서의 relations에서도 인용되지 않음</div>
+    </div>
+    <div class="stat-tile flag">
+      <div class="label">확정→초안 의존 위반</div>
+      <div class="value">3<span class="unit">건</span></div>
+      <div class="note">§5-2 검수 규칙 위반 — 아래 Lint 결과 참조</div>
+    </div>
+    <div class="stat-tile flag">
+      <div class="label">미작성 참조</div>
+      <div class="value">1<span class="unit">건</span></div>
+      <div class="note"><code class="mono">case-afterschool-3gen</code> — 4곳에서 인용되지만 파일 없음</div>
+    </div>
+  </div>
+
+  <!-- ================= FLOW ANIMATION ================= -->
+  <section>
+    <h2 class="section-title"><span class="idx">00</span> 지식 흐름 — 한 조각이 어떻게 돌고 쌓이는가 (애니메이션)</h2>
+    <p class="section-desc">
+      아래는 지식 한 조각이 <b>원본 → Ingest(수집) → 위키 → Query(질의) → 인용 답변</b>으로 흐르고,
+      <b>Lint(점검)</b>가 위키로 되먹임되는 순환이다. RAG는 질문마다 원본을 다시 검색하지만,
+      llm-wiki는 <b>한 번 컴파일한 판단을 파일로 남겨</b> 다음 질문부터 즉시 재사용한다 — 그래서 위키 페이지가 실행마다 <b>복리로</b> 쌓인다.
+      ▶ 재생을 눌러 흐름을 확인하세요.
+    </p>
+    <div class="flow-anim-shell" id="flow-shell" data-stage="ingest">
+      <div class="flow-anim-bar">
+        <button type="button" class="flow-play" id="flow-play">▶ 재생</button>
+        <div class="flow-speed" role="group" aria-label="속도">
+          <button type="button" data-speed="0.6" aria-pressed="false">0.5×</button>
+          <button type="button" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" data-speed="1.8" aria-pressed="false">2×</button>
+        </div>
+        <div class="flow-caption" id="flow-caption">
+          <span class="ph" style="background:var(--status-good-bg);color:var(--status-good)">준비</span>
+          재생을 누르면 3단계 작업이 순서대로 흐릅니다.
+        </div>
+      </div>
+      <div class="flow-svg-wrap">
+        <svg id="flow-svg" viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="fh" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="var(--text-muted)"></path>
+            </marker>
+          </defs>
+          <!-- connectors -->
+          <path class="fpath" id="pathSchema" d="M190 62 L392 104" stroke-dasharray="4,3" opacity="0.5" marker-end="url(#fh)"></path>
+          <path class="fpath" id="pathIngest" d="M190 150 L392 150" marker-end="url(#fh)"></path>
+          <path class="fpath" id="pathQuery" d="M565 150 L757 150" marker-end="url(#fh)"></path>
+          <path class="fpath" id="pathQuestion" d="M480 232 L480 202" marker-end="url(#fh)"></path>
+          <path class="fpath" id="pathLint" d="M548 100 C 565 48, 400 48, 418 100" marker-end="url(#fh)"></path>
+          <!-- edge labels -->
+          <text class="fedge-label" x="291" y="140" text-anchor="middle">① Ingest 수집</text>
+          <text class="fedge-label" x="661" y="140" text-anchor="middle">② Query 질의</text>
+          <text class="fedge-label" x="483" y="40" text-anchor="middle">③ Lint 점검</text>
+          <text class="fsub" x="250" y="88" text-anchor="middle">규칙 적용</text>
+          <!-- boxes -->
+          <rect class="fbox schema" x="40" y="34" width="150" height="40" rx="8"></rect>
+          <text class="flabel" x="115" y="52" text-anchor="middle" style="font-size:11.5px">Schema · 규칙</text>
+          <text class="fsub" x="115" y="66" text-anchor="middle">rules/doc-writing-principles</text>
+
+          <rect class="fbox raw" x="40" y="118" width="150" height="64" rx="9"></rect>
+          <text class="flabel" x="115" y="146" text-anchor="middle">① 원본</text>
+          <text class="fsub" x="115" y="165" text-anchor="middle">PDF·기사·공식문서 (읽기전용)</text>
+
+          <rect class="fbox wiki" x="395" y="100" width="170" height="100" rx="10"></rect>
+          <text class="flabel" x="480" y="130" text-anchor="middle">The Wiki</text>
+          <text class="fsub" x="480" y="148" text-anchor="middle">concepts·knowledge·designs</text>
+          <text id="flow-count" x="480" y="176" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--series-blue)">위키 20개</text>
+
+          <rect class="fbox answer" x="760" y="118" width="150" height="64" rx="9"></rect>
+          <text class="flabel" x="835" y="146" text-anchor="middle">인용 답변</text>
+          <text class="fsub" x="835" y="165" text-anchor="middle">출처 id + updated 병기</text>
+
+          <rect class="fbox q" x="395" y="232" width="170" height="44" rx="8"></rect>
+          <text class="flabel" x="480" y="253" text-anchor="middle" style="font-size:12px">반복 질문</text>
+          <text class="fsub" x="480" y="268" text-anchor="middle">매번 위키를 재사용</text>
+          <!-- dots injected by JS -->
+          <g id="flow-dots"></g>
+        </svg>
+      </div>
+      <div class="compound-row">
+        <div class="compound-card rag">
+          <h4><span class="dot" style="background:var(--status-muted)"></span>RAG — 매번 다시 검색</h4>
+          <div class="big" id="rag-metric">원본 재검색 · 3~4분</div>
+          <div class="cdesc">질문마다 원문 조각을 새로 찾아 다시 이해한다. 지식이 쌓이지 않고, 같은 발견을 반복한다.</div>
+        </div>
+        <div class="compound-card wiki">
+          <h4><span class="dot" style="background:var(--series-blue)"></span>llm-wiki — 한 번 컴파일, 계속 재사용</h4>
+          <div class="big" id="wiki-metric">위키 조회 · 1초</div>
+          <div class="cdesc">이미 컴파일된 판단을 즉시 반환. 실행마다 페이지가 <b>복리</b>로 늘어 다음 답이 더 빨라진다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LAYER ARCHITECTURE ================= -->
+  <section>
+    <h2 class="section-title"><span class="idx">01</span> 3계층 구조 — 무엇이 어디에 저장되는가</h2>
+    <p class="section-desc">
+      Karpathy 원문의 Raw Sources / Wiki / Schema 3계층에 index.md·log.md 두 도구를 더한 구조가,
+      이 저장소에서는 폴더 단위로 1:1 대응한다. LLM은 Wiki층을 전적으로 소유하고 갱신하며,
+      Raw Sources는 읽기만 하고, Schema는 작성 규칙 자체를 규정한다.
+    </p>
+    <div class="layer-flow">
+      <div class="layer-box raw">
+        <div class="tag">Layer 1 · 읽기 전용</div>
+        <div class="name">Raw Sources</div>
+        <div class="desc">frontmatter <code class="mono">sources</code>로 연결되는 외부 원본 — Anthropic 엔지니어링 블로그, Karpathy gist, 학교 안내문 등.</div>
+        <div class="path">저장 위치 없음 (URL만 인용)</div>
+      </div>
+      <div class="layer-arrow">→</div>
+      <div class="layer-box wiki">
+        <div class="tag">Layer 2 · LLM이 전적으로 소유</div>
+        <div class="name">The Wiki</div>
+        <div class="desc">개념(원자적) · 판단(복리) · 설계(통합)를 담은 마크다운 페이지 14종.</div>
+        <div class="path"><code class="mono">concepts/</code> · <code class="mono">knowledge/</code> · <code class="mono">designs/</code></div>
+      </div>
+      <div class="layer-arrow">→</div>
+      <div class="layer-box schema">
+        <div class="tag">Layer 3 · 작성·검수 규칙</div>
+        <div class="name">The Schema</div>
+        <div class="desc">모든 문서가 따르는 frontmatter 스키마·검수 체크리스트를 정의.</div>
+        <div class="path"><code class="mono">rules/doc-writing-principles.md</code></div>
+      </div>
+    </div>
+    <div class="layer-tools">
+      <div class="layer-tool"><b>index.md</b> — 전체 페이지 목차·요약 <span class="mono" style="color:var(--series-blue)">INDEX.md</span> (has_part 5건, 지도층)</div>
+      <div class="layer-tool"><b>log.md</b> — append-only 실행 기록 <span class="mono" style="color:var(--series-orange)">ledger/*.md</span> (5개 원장, 매 행 추가 전용)</div>
+    </div>
+  </section>
+
+  <!-- ================= STORAGE / RETRIEVAL ================= -->
+  <section>
+    <h2 class="section-title"><span class="idx">02</span> 저장 방식과 호출 방식</h2>
+    <p class="section-desc">
+      왼쪽은 문서 한 편이 "쓰여져서 위키에 편입"되기까지의 규칙, 오른쪽은 그렇게 쌓인 문서를
+      AI가 실제로 다시 "불러와 쓰는" 세 가지 작업(Ingest·Query·Lint)이다.
+    </p>
+    <div class="two-col">
+      <div class="card flow-card">
+        <h3><span class="dot" style="background:var(--series-blue)"></span>저장 — SSOT + frontmatter 스키마</h3>
+        <p class="flow-sub">rules/doc-writing-principles.md §1–§3</p>
+        <ul class="step-list">
+          <li><span class="n">01</span><div><b>원본 단일화</b> — 하나의 사실은 정확히 한 문서에만 존재. 다른 문서는 <code class="mono">[[id]]</code> 링크로만 인용, 복사 금지.
+            <span class="ex">예: <code>harness-vs-loop.md</code>는 harness/loop 개념을 재설명하지 않고 <code>[[harness-engineering]]</code>·<code>[[loop-engineering]]</code>만 링크한다.</span></div></li>
+          <li><span class="n">02</span><div><b>id = 파일명</b> — frontmatter <code class="mono">id</code>가 영구 키. 한 번 정하면 바꾸지 않는다 (링크 파손 방지).</div></li>
+          <li><span class="n">03</span><div><b>4종 관계어 고정</b> — <code class="mono">part_of</code> · <code class="mono">has_part</code> · <code class="mono">depends_on</code> · <code class="mono">related</code>. 자유 서술 금지.</div></li>
+          <li><span class="n">04</span><div><b>상태 3단계</b> — <span class="pill draft" style="padding:1px 7px">draft</span> 검토 중 → <span class="pill confirmed" style="padding:1px 7px">confirmed</span> 근거로 인용 가능 → deprecated 인용 금지.</div></li>
+        </ul>
+        <pre class="code-block"><span class="c">---</span>
+<span class="k">id:</span> loop-engineering
+<span class="k">type:</span> concept
+<span class="k">status:</span> <span class="v">draft</span>
+<span class="k">relations:</span>
+  <span class="k">depends_on:</span> [harness-engineering]
+  <span class="k">related:</span> [multi-agent]
+<span class="c">---</span></pre>
+      </div>
+      <div class="card flow-card">
+        <h3><span class="dot" style="background:var(--series-orange)"></span>호출 — Ingest / Query / Lint</h3>
+        <p class="flow-sub">concepts/llm-wiki.md §3 · 이 저장소의 실사용 예시</p>
+        <ul class="step-list">
+          <li><span class="n">01</span><div><b>Ingest</b> — 새 자료를 읽고 위키 페이지를 만들거나 관련 페이지를 갱신.
+            <span class="ex">실사용: <code>contentflow-command.md</code> 단계 0 — 매 실행 시작 시 <code>Read</code> 도구로 <code>yousam-persona.md</code>를 먼저 로드해 톤·금지표현을 컨텍스트에 주입.</span></div></li>
+          <li><span class="n">02</span><div><b>Query</b> — 위키 페이지를 검색·종합해 인용과 함께 답변. 인용 시 반드시 <code class="mono">(출처: id, updated날짜)</code> 형식.
+            <span class="ex">예시(llm-wiki.md §6): "하네스·루프 중 뭘 먼저?" → RAG는 원문 재검색(3~4분), llm-wiki는 <code>harness-vs-loop</code> 3장 즉시 반환(1초, 결론 일관).</span></div></li>
+          <li><span class="n">03</span><div><b>Lint</b> — 모순·고아 페이지·낡은 주장을 탐지. §5-2 체크리스트: <i>"depends_on 대상이 모두 confirmed여야 한다."</i>
+            <span class="ex">이 대시보드 하단 04절이 바로 이 Lint를 이번 20개 문서 전체에 실행한 결과다 — 위반 3건 발견.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GRAPH ================= -->
+  <section>
+    <h2 class="section-title"><span class="idx">03</span> 문서 간 호출 관계 그래프</h2>
+    <p class="section-desc">
+      20개 실제 문서 + 4회 인용되지만 아직 파일이 없는 <code class="mono">case-afterschool-3gen</code>(점선, 결측).
+      파란 실선은 <code class="mono">depends_on</code>(근거로 삼아 의존), 회색 점선은 <code class="mono">related</code>(참고 연관),
+      굵기는 안으로 들어오는 인용 수(in-degree)에 비례한다.
+    </p>
+    <div class="graph-controls">
+      <label><input type="checkbox" id="toggle-depends" checked> depends_on 표시</label>
+      <label><input type="checkbox" id="toggle-related" checked> related 표시</label>
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-swatch" style="background:#0b0b0b"></span>지도 (index)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--series-blue)"></span>위키 (concepts/knowledge/designs)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--status-warning)"></span>스키마 (rules)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--series-orange)"></span>원장 (ledger)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--status-serious);opacity:0.6"></span>결측 (미작성)</span>
+      </div>
+    </div>
+    <div class="graph-shell">
+      <div class="graph-scroll">
+        <div class="graph-wrap">
+          <svg id="graph-svg" viewBox="0 0 940 600" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="graph-tooltip"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INVENTORY ================= -->
+  <section>
+    <h2 class="section-title"><span class="idx">04</span> 문서 인벤토리</h2>
+    <p class="section-desc">폴더(계층)별 전체 목록 — 상태, 버전, 들어오는/나가는 관계 수.</p>
+    <div class="card">
+      <div class="table-scroll">
+        <table id="inventory-table">
+          <thead>
+            <tr>
+              <th>계층</th><th>id</th><th>제목</th><th>type</th><th>status</th>
+              <th class="num">ver</th><th>updated</th><th class="num">in</th><th class="num">out</th>
+            </tr>
+          </thead>
+          <tbody><!-- filled by JS --></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LINT ================= -->
+  <section>
+    <h2 class="section-title"><span class="idx">05</span> Lint 결과 — 지금 이 순간의 위키 상태</h2>
+    <p class="section-desc">concepts/llm-wiki.md의 세 번째 작업(Lint)을 이번 20개 문서 전체 relations 그래프에 실제로 적용한 결과다.</p>
+    <div class="lint-list">
+      <div class="lint-item serious">
+        <div class="ico">⚠</div>
+        <div>
+          <div class="title">확정 문서가 초안 문서에 의존 — §5-2 검수 규칙 위반 (3건)</div>
+          <div class="body">
+            <code>action-ledger</code>(confirmed) → depends_on → <code>double-entry-knowledge</code>(<b>draft</b>)<br>
+            <code>contentflow-log</code>(confirmed) → depends_on → <code>double-entry-knowledge</code>(<b>draft</b>)<br>
+            <code>notice-log</code>(confirmed) → depends_on → <code>k-notice-writing</code>(<b>draft</b>)<br>
+            규칙: "확정 문서가 미확정 근거 위에 서면 안 된다." <code>double-entry-knowledge</code>와 <code>k-notice-writing</code>을
+            confirmed로 승격하거나, 세 원장의 status를 재검토해야 한다.
+          </div>
+        </div>
+      </div>
+      <div class="lint-item warning">
+        <div class="ico">◌</div>
+        <div>
+          <div class="title">고아 문서 — 어디서도 인용되지 않음 (4건)</div>
+          <div class="body">
+            <code>k-doc-system</code> · <code>action-ledger</code> · <code>notice-log</code> · <code>ledger-afterschool-consolidation-20260731</code><br>
+            네 문서 모두 원장(ledger)층 — 다른 문서를 인용은 하지만(out-degree 있음), 개념 문서 쪽에서
+            이들을 근거로 되짚어 인용하는 경우가 아직 없다. 원장의 구조상 자연스러울 수 있으나,
+            INDEX.md 지도에도 has_part로 등록되어 있지 않아 완전한 고아는 아니다.
+          </div>
+        </div>
+      </div>
+      <div class="lint-item warning">
+        <div class="ico">◌</div>
+        <div>
+          <div class="title">미작성 페이지가 4회 인용됨</div>
+          <div class="body">
+            <code>case-afterschool-3gen</code>이 <code>case-content-pipeline</code>·<code>k-kakao-notice-automation</code>·
+            두 방과후 원장에서 related로 인용되지만 concepts/에 실제 파일이 없다 —
+            INDEX.md에도 등록되지 않았다. 4회 인용이면 다음 Ingest 우선순위 1순위 후보.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="note">
+    데이터 출처 — 이 저장소 20개 위키 문서의 YAML frontmatter(id·type·status·version·updated·relations)를 직접 파싱해 구성.
+    폴더 계층 매핑은 concepts/llm-wiki.md §5, 저장 규칙은 rules/doc-writing-principles.md §1–§5,
+    검수 체크리스트는 같은 문서 §5-2를 그대로 적용했다. apps/ · outputs/ 는 [[doc-writing-principles]] §1-2에 따라
+    "산출물"로 분류되어 위키 코퍼스 집계에서 제외했다. 스냅샷 기준일 2026-08-04.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- theme toggle ---------- */
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-theme-btn]");
+  function setTheme(mode) {
+    if (mode === "system") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", mode);
+    btns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-btn") === mode)); });
+  }
+  btns.forEach(function (b) { b.addEventListener("click", function () { setTheme(b.getAttribute("data-theme-btn")); }); });
+
+  /* ---------- data: real frontmatter, hand-transcribed from repo ---------- */
+  var LAYER = { moc: "#0b0b0b", concept: "var(--series-blue)", case: "var(--series-blue)",
+                design: "var(--series-blue)", rule: "var(--status-warning)", knowledge: "var(--series-orange)",
+                ledger: "var(--series-orange)", missing: "var(--status-serious)" };
+  var LAYER_LABEL = { moc: "지도", concept: "위키·개념", case: "위키·사례", design: "위키·설계",
+                       rule: "스키마", knowledge: "원장·지식", ledger: "원장·실행", missing: "결측" };
+
+  var nodes = [
+    { id: "index", label: "INDEX", type: "moc", status: "confirmed", folder: "root", ver: "1.9", updated: "2026-08-03" },
+    { id: "ontology", label: "온톨로지", type: "concept", status: "confirmed", folder: "concepts/", ver: "1.0", updated: "2026-08-03" },
+    { id: "harness-engineering", label: "하네스엔지니어링", type: "concept", status: "draft", folder: "concepts/", ver: "0.1", updated: "2026-07-30" },
+    { id: "loop-engineering", label: "루프엔지니어링", type: "concept", status: "draft", folder: "concepts/", ver: "0.1", updated: "2026-07-30" },
+    { id: "harness-vs-loop", label: "하네스vs루프", type: "concept", status: "draft", folder: "concepts/", ver: "0.1", updated: "2026-07-30" },
+    { id: "llm-wiki", label: "LLM위키", type: "concept", status: "draft", folder: "concepts/", ver: "0.1", updated: "2026-07-30" },
+    { id: "multi-agent", label: "멀티에이전트", type: "concept", status: "draft", folder: "concepts/", ver: "0.1", updated: "2026-07-30" },
+    { id: "double-entry-knowledge", label: "복식지식축적", type: "concept", status: "draft", folder: "concepts/", ver: "0.1", updated: "2026-07-30" },
+    { id: "case-drone-notice", label: "드론알림장사례", type: "case", status: "draft", folder: "concepts/", ver: "0.3", updated: "2026-08-03" },
+    { id: "case-content-pipeline", label: "ContentFlow사례", type: "case", status: "draft", folder: "concepts/", ver: "0.4", updated: "2026-08-03" },
+    { id: "youdefine-os-design", label: "시스템설계서", type: "design", status: "draft", folder: "designs/", ver: "0.10", updated: "2026-08-03" },
+    { id: "doc-writing-principles", label: "문서작성원칙", type: "rule", status: "confirmed", folder: "rules/", ver: "1.5", updated: "2026-08-03" },
+    { id: "k-doc-system", label: "문서시스템운영노트", type: "knowledge", status: "confirmed", folder: "knowledge/", ver: "1.20", updated: "2026-08-03" },
+    { id: "k-notice-writing", label: "알림장작성노트", type: "knowledge", status: "draft", folder: "knowledge/", ver: "1.0", updated: "2026-08-03" },
+    { id: "k-kakao-notice-automation", label: "카카오알림자동화조사", type: "knowledge", status: "draft", folder: "knowledge/", ver: "—", updated: "2026-07-30" },
+    { id: "action-ledger", label: "실행원장", type: "ledger", status: "confirmed", folder: "ledger/", ver: "1.13", updated: "2026-08-03" },
+    { id: "contentflow-log", label: "ContentFlow로그", type: "ledger", status: "confirmed", folder: "ledger/", ver: "1.1", updated: "2026-08-03" },
+    { id: "notice-log", label: "알림장발송로그", type: "ledger", status: "confirmed", folder: "ledger/", ver: "1.1", updated: "2026-08-03" },
+    { id: "ledger-afterschool-migration-20260730", label: "방과후이전대장", type: "ledger", status: "confirmed", folder: "ledger/", ver: "—", updated: "2026-08-03" },
+    { id: "ledger-afterschool-consolidation-20260731", label: "방과후통합대장", type: "ledger", status: "confirmed", folder: "ledger/", ver: "—", updated: "2026-07-31" },
+    { id: "case-afterschool-3gen", label: "방과후3세대(미작성)", type: "missing", status: "missing", folder: "—", ver: "—", updated: "—" }
+  ];
+
+  var edges = [
+    // moc backbone (index has_part)
+    { from: "index", to: "doc-writing-principles", kind: "moc" },
+    { from: "index", to: "ontology", kind: "moc" },
+    { from: "index", to: "harness-engineering", kind: "moc" },
+    { from: "index", to: "loop-engineering", kind: "moc" },
+    { from: "index", to: "youdefine-os-design", kind: "moc" },
+    // depends_on
+    { from: "case-content-pipeline", to: "harness-engineering", kind: "depends" },
+    { from: "case-content-pipeline", to: "double-entry-knowledge", kind: "depends" },
+    { from: "case-drone-notice", to: "harness-engineering", kind: "depends" },
+    { from: "case-drone-notice", to: "loop-engineering", kind: "depends" },
+    { from: "case-drone-notice", to: "double-entry-knowledge", kind: "depends" },
+    { from: "double-entry-knowledge", to: "harness-engineering", kind: "depends" },
+    { from: "double-entry-knowledge", to: "ontology", kind: "depends" },
+    { from: "harness-engineering", to: "ontology", kind: "depends" },
+    { from: "harness-vs-loop", to: "harness-engineering", kind: "depends" },
+    { from: "harness-vs-loop", to: "loop-engineering", kind: "depends" },
+    { from: "llm-wiki", to: "ontology", kind: "depends" },
+    { from: "loop-engineering", to: "harness-engineering", kind: "depends" },
+    { from: "multi-agent", to: "harness-engineering", kind: "depends" },
+    { from: "multi-agent", to: "loop-engineering", kind: "depends" },
+    { from: "ontology", to: "doc-writing-principles", kind: "depends" },
+    { from: "youdefine-os-design", to: "ontology", kind: "depends" },
+    { from: "youdefine-os-design", to: "llm-wiki", kind: "depends" },
+    { from: "youdefine-os-design", to: "harness-engineering", kind: "depends" },
+    { from: "youdefine-os-design", to: "loop-engineering", kind: "depends" },
+    { from: "youdefine-os-design", to: "multi-agent", kind: "depends" },
+    { from: "youdefine-os-design", to: "double-entry-knowledge", kind: "depends" },
+    { from: "action-ledger", to: "double-entry-knowledge", kind: "depends", violation: true },
+    { from: "contentflow-log", to: "double-entry-knowledge", kind: "depends", violation: true },
+    { from: "notice-log", to: "k-notice-writing", kind: "depends", violation: true },
+    // related
+    { from: "case-content-pipeline", to: "case-afterschool-3gen", kind: "related" },
+    { from: "case-content-pipeline", to: "case-drone-notice", kind: "related" },
+    { from: "case-content-pipeline", to: "contentflow-log", kind: "related" },
+    { from: "case-drone-notice", to: "multi-agent", kind: "related" },
+    { from: "case-drone-notice", to: "k-notice-writing", kind: "related" },
+    { from: "double-entry-knowledge", to: "llm-wiki", kind: "related" },
+    { from: "double-entry-knowledge", to: "loop-engineering", kind: "related" },
+    { from: "harness-engineering", to: "loop-engineering", kind: "related" },
+    { from: "harness-engineering", to: "multi-agent", kind: "related" },
+    { from: "harness-engineering", to: "harness-vs-loop", kind: "related" },
+    { from: "harness-vs-loop", to: "multi-agent", kind: "related" },
+    { from: "llm-wiki", to: "double-entry-knowledge", kind: "related" },
+    { from: "llm-wiki", to: "doc-writing-principles", kind: "related" },
+    { from: "llm-wiki", to: "index", kind: "related" },
+    { from: "loop-engineering", to: "multi-agent", kind: "related" },
+    { from: "loop-engineering", to: "harness-vs-loop", kind: "related" },
+    { from: "loop-engineering", to: "ontology", kind: "related" },
+    { from: "multi-agent", to: "ontology", kind: "related" },
+    { from: "multi-agent", to: "double-entry-knowledge", kind: "related" },
+    { from: "ontology", to: "llm-wiki", kind: "related" },
+    { from: "ontology", to: "index", kind: "related" },
+    { from: "ontology", to: "double-entry-knowledge", kind: "related" },
+    { from: "youdefine-os-design", to: "doc-writing-principles", kind: "related" },
+    { from: "youdefine-os-design", to: "index", kind: "related" },
+    { from: "doc-writing-principles", to: "ontology", kind: "related" },
+    { from: "doc-writing-principles", to: "index", kind: "related" },
+    { from: "doc-writing-principles", to: "double-entry-knowledge", kind: "related" },
+    { from: "k-doc-system", to: "double-entry-knowledge", kind: "related" },
+    { from: "k-doc-system", to: "doc-writing-principles", kind: "related" },
+    { from: "k-notice-writing", to: "case-drone-notice", kind: "related" },
+    { from: "k-notice-writing", to: "double-entry-knowledge", kind: "related" },
+    { from: "k-notice-writing", to: "k-kakao-notice-automation", kind: "related" },
+    { from: "k-kakao-notice-automation", to: "case-drone-notice", kind: "related" },
+    { from: "k-kakao-notice-automation", to: "case-afterschool-3gen", kind: "related" },
+    { from: "contentflow-log", to: "case-content-pipeline", kind: "related" },
+    { from: "contentflow-log", to: "doc-writing-principles", kind: "related" },
+    { from: "notice-log", to: "doc-writing-principles", kind: "related" },
+    { from: "ledger-afterschool-migration-20260730", to: "case-afterschool-3gen", kind: "related" },
+    { from: "ledger-afterschool-migration-20260730", to: "case-content-pipeline", kind: "related" },
+    { from: "ledger-afterschool-migration-20260730", to: "harness-engineering", kind: "related" },
+    { from: "ledger-afterschool-migration-20260730", to: "contentflow-log", kind: "related" },
+    { from: "ledger-afterschool-consolidation-20260731", to: "ledger-afterschool-migration-20260730", kind: "related" },
+    { from: "ledger-afterschool-consolidation-20260731", to: "case-afterschool-3gen", kind: "related" },
+    { from: "ledger-afterschool-consolidation-20260731", to: "youdefine-os-design", kind: "related" }
+  ];
+
+  var byId = {};
+  nodes.forEach(function (n) {
+    n.inDeg = 0; n.outDeg = 0;
+    byId[n.id] = n;
+  });
+  edges.forEach(function (e) { byId[e.to].inDeg++; byId[e.from].outDeg++; });
+
+  /* ---------- force layout (deterministic circular init + spring iterations) ---------- */
+  var W = 940, H = 600, cx = W / 2, cy = H / 2 - 6;
+  nodes.forEach(function (n, i) {
+    var a = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+    var r = 210 + (i % 3) * 22;
+    n.x = cx + Math.cos(a) * r;
+    n.y = cy + Math.sin(a) * r;
+    n.vx = 0; n.vy = 0;
+  });
+
+  var k = Math.sqrt((W * H) / nodes.length) * 0.62;
+  var iterations = 320;
+  for (var it = 0; it < iterations; it++) {
+    var temp = 0.14 * (1 - it / iterations);
+    nodes.forEach(function (a) {
+      a.fx = 0; a.fy = 0;
+      nodes.forEach(function (b) {
+        if (a === b) return;
+        var dx = a.x - b.x, dy = a.y - b.y;
+        var dist = Math.sqrt(dx * dx + dy * dy) || 0.01;
+        var rep = (k * k) / dist;
+        a.fx += (dx / dist) * rep;
+        a.fy += (dy / dist) * rep;
+      });
+    });
+    edges.forEach(function (e) {
+      var a = byId[e.from], b = byId[e.to];
+      var dx = a.x - b.x, dy = a.y - b.y;
+      var dist = Math.sqrt(dx * dx + dy * dy) || 0.01;
+      var strength = e.kind === "depends" ? 1.15 : e.kind === "moc" ? 0.9 : 0.65;
+      var att = ((dist * dist) / k) * 0.02 * strength;
+      a.fx -= (dx / dist) * att; a.fy -= (dy / dist) * att;
+      b.fx += (dx / dist) * att; b.fy += (dy / dist) * att;
+    });
+    nodes.forEach(function (n) {
+      var disp = Math.sqrt(n.fx * n.fx + n.fy * n.fy) || 0.01;
+      var lim = Math.min(disp, temp * 60);
+      n.x += (n.fx / disp) * lim;
+      n.y += (n.fy / disp) * lim;
+      n.x = Math.max(46, Math.min(W - 46, n.x));
+      n.y = Math.max(30, Math.min(H - 26, n.y));
+    });
+  }
+
+  /* ---------- render SVG ---------- */
+  var svg = document.getElementById("graph-svg");
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k2 in attrs) e.setAttribute(k2, attrs[k2]);
+    return e;
+  }
+
+  var edgeLayer = el("g", { class: "edges" });
+  var nodeLayer = el("g", { class: "nodes" });
+  svg.appendChild(edgeLayer);
+  svg.appendChild(nodeLayer);
+
+  var edgeEls = edges.map(function (e) {
+    var a = byId[e.from], b = byId[e.to];
+    var line = el("line", {
+      x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+      stroke: e.kind === "depends" ? (e.violation ? "var(--status-serious)" : "var(--series-blue)") : "var(--text-muted)",
+      "stroke-width": e.kind === "depends" ? (1 + Math.min(byId[e.to].inDeg, 6) * 0.18) : 1,
+      "stroke-dasharray": e.kind === "related" ? "3,3" : (e.kind === "moc" ? "1,0" : "1,0"),
+      opacity: e.kind === "moc" ? 0.35 : (e.kind === "depends" ? 0.75 : 0.4),
+      "data-kind": e.kind
+    });
+    edgeLayer.appendChild(line);
+    return { line: line, e: e };
+  });
+
+  var radiusFor = function (n) { return 5 + Math.min(n.inDeg, 8) * 1.1; };
+
+  var tooltip = document.getElementById("graph-tooltip");
+  var shellWrap = document.querySelector(".graph-wrap");
+
+  nodes.forEach(function (n) {
+    var g = el("g", { transform: "translate(" + n.x + "," + n.y + ")", style: "cursor:pointer" });
+    var r = radiusFor(n);
+    var circle = el("circle", {
+      r: r,
+      fill: n.type === "missing" ? "var(--surface-1)" : LAYER[n.type],
+      stroke: n.type === "missing" ? "var(--status-serious)" : (n.status === "draft" ? "var(--status-warning)" : LAYER[n.type]),
+      "stroke-width": n.status === "draft" ? 2 : 1.4,
+      "stroke-dasharray": n.type === "missing" ? "3,2" : (n.status === "draft" ? "2,2" : "none"),
+      opacity: n.type === "missing" ? 0.9 : 1
+    });
+    g.appendChild(circle);
+    var label = el("text", {
+      class: "node-label" + (n.type === "missing" ? " missing" : ""),
+      x: r + 4, y: 3.2
+    });
+    label.textContent = n.label;
+    g.appendChild(label);
+
+    g.addEventListener("mouseenter", function (ev) {
+      circle.setAttribute("stroke-width", "3");
+      var relIn = edges.filter(function (e) { return e.to === n.id; }).length;
+      var relOut = edges.filter(function (e) { return e.from === n.id; }).length;
+      tooltip.innerHTML = "<b>" + n.label + "</b> <span class='mono' style='color:var(--text-muted)'>(" + n.id + ")</span><br>" +
+        LAYER_LABEL[n.type] + " · " + (n.status === "missing" ? "미작성" : n.status) +
+        (n.ver !== "—" ? " · v" + n.ver : "") + "<br>들어오는 인용 " + relIn + " · 나가는 인용 " + relOut;
+      tooltip.style.opacity = "1";
+    });
+    g.addEventListener("mousemove", function (ev) {
+      var rect = shellWrap.getBoundingClientRect();
+      var scaleX = shellWrap.clientWidth / W;
+      tooltip.style.left = (n.x * scaleX + 14) + "px";
+      tooltip.style.top = (n.y * (shellWrap.clientWidth / W) - 4) + "px";
+    });
+    g.addEventListener("mouseleave", function () {
+      circle.setAttribute("stroke-width", n.status === "draft" ? "2" : "1.4");
+      tooltip.style.opacity = "0";
+    });
+    nodeLayer.appendChild(g);
+  });
+
+  document.getElementById("toggle-depends").addEventListener("change", function (ev) {
+    var show = ev.target.checked;
+    edgeEls.forEach(function (o) { if (o.e.kind === "depends") o.line.style.display = show ? "" : "none"; });
+  });
+  document.getElementById("toggle-related").addEventListener("change", function (ev) {
+    var show = ev.target.checked;
+    edgeEls.forEach(function (o) { if (o.e.kind === "related") o.line.style.display = show ? "" : "none"; });
+  });
+
+  /* ---------- inventory table ---------- */
+  var tbody = document.querySelector("#inventory-table tbody");
+  var order = { moc: 0, rule: 1, concept: 2, case: 2, design: 2, knowledge: 3, ledger: 4, missing: 5 };
+  var sorted = nodes.slice().sort(function (a, b) {
+    return (order[a.type] - order[b.type]) || (b.inDeg - a.inDeg);
+  });
+  sorted.forEach(function (n) {
+    var tr = document.createElement("tr");
+    var statusPill = n.status === "missing"
+      ? "<span class='pill missing'>미작성</span>"
+      : "<span class='pill " + n.status + "'>" + n.status + "</span>";
+    tr.innerHTML =
+      "<td><span class='layer-chip'><span class='sw' style='background:" + LAYER[n.type] + "'></span>" + LAYER_LABEL[n.type] + "</span></td>" +
+      "<td class='id-cell'>" + n.id + "</td>" +
+      "<td>" + n.label + "</td>" +
+      "<td class='mono' style='color:var(--text-muted)'>" + n.type + "</td>" +
+      "<td>" + statusPill + "</td>" +
+      "<td class='num'>" + n.ver + "</td>" +
+      "<td>" + n.updated + "</td>" +
+      "<td class='num'>" + n.inDeg + "</td>" +
+      "<td class='num'>" + n.outDeg + "</td>";
+    tbody.appendChild(tr);
+  });
+})();
+
+/* ---------- flow animation (section 00) ---------- */
+(function () {
+  "use strict";
+  var shell = document.getElementById("flow-shell");
+  if (!shell || !document.getElementById("flow-svg")) return;
+  var dotsG = document.getElementById("flow-dots");
+  var playBtn = document.getElementById("flow-play");
+  var caption = document.getElementById("flow-caption");
+  var countEl = document.getElementById("flow-count");
+  var speedBtns = shell.querySelectorAll(".flow-speed button");
+
+  var P = {
+    ingest: document.getElementById("pathIngest"),
+    query: document.getElementById("pathQuery"),
+    question: document.getElementById("pathQuestion"),
+    lint: document.getElementById("pathLint")
+  };
+  var LEN = {};
+  for (var kk in P) { LEN[kk] = P[kk].getTotalLength(); }
+
+  var stages = [
+    { key: "ingest", dur: 2400, paths: ["ingest"], color: "var(--series-blue)",
+      phBg: "var(--status-good-bg)", phFg: "var(--status-good)", phTxt: "Ingest",
+      cap: "<b>수집</b> — 원본을 읽고 새 위키 페이지를 만든다. 위키가 +1 (복리 누적)." },
+    { key: "query", dur: 2600, paths: ["question", "query"], color: "var(--series-orange)",
+      phBg: "var(--status-warning-bg)", phFg: "var(--status-warning)", phTxt: "Query",
+      cap: "<b>질의</b> — 반복 질문에 위키를 검색·종합해 인용과 함께 답한다. 재검색 0회, 1초." },
+    { key: "lint", dur: 2000, paths: ["lint"], color: "var(--status-warning)",
+      phBg: "var(--status-warning-bg)", phFg: "var(--status-warning)", phTxt: "Lint",
+      cap: "<b>점검</b> — 모순·고아·낡은 주장을 탐지해 위키로 되먹인다. 쌓이는 쓰레기장이 아니라 검수된 지식." }
+  ];
+
+  function makeDot() {
+    var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", "5"); c.setAttribute("opacity", "0");
+    dotsG.appendChild(c); return c;
+  }
+  var pool = [makeDot(), makeDot(), makeDot(), makeDot()];
+
+  var stageIdx = 0, t0 = null, running = false, raf = null, speed = 1, wikiCount = 20;
+
+  function positionDots(stage, prog) {
+    pool.forEach(function (d) { d.setAttribute("opacity", "0"); });
+    var di = 0;
+    stage.paths.forEach(function (pk) {
+      var path = P[pk], len = LEN[pk];
+      for (var s = 0; s < 2; s++) {
+        var p = (prog + s * 0.5) % 1;
+        var pt = path.getPointAtLength(len * p);
+        var d = pool[di++]; if (!d) { return; }
+        d.setAttribute("cx", pt.x); d.setAttribute("cy", pt.y);
+        d.setAttribute("fill", stage.color);
+        d.setAttribute("opacity", String(0.35 + 0.6 * Math.sin(Math.PI * p)));
+      }
+    });
+  }
+
+  function setStage(stage) {
+    shell.setAttribute("data-stage", stage.key);
+    caption.innerHTML = "<span class='ph' style='background:" + stage.phBg + ";color:" + stage.phFg + "'>" +
+      stage.phTxt + "</span>" + stage.cap;
+  }
+
+  function frame(ts) {
+    if (!running) { return; }
+    if (t0 === null) { t0 = ts; }
+    var stage = stages[stageIdx];
+    var prog = ((ts - t0) * speed) / stage.dur;
+    if (prog >= 1) {
+      if (stage.key === "ingest") {
+        wikiCount++;
+        if (wikiCount > 40) { wikiCount = 20; }
+        countEl.textContent = "위키 " + wikiCount + "개";
+      }
+      stageIdx = (stageIdx + 1) % stages.length;
+      t0 = ts; setStage(stages[stageIdx]); prog = 0;
+    }
+    positionDots(stages[stageIdx], prog % 1);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function play() {
+    if (running) { return; }
+    running = true; t0 = null;
+    playBtn.textContent = "⏸ 일시정지"; playBtn.classList.remove("paused");
+    setStage(stages[stageIdx]);
+    raf = requestAnimationFrame(frame);
+  }
+  function pause() {
+    running = false;
+    if (raf) { cancelAnimationFrame(raf); }
+    playBtn.textContent = "▶ 재생"; playBtn.classList.add("paused");
+  }
+
+  playBtn.addEventListener("click", function () { if (running) { pause(); } else { play(); } });
+  speedBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      speed = parseFloat(b.getAttribute("data-speed"));
+      speedBtns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

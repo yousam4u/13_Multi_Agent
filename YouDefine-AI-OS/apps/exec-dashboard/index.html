@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You쌤 Executive Dashboard · Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   인트라넷 스타일 (Lean-AX Intranet DS) 적용
+   정본: intranet-style 스킬 reference/01~04 — 색은 .dark 레이어 OKLCH를
+   HEX로 근사 변환, radius는 --radius=10px 기준 7단계 스케일,
+   컨트롤 높이 h-8=32px, 입력은 채워진 필드(bg-input/50, border-transparent),
+   표면 경계는 ring-1 ring-foreground/5, 사이드바 240px·헤더 48px.
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  /* 2층 — 실제 색 값 (.dark 팔레트, oklch → hex 근사) */
+  --background:#1c1c1c; --foreground:#fafafa;
+  --card:#2a2a2a; --card-foreground:#fafafa;
+  --popover:#2a2a2a; --popover-foreground:#fafafa;
+  --primary:#9f9ff8; --primary-foreground:#1c1c1c;
+  --secondary:#333333; --secondary-foreground:#fafafa;
+  --muted:#2f2f2f; --muted-foreground:#a3a3a3;
+  --accent:#333333; --accent-foreground:#fafafa;
+  --destructive:#ff4747; --destructive-foreground:#fafafa;
+  --border: rgba(255,255,255,.10); --input: rgba(255,255,255,.15);
+  --ring:#9f9ff8;
+  --chart-1:#9f9ff8; --chart-2:#92bfff; --chart-3:#aec7ed; --chart-4:#96e2d6; --chart-5:#c9b3ed;
+  --sidebar:#1c1c1c; --sidebar-foreground:#fafafa;
+  --sidebar-primary:#9f9ff8; --sidebar-primary-foreground:#1c1c1c;
+  --sidebar-accent:#333333; --sidebar-accent-foreground:#fafafa;
+  --sidebar-border: rgba(255,255,255,.10); --sidebar-ring:#9f9ff8;
+
+  /* 1층 — radius 스케일 (기준 0.625rem=10px에서 파생, 7단계) */
+  --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) * 0.6);   /* 6px */
+  --radius-md: calc(var(--radius) * 0.8);   /* 8px */
+  --radius-lg: var(--radius);               /* 10px */
+  --radius-xl: calc(var(--radius) * 1.4);   /* 14px */
+  --radius-2xl: calc(var(--radius) * 1.8);  /* 18px — 버튼/입력 기본 */
+  --radius-3xl: calc(var(--radius) * 2.2);  /* 22px */
+  --radius-4xl: calc(var(--radius) * 2.6);  /* 26px */
+  --card-radius: min(var(--radius-4xl), 24px);
+
+  /* 간격 기준: --spacing=4px (gap-2=8px 기본, space-y-1.5=6px 기본) */
+  --spacing: 0.25rem;
+  --sidebar-width: 15rem;   /* 240px */
+  --header-height: 3rem;    /* 48px */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--background);color:var(--foreground);
+  font-family:'Inter','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  font-size:14px;line-height:1.4286}     /* text-sm = 14px/1.25rem 대응 */
+
+/* ── 앱 셸: 사이드바(240px, fixed) + 헤더(48px) + 콘텐츠 ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-width);flex-shrink:0;background:var(--sidebar);
+  border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-header{height:var(--header-height);flex-shrink:0;display:flex;align-items:center;
+  gap:8px;padding:0 12px;border-bottom:1px solid var(--sidebar-border)}
+.sidebar-header .logo{font-size:16px}
+.sidebar-header b{font-size:14px;font-weight:500;color:var(--sidebar-foreground);
+  font-family:'Inter',sans-serif}
+.sidebar-header .live-dot{width:6px;height:6px;border-radius:999px;background:var(--chart-4);
+  box-shadow:0 0 6px var(--chart-4);margin-left:auto}
+.sidebar-nav{padding:8px;display:flex;flex-direction:column;gap:2px}
+.tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:var(--radius-xl);
+  color:var(--sidebar-foreground);opacity:.68;cursor:pointer;font-size:13px;font-weight:500;
+  user-select:none;transition:background .12s,opacity .12s;white-space:nowrap}
+.tab:hover{opacity:1;background:var(--sidebar-accent)}
+.tab.on{opacity:1;background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
+.sidebar-foot{margin-top:auto;padding:12px;font-size:11px;color:var(--muted-foreground);
+  border-top:1px solid var(--sidebar-border)}
+
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:var(--header-height);flex-shrink:0;display:flex;align-items:center;gap:10px;
+  padding:0 20px;border-bottom:1px solid var(--border);background:var(--background)}
+.topbar h1{font-size:16px;font-weight:500;font-family:'Inter',sans-serif}
+.live{font-size:11px;padding:1px 9px;border-radius:var(--radius-2xl);border:1px solid var(--border);
+  color:var(--chart-4);height:20px;display:inline-flex;align-items:center}
+.asof{color:var(--muted-foreground);font-size:12px;margin-left:auto}
+.wrap{padding:20px;flex:1;min-width:0}
+
+.page{display:none}.page.on{display:block}
+.grid{display:grid;gap:12px}                    /* gap-3 = 12px */
+.g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+
+/* Card — ring-1 ring-foreground/5, radius min(4xl,24px), shadow-sm, padding=--card-spacing(20px) */
+.card{background:var(--card);color:var(--card-foreground);
+  border-radius:var(--card-radius);box-shadow:0 1px 2px rgba(0,0,0,.25);
+  box-shadow:0 1px 2px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,.06);
+  padding:20px;font-size:14px}
+.card h3{font-size:16px;margin-bottom:10px;font-weight:500;font-family:'Inter',sans-serif}
+.kpi .n{font-size:24px;font-weight:600;color:var(--foreground);font-family:'Inter',sans-serif}
+.kpi .n.v{color:var(--chart-1)}.kpi .n.g{color:var(--chart-4)}
+.kpi .l{color:var(--muted-foreground);font-size:12.5px;margin-top:2px}
+
+/* Table — TableHead h-10/px-2/font-medium/text-foreground, TableCell p-2, row hover bg-muted/50 */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--foreground);text-align:left;font-weight:500;height:40px;padding:0 8px;
+  border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top;white-space:nowrap}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+tbody tr:last-child td{border-bottom:none}
+td.wrap{white-space:normal;word-break:break-word;line-height:1.5}
+
+/* Badge — h-5(20px)/px-2/rounded-2xl/text-xs font-medium */
+.b{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--radius-2xl);
+  font-size:12px;font-weight:500;white-space:nowrap;cursor:default}
+.b-wait{background:var(--muted);color:var(--muted-foreground)}
+.b-do{background:rgba(159,159,248,.16);color:var(--chart-1)}
+.b-done{background:rgba(150,226,214,.16);color:var(--chart-4)}
+.b-warn{background:rgba(201,179,237,.18);color:var(--chart-5)}
+.b-bad{background:rgba(255,71,71,.16);color:var(--destructive)}
+
+/* Input/Select/Textarea — h-8(32px), rounded-2xl, border-transparent, bg-input/50(채워진 필드) */
+input,select,textarea{background:rgba(255,255,255,.06);border:1px solid transparent;
+  border-radius:var(--radius-2xl);color:var(--foreground);height:32px;padding:0 12px;
+  font-size:14px;font-family:inherit;outline:none;width:100%;transition:box-shadow .15s,border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--ring);box-shadow:0 0 0 3px rgba(159,159,248,.3)}
+textarea{min-height:220px;height:auto;padding:10px 12px;
+  font-family:Consolas,'Malgun Gothic',monospace;line-height:1.6;border-radius:var(--radius-2xl)}
+
+/* Button — h-8(32px)/px-3/rounded-2xl/text-sm font-medium. primary=밝은 배경, 다크 팔레트 규칙 그대로 */
+button{background:var(--primary);color:var(--primary-foreground);border:1px solid transparent;
+  border-radius:var(--radius-2xl);font-weight:500;height:32px;padding:0 12px;font-size:14px;
+  cursor:pointer;transition:all .12s;font-family:'Inter','Malgun Gothic',sans-serif}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px)}
+button:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px rgba(159,159,248,.3)}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--foreground)}
+button.ghost:hover{background:rgba(255,255,255,.06)}
+button.danger{background:transparent;border:1px solid rgba(255,71,71,.35);color:var(--destructive)}
+button.danger:hover{background:rgba(255,71,71,.10)}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}    /* gap-2 = 8px */
+.row>*{flex:1;min-width:120px}.row>button{flex:0 0 auto;min-width:0}
+.mt{margin-top:12px}.small{font-size:12px;color:var(--muted-foreground)}
+
+/* 콜아웃(note) — tiptap callout 패턴: gap-2.5/rounded-lg/border/bg-muted/50/px-3 py-2.5 */
+.note{background:rgba(255,255,255,.04);border:1px solid var(--border);border-left:3px solid var(--chart-1);
+  border-radius:var(--radius-lg);padding:10px 14px;font-size:12.5px;color:var(--muted-foreground);margin-top:12px}
+
+/* 리스트 아이템 — px-3 py-2 관례, rounded-xl */
+.list-item{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-xl);
+  margin-bottom:6px;cursor:pointer;background:rgba(255,255,255,.03);transition:background .12s,border-color .12s}
+.list-item:hover{border-color:var(--ring);background:rgba(255,255,255,.05)}
+.list-item b{color:var(--foreground);font-size:13px;font-weight:500}
+.list-item .pv{color:var(--muted-foreground);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 지식망 흐름도 오버레이 */
+.graph-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center}
+.graph-panel{background:var(--card);color:var(--card-foreground);width:min(1180px,94vw);height:min(760px,88vh);
+  border-radius:var(--card-radius);box-shadow:0 1px 2px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column}
+.graph-panel .row{flex:0 0 auto}
+#g-canvas{flex:1;width:100%;display:block;cursor:grab;background:var(--background)}
+.g-chip{display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-size:11.5px;color:var(--muted-foreground)}
+.g-chip i{width:8px;height:8px;border-radius:999px;display:inline-block}
+
+/* 압축 카운터 — 세그먼트 버튼(Tabs List 패턴 응용) */
+.cbtns{display:flex;gap:4px;margin-top:10px;background:rgba(255,255,255,.06);padding:4px;border-radius:var(--radius-2xl)}
+.cbtn{flex:1;padding:8px 0;text-align:center;border-radius:var(--radius-xl);cursor:pointer;
+  font-weight:500;font-size:14px;color:var(--muted-foreground);transition:background .12s,color .12s}
+.cbtn.sel{background:var(--card);color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+
+.split{display:grid;grid-template-columns:300px 1fr;gap:12px}
+@media(max-width:800px){.split{grid-template-columns:1fr}.shell{flex-direction:column}.sidebar{position:static;height:auto;width:100%}}
+.scroll{max-height:520px;overflow-y:auto;padding-right:4px}
+.scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:var(--radius-sm);font-size:12px;
+  color:var(--chart-1);font-family:Consolas,monospace}
+footer{margin-top:28px;color:var(--muted-foreground);font-size:11.5px;border-top:1px solid var(--border);padding-top:14px}
+label{font-size:13px;color:var(--muted-foreground)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cal-dow{font-size:11px;color:var(--muted-foreground);text-align:center;padding:2px 0}
+.cal-cell{min-height:88px;background:var(--card);border-radius:var(--radius-lg,8px);ring:1px solid var(--border);
+  box-shadow:inset 0 0 0 1px var(--border);padding:4px;font-size:11px;display:flex;flex-direction:column;gap:2px}
+.cal-cell.other{opacity:.35}
+.cal-cell.today{box-shadow:inset 0 0 0 2px var(--chart-1)}
+.cal-daynum{font-size:11px;color:var(--muted-foreground);margin-bottom:2px}
+.cal-ev{background:var(--chart-1);color:#fff;border-radius:6px;padding:1px 5px;cursor:pointer;
+  display:flex;justify-content:space-between;gap:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cal-ev .x{opacity:.7;cursor:pointer}
+.cal-ev .x:hover{opacity:1}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="sidebar-header"><span class="logo">🧭</span><b>Exec Dashboard</b><span class="live-dot" title="LIVE"></span></div>
+  <nav class="sidebar-nav">
+    <div class="tab on" data-p="home">🏠 홈</div>
+    <div class="tab" data-p="tasks">📋 업무 보드</div>
+    <div class="tab" data-p="notes">📝 워크보드</div>
+    <div class="tab" data-p="docs">🌳 지식망 편집</div>
+    <div class="tab" data-p="ledger">📒 실행 원장</div>
+    <div class="tab" data-p="agents">🤖 에이전트 관리</div>
+    <div class="tab" data-p="school">🏫 방과후 관리</div>
+    <div class="tab" data-p="proj">📁 프로젝트</div>
+    <div class="tab" data-p="credits">💳 토큰·크레딧</div>
+    <div style="height:1px;background:var(--sidebar-border);margin:6px 4px"></div>
+    <div class="tab" data-p="calendar">📅 일정·캘린더</div>
+    <div class="tab" data-p="messages">💬 메시지 발송</div>
+    <div class="tab" data-p="mail">📨 메일함</div>
+    <div class="tab" data-p="pubs">📣 발행 로그</div>
+    <div class="tab" data-p="aiusage">🧠 AI 활용 기록</div>
+  </nav>
+  <div class="sidebar-foot">인트라넷 스타일 적용 · 로컬 서버 :8100 · 토큰 0</div>
+</aside>
+<div class="content">
+<div class="topbar">
+  <h1>You쌤 Executive Dashboard</h1>
+  <span class="live">● LIVE</span>
+  <span class="asof">업무=JSON · 메모=옵시디언 · 문서=지식망 · 원장=Supabase</span>
+</div>
+<div class="wrap">
+
+<!-- 홈 -->
+<div class="page on" id="home">
+  <div class="grid g4">
+    <div class="card kpi"><div class="n" id="k-tasks">-</div><div class="l">업무 항목 (완료 <span id="k-done">-</span>)</div></div>
+    <div class="card kpi"><div class="n v" id="k-notes">-</div><div class="l">워크보드 메모</div></div>
+    <div class="card kpi"><div class="n g" id="k-docs">-</div><div class="l">지식망 문서 (.md)</div></div>
+    <div class="card kpi"><div class="n" id="k-ledger">-</div><div class="l">원장 최근 조회 행</div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card">
+      <h3>🧠 압축 카운터 (서버 영속 저장)</h3>
+      <div class="small">약 80% 도달 시 의도적 압축 → 카운터 +1. <b>3회 전에</b> <code>/clear</code> 후 지식망에서 재로드.</div>
+      <div class="cbtns" id="cbtns">
+        <div class="cbtn" data-c="0">0</div><div class="cbtn" data-c="1">1</div>
+        <div class="cbtn" data-c="2">2</div><div class="cbtn" data-c="3">3+</div>
+      </div>
+      <div id="cmsg" class="small mt"></div>
+    </div>
+    <div class="card">
+      <h3>⚡ 진행 중 업무</h3>
+      <div id="home-doing" class="small">불러오는 중…</div>
+      <div class="mt"><button class="ghost" onclick="pubNotion()">📤 노션으로 현황 발행</button> <span class="small" id="pub-msg"></span></div>
+      <div class="note">업무·프로젝트·크레딧은 저장할 때마다 <code>workboard/_boards/</code>에 md로 자동 미러 → 옵시디언에서 항상 최신으로 보입니다. 노션 발행은 env에 <code>NOTION_HUB_PAGE_ID</code>가 등록돼 있어야 합니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 업무 보드 -->
+<div class="page" id="tasks">
+  <div class="card">
+    <h3>➕ 새 업무 등록</h3>
+    <div class="row">
+      <input id="t-title" placeholder="업무 제목">
+      <select id="t-status"><option>대기</option><option>진행</option><option>완료</option></select>
+      <input id="t-owner" placeholder="담당" value="You쌤">
+      <input id="t-due" type="date">
+      <button onclick="addTask()">등록</button>
+    </div>
+    <div class="mt"><input id="t-note" placeholder="비고 (선택)"></div>
+  </div>
+  <div class="card mt">
+    <h3>📋 업무 목록 <span class="small">(상태 클릭=순환 변경, 제목 클릭=수정)</span></h3>
+    <table id="t-table"><tr><th>#</th><th>제목</th><th>상태</th><th>담당</th><th>기한</th><th>비고</th><th></th></tr></table>
+  </div>
+</div>
+
+<!-- 워크보드 -->
+<div class="page" id="notes">
+  <div class="split">
+    <div class="card">
+      <h3>📝 메모 목록</h3>
+      <button onclick="newNote()" style="width:100%">＋ 새 메모</button>
+      <div class="scroll mt" id="n-list"></div>
+      <div class="note">파일은 <code>workboard/</code>에 .md로 저장 — 옵시디언 vault에서 그대로 보입니다. 삭제는 <code>workboard/_trash</code>로 이동(복구 가능).</div>
+    </div>
+    <div class="card">
+      <div class="row"><input id="n-title" placeholder="메모 제목(새 메모일 때 파일명)"><button onclick="saveNote()">💾 저장</button><button class="danger" onclick="delNote()">삭제</button></div>
+      <div class="mt"><textarea id="n-content" placeholder="- 목록, ## 소제목, --- 구분선 등 마크다운 그대로 사용"></textarea></div>
+      <div class="small mt" id="n-file"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 지식망 편집 -->
+<div class="page" id="docs">
+  <div class="split">
+    <div class="card">
+      <h3>🌳 지식망 구조 (층형 워크트리) <button class="ghost" onclick="openGraph()" style="float:right">🕸️ 흐름도 보기</button></h3>
+      <input id="d-filter" placeholder="필터…" oninput="renderDocs()">
+      <div class="scroll mt" id="d-list"></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="small" id="d-path" style="flex:1">문서를 선택하세요</span><button onclick="saveDoc()">💾 저장</button></div>
+      <div class="mt"><textarea id="d-content" style="min-height:420px"></textarea></div>
+      <div class="note">저장 시 최초 1회 <code>.bak_dashboard</code> 백업 자동 생성. frontmatter(version·updated)는 직접 갱신해 주세요 — 복식 기입 원칙 유지.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 지식망 흐름도 오버레이 -->
+<div id="graph-overlay" class="graph-overlay" style="display:none">
+  <div class="graph-panel">
+    <div class="row" style="padding:12px 16px;border-bottom:1px solid var(--border)">
+      <b>🕸️ 지식망 흐름도</b>
+      <span class="small" id="g-stat" style="margin-left:10px;color:var(--muted-foreground)"></span>
+      <span class="small" id="g-legend" style="margin-left:14px;flex:1"></span>
+      <button class="ghost" onclick="closeGraph()">✕ 닫기</button>
+    </div>
+    <canvas id="g-canvas"></canvas>
+    <div class="small" style="padding:6px 16px;color:var(--muted-foreground)">
+      노드=문서(층별 색상, 크기=연결수) · 선=문서 간 링크([[위키링크]]·[md](링크) 참조) · 드래그=이동 · 클릭=편집기로 열기
+    </div>
+  </div>
+</div>
+
+<!-- 실행 원장 -->
+<div class="page" id="ledger">
+  <div class="card">
+    <h3>➕ 원장 기입 (Supabase action_ledger · append-only)</h3>
+    <div class="row">
+      <input id="l-date" type="date">
+      <input id="l-work" placeholder="작업 내용" style="flex:3">
+      <input id="l-ref" placeholder="참조 지식 (k-id)">
+      <input id="l-delta" placeholder="delta (예: v1.24→v1.25)" value="-">
+      <input id="l-output" placeholder="산출물">
+      <button onclick="addLedger()">기입</button>
+    </div>
+    <div class="small mt" id="l-msg"></div>
+  </div>
+  <div class="card mt">
+    <h3>📒 최근 원장 (최신 40행 · 조회 전용, 수정·삭제는 DB가 차단)</h3>
+    <div class="scroll"><table id="l-table"></table></div>
+  </div>
+</div>
+
+<!-- 에이전트 관리 -->
+<div class="page" id="agents">
+  <div class="grid g2">
+    <div class="card">
+      <h3>⚙️ 방과후 엔진 (FastAPI :8000)</h3>
+      <div id="a-engine" class="small">확인 중…</div>
+      <div class="note">엔진이 꺼져 있으면 <code>D:\Workspace\Projects\afterschool-engine\control\engine_start.ps1</code>로 재기동 — 텔레그램 리스너·스케줄러 7잡이 엔진과 함께 살아납니다.</div>
+    </div>
+    <div class="card">
+      <h3>📡 채널 편성 (참고)</h3>
+      <table>
+        <tr><th>채널</th><th>봇</th><th>역할</th></tr>
+        <tr><td>Slack #10-class</td><td>slack_jarvis (gpt-4.1)</td><td>접수·승인·보고 허브, 문서발행 6종=엔진 API</td></tr>
+        <tr><td>Telegram</td><td>volt_class·lab·studio (Gemini)</td><td>수업 / 실험·개발 / 콘텐츠·영상</td></tr>
+        <tr><td>Telegram</td><td>@YD_After_School_Bot</td><td>알림·명령 수신 (엔진 직결, LLM 없음)</td></tr>
+        <tr><td>OpenClaw</td><td>genesis_bot (총괄쌤)</td><td>이관 큐 작업 분배</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card mt">
+    <h3>🤖 PM2 봇 프로세스 <button class="ghost" onclick="loadAgents()" style="float:right">🔄 새로고침</button></h3>
+    <table id="a-table"><tr><td class="small">불러오는 중…</td></tr></table>
+    <div class="small mt" id="a-msg"></div>
+    <div class="note">재시작/중지는 PM2에 즉시 반영됩니다. 봇 코드는 <code>10_Agent_Team\yousam_agents\bots\</code>, 에이전트 페르소나(SOUL.md)는 <code>agents\</code> 폴더가 정본입니다.</div>
+  </div>
+</div>
+
+<!-- 방과후 관리 -->
+<div class="page" id="school">
+  <div class="grid g2">
+    <div class="card">
+      <h3>📄 서류 생성 (엔진 :8000 직결 · 토큰 0)</h3>
+      <div class="row">
+        <select id="s-school" onchange="paintDocTypes()">
+          <option>호암초</option><option>가야초</option><option>장복초</option><option>법수초</option><option>예곡초</option>
+        </select>
+        <input id="s-year" type="number" value="2026" style="max-width:100px">
+        <input id="s-month" type="number" min="1" max="12" value="8" style="max-width:80px">
+      </div>
+      <div class="mt" id="s-docs"></div>
+      <div class="mt"><button onclick="genDocs()">⚡ 생성 실행</button></div>
+      <div class="small mt" id="s-msg"></div>
+      <div class="note">생성 파일은 <code>D:\Workspace\Projects\afterschool-engine\data\output\&lt;YYYY-MM&gt;\</code>에 저장됩니다(산출물 SSOT). 학생·수업·청구 데이터는 Supabase 정본에서 엔진이 직접 읽습니다.</div>
+    </div>
+    <div class="card">
+      <h3>🙋 출결·수업 관리</h3>
+      <div class="small">출결 입력·월 일자표·반별 합계는 엔진 대시보드의 정본 페이지에서:</div>
+      <div class="mt">
+        <a href="/engine/attendance-manage.html" target="_blank"><button>출결 관리 열기</button></a>
+        <a href="/engine/index.html" target="_blank"><button class="ghost">엔진 대시보드 홈</button></a>
+        <a href="/engine/students.html" target="_blank"><button class="ghost">학생 관리</button></a>
+        <a href="/engine/schools.html" target="_blank"><button class="ghost">학교 관리</button></a>
+      </div>
+      <div class="note">엔진 상태는 🤖 에이전트 관리 탭에서 확인. 알림장은 스케줄러가 텔레그램+슬랙으로 자동 발송(휴강·임시 변경은 엔진에 반영 필요).</div>
+      <table class="mt">
+        <tr><th>학교</th><th>허용 서류</th></tr>
+        <tr><td>호암초 · 가야초</td><td>전체 6종</td></tr>
+        <tr><td>장복초</td><td>월간계획서·수강생명단·재료비명단·출석부</td></tr>
+        <tr><td>법수초 · 예곡초</td><td>월간계획서</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 프로젝트 관리 -->
+<div class="page" id="proj">
+  <div class="card">
+    <h3>➕ 새 프로젝트</h3>
+    <div class="row">
+      <input id="p-name" placeholder="프로젝트명">
+      <select id="p-status"><option>진행</option><option>운영</option><option>보류</option><option>완료</option></select>
+      <input id="p-progress" type="number" min="0" max="100" placeholder="진행률 %" style="max-width:100px">
+      <input id="p-path" placeholder="산출물 경로" style="flex:2">
+      <button class="ghost" onclick="openPicker()">📂 폴더 선택</button>
+    </div>
+    <div class="row mt">
+      <input id="p-overview" placeholder="간략한 내용 (이 프로젝트가 뭔지 한 줄 소개)" style="flex:2">
+      <input id="p-detail" placeholder="현황 (지금 무엇을 하고 있는지)" style="flex:2">
+    </div>
+    <div class="row mt">
+      <input id="p-next" placeholder="다음 진행 (다음에 해야 할 일)" style="flex:2">
+      <input id="p-note" placeholder="비고" style="flex:2">
+      <button onclick="addProj()">등록</button>
+    </div>
+  </div>
+  <div class="card mt">
+    <h3>📁 프로젝트 포트폴리오 <span class="small">(상태 클릭=순환, 이름 클릭=폴더 열기, ✏️·현황·다음진행 클릭=수정)</span></h3>
+    <table id="p-table"></table>
+  </div>
+</div>
+
+<!-- 토큰·크레딧 -->
+<div class="page" id="credits">
+  <div class="card">
+    <h3>💳 제공사별 토큰·크레딧 잔여량 <span class="small">(잔여 클릭=입력, 확인 버튼=공식 사용량 페이지)</span></h3>
+    <table id="c-table"></table>
+    <div class="note">4개 제공사 모두 <b>잔여량 실시간 조회 API가 없습니다</b> (OpenAI=Admin키 필요, Gemini=쿼터 조회 미지원, Claude·ChatGPT=구독제 API 없음). 그래서 공식 페이지에서 확인한 값을 여기에 기록해 두는 방식입니다 — 갱신일이 함께 표시되어 언제 확인한 값인지 추적됩니다.</div>
+  </div>
+  <div class="card mt">
+    <h3>🧮 이 시스템의 토큰 소비 구조 (참고)</h3>
+    <table>
+      <tr><th>영역</th><th>모델</th><th>토큰 소비</th></tr>
+      <tr><td>이 대시보드 · 방과후 엔진 · 서류 생성</td><td>파이썬 직접 처리</td><td><span class="b b-done">0</span></td></tr>
+      <tr><td>volt_class·lab·studio (텔레그램)</td><td>Gemini 2.5-flash</td><td>무료 티어 일일 쿼터</td></tr>
+      <tr><td>slack_jarvis (문서발행 제외 대화)</td><td>OpenAI gpt-4.1</td><td>API 크레딧 (문서발행 6종은 엔진 직결=0)</td></tr>
+      <tr><td>genesis_bot (OpenClaw 총괄)</td><td>ChatGPT 구독</td><td>구독 한도</td></tr>
+      <tr><td>Cowork 세션 (설계·문서·복잡 판단)</td><td>Claude</td><td>구독 한도 — 압축 카운터로 관리</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 일정·캘린더 -->
+<div class="page" id="calendar">
+  <div class="card">
+    <h3>➕ 일정 등록 (Google Calendar)</h3>
+    <div class="row">
+      <input id="cal-title" placeholder="제목" style="flex:2">
+      <label style="display:flex;align-items:center;gap:4px;cursor:pointer">
+        <input type="checkbox" id="cal-allday" onchange="toggleAllDay()"> 종일
+      </label>
+      <input id="cal-start" type="datetime-local">
+      <input id="cal-start-date" type="date" style="display:none">
+      <input id="cal-end" type="datetime-local">
+      <input id="cal-loc" placeholder="장소(선택)">
+      <button onclick="addEvent()">등록</button>
+    </div>
+    <div class="small mt" id="cal-msg"></div>
+  </div>
+  <div class="card mt">
+    <h3>
+      <button class="ghost" onclick="calShiftMonth(-1)">◀</button>
+      <span id="cal-month-label" style="margin:0 6px">-</span>
+      <button class="ghost" onclick="calShiftMonth(1)">▶</button>
+      <button class="ghost" onclick="calGoToday()">오늘</button>
+      <button class="ghost" onclick="loadCal()" style="float:right">🔄 새로고침</button>
+    </h3>
+    <div id="cal-grid" class="cal-grid"></div>
+    <div class="small mt">일정 클릭=수정, ✕=삭제</div>
+  </div>
+  <div class="card mt">
+    <h3>✅ 할일 (Google Tasks) <button class="ghost" onclick="loadGTasks()" style="float:right">🔄 새로고침</button></h3>
+    <div class="row">
+      <input id="gt-title" placeholder="할일" style="flex:2">
+      <input id="gt-due" type="date">
+      <button onclick="addGTask()">추가</button>
+    </div>
+    <table id="gt-table" class="mt"><tr><td class="small">불러오는 중…</td></tr></table>
+  </div>
+</div>
+
+<!-- 메시지 발송 -->
+<div class="page" id="messages">
+  <div class="grid g2">
+    <div class="card">
+      <h3>💬 Slack 발송 <span class="small">#10-class</span></h3>
+      <textarea id="msg-slack" placeholder="Slack으로 보낼 메시지…" style="min-height:120px"></textarea>
+      <div class="mt"><button onclick="sendMsg('slack')">📤 Slack 발송</button> <span class="small" id="msg-slack-out"></span></div>
+    </div>
+    <div class="card">
+      <h3>✈️ Telegram 발송 <span class="small">홈 채널</span></h3>
+      <textarea id="msg-tg" placeholder="Telegram으로 보낼 메시지…" style="min-height:120px"></textarea>
+      <div class="mt"><button onclick="sendMsg('telegram')">📤 Telegram 발송</button> <span class="small" id="msg-tg-out"></span></div>
+    </div>
+  </div>
+  <div class="note">발송은 즉시 실행되며 되돌릴 수 없습니다. 방과후 알림장 자동 발송(스케줄러)과는 별개의 수동 발송 채널입니다.</div>
+</div>
+
+<!-- 메일함 -->
+<div class="page" id="mail">
+  <div class="card">
+    <h3>📨 Gmail 연결 상태</h3>
+    <div id="mail-status" class="small">확인 중…</div>
+    <div class="note">이 대시보드가 쓰는 Google 토큰은 <b>캘린더·할일(Tasks) 권한만</b> 갖고 있습니다. Gmail을 여기서 조회·발송하려면 <code>gmail.readonly</code>/<code>gmail.send</code> 스코프로 재인증이 필요합니다 — 원하시면 별도로 안내해 드릴게요.</div>
+  </div>
+</div>
+
+<!-- 발행 로그 -->
+<div class="page" id="pubs">
+  <div class="grid g2">
+    <div class="card">
+      <h3>🔔 알림장 발송 기록 <button class="ghost" onclick="loadNotice()" style="float:right">🔄</button></h3>
+      <div class="row">
+        <input id="nl-school" placeholder="학교">
+        <input id="nl-class" placeholder="반">
+        <select id="nl-sent"><option>발송</option><option>중단</option></select>
+        <input id="nl-note" placeholder="비고">
+        <button onclick="addNotice()">기입</button>
+      </div>
+      <div class="scroll mt"><table id="nl-table"></table></div>
+    </div>
+    <div class="card">
+      <h3>📢 콘텐츠 발행(ContentFlow) 기록 <button class="ghost" onclick="loadCF()" style="float:right">🔄</button></h3>
+      <div class="row">
+        <input id="cf-title" placeholder="원본 제목" style="flex:2">
+        <input id="cf-platforms" placeholder="플랫폼(예: 4)" style="max-width:100px">
+        <button onclick="addCF()">기입</button>
+      </div>
+      <div class="scroll mt"><table id="cf-table"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- AI 활용 기록 -->
+<div class="page" id="aiusage">
+  <div class="card">
+    <h3>🧠 AI 활용 작업 기록 <span class="small">(수동 기입 — 각 AI 앱이 사용 로그를 API로 공개하지 않아 완전 자동 감지는 불가)</span></h3>
+    <div class="row">
+      <select id="ai-name"><option>Claude</option><option>ChatGPT</option><option>Gemini</option><option>기타</option></select>
+      <select id="ai-channel"><option>웹앱</option><option>데스크탑앱</option><option>모바일앱</option><option>API</option></select>
+      <input id="ai-summary" placeholder="작업 요약 (예: 대시보드 프로젝트탭 진행률 기능 추가)" style="flex:2">
+      <input id="ai-note" placeholder="비고">
+      <button onclick="addAiUsage()">기입</button>
+    </div>
+    <div class="small mt">채널 구분: <b>웹앱</b>=브라우저(claude.ai/chatgpt.com/gemini.google.com), <b>데스크탑앱</b>=설치형 앱, <b>모바일앱</b>=폰 앱, <b>API</b>=코드로 직접 호출.</div>
+  </div>
+  <div class="card mt">
+    <h3>📜 최근 기록 <button class="ghost" onclick="loadAiUsage()" style="float:right">🔄 새로고침</button></h3>
+    <div class="scroll mt"><table id="ai-table"></table></div>
+  </div>
+</div>
+
+<!-- 폴더 선택 모달 -->
+<div id="picker" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50" onclick="if(event.target.id==='picker')closePicker()">
+  <div class="card" style="max-width:560px;margin:8vh auto;max-height:75vh;display:flex;flex-direction:column">
+    <h3>📂 폴더 선택</h3>
+    <div class="small" id="pk-path" style="word-break:break-all"></div>
+    <div class="row mt">
+      <button class="ghost" onclick="pkGo(PK_PARENT)" id="pk-up">⬆ 상위</button>
+      <button onclick="pkSelect()">✅ 이 폴더 선택</button>
+      <button class="ghost" onclick="closePicker()">닫기</button>
+    </div>
+    <div class="scroll mt" id="pk-list" style="flex:1"></div>
+  </div>
+</div>
+
+<footer>You쌤 Executive Dashboard Live · 인트라넷 스타일(Lean-AX Intranet DS) 적용 · You쌤융합교육원</footer>
+</div><!-- /.wrap -->
+</div><!-- /.content -->
+</div><!-- /.shell -->
+
+<script>
+const $=id=>document.getElementById(id);
+const api=(p,opt)=>fetch(p,opt).then(r=>r.json());
+const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* 탭 */
+function goTab(p){document.querySelector(`.tab[data-p="${p}"]`)?.click();}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');$(t.dataset.p).classList.add('on');
+  if(t.dataset.p==='ledger')loadLedger();
+  if(t.dataset.p==='agents')loadAgents();
+  if(t.dataset.p==='calendar'){loadCal();loadGTasks();}
+  if(t.dataset.p==='mail')loadMailStatus();
+  if(t.dataset.p==='pubs'){loadNotice();loadCF();}
+  if(t.dataset.p==='aiusage')loadAiUsage();
+});
+
+/* ── 일정·캘린더 (월간 그리드) ── */
+let CAL_YEAR, CAL_MONTH, CAL_EVENTS=[];
+(function(){const t=new Date();CAL_YEAR=t.getFullYear();CAL_MONTH=t.getMonth()+1;})();
+function calShiftMonth(delta){
+  CAL_MONTH+=delta;
+  if(CAL_MONTH<1){CAL_MONTH=12;CAL_YEAR--;} if(CAL_MONTH>12){CAL_MONTH=1;CAL_YEAR++;}
+  loadCal();
+}
+function calGoToday(){const t=new Date();CAL_YEAR=t.getFullYear();CAL_MONTH=t.getMonth()+1;loadCal();}
+async function loadCal(){
+  $('cal-month-label').textContent=CAL_YEAR+'년 '+CAL_MONTH+'월';
+  $('cal-grid').innerHTML='<div class="small" style="grid-column:1/-1">불러오는 중…</div>';
+  const d=await api('/api/calendar?year='+CAL_YEAR+'&month='+CAL_MONTH);
+  if(d.error){$('cal-grid').innerHTML='<div class="small" style="grid-column:1/-1">⚠️ '+esc(d.error)+'</div>';return}
+  CAL_EVENTS=d.events||[];
+  renderCalGrid();
+}
+function localDateStr(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function renderCalGrid(){
+  const y=CAL_YEAR,m=CAL_MONTH;
+  const first=new Date(y,m-1,1);
+  const gridStart=new Date(first); gridStart.setDate(1-first.getDay());
+  const todayStr=localDateStr(new Date());
+  const dows=['일','월','화','수','목','금','토'];
+  let html=dows.map(x=>`<div class="cal-dow">${x}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=new Date(gridStart); d.setDate(gridStart.getDate()+i);
+    const dstr=localDateStr(d);
+    const other=d.getMonth()!==m-1;
+    const isToday=dstr===todayStr;
+    const evs=CAL_EVENTS.filter(e=>(e.start||'').slice(0,10)===dstr);
+    html+=`<div class="cal-cell ${other?'other':''} ${isToday?'today':''}">
+      <div class="cal-daynum">${d.getDate()}</div>
+      ${evs.map(e=>`<div class="cal-ev" onclick="editEvent('${e.id}')" title="${esc(e.summary)}">
+        <span>${esc(e.summary)}</span><span class="x" onclick="event.stopPropagation();delEvent('${e.id}')">✕</span></div>`).join('')}
+    </div>`;
+  }
+  $('cal-grid').innerHTML=html;
+}
+function toggleAllDay(){
+  const on=$('cal-allday').checked;
+  $('cal-start').style.display=on?'none':'';
+  $('cal-end').style.display=on?'none':'';
+  $('cal-start-date').style.display=on?'':'none';
+}
+async function addEvent(){
+  const title=$('cal-title').value.trim();
+  const allDay=$('cal-allday').checked;
+  if(!title)return alert('제목을 입력하세요');
+  let start,end;
+  if(allDay){
+    if(!$('cal-start-date').value)return alert('날짜를 입력하세요');
+    start=$('cal-start-date').value; end=$('cal-start-date').value;
+  }else{
+    if(!$('cal-start').value||!$('cal-end').value)return alert('제목·시작·종료를 입력하세요');
+    start=$('cal-start').value+':00+09:00'; end=$('cal-end').value+':00+09:00';
+  }
+  const r=await api('/api/calendar',{method:'POST',body:JSON.stringify({
+    summary:title,location:$('cal-loc').value,allDay,start,end})});
+  $('cal-msg').textContent=r.ok?'✅ 등록 완료':'⚠️ '+(r.error||'실패');
+  if(r.ok){$('cal-title').value='';$('cal-loc').value='';$('cal-start-date').value='';loadCal();}
+}
+async function editEvent(id){
+  const e=CAL_EVENTS.find(x=>x.id===id); if(!e)return;
+  const title=prompt('제목',e.summary); if(title===null)return;
+  const allDayAns=prompt('종일 일정인가요? (y/n)',e.allDay?'y':'n'); if(allDayAns===null)return;
+  const allDay=allDayAns.trim().toLowerCase().startsWith('y');
+  let start,end;
+  if(allDay){
+    const d=prompt('날짜 (예: 2026-08-15)',(e.start||'').slice(0,10)); if(d===null)return;
+    start=d; end=d;
+  }else{
+    const s=prompt('시작 (예: 2026-08-15T10:00)',(e.start||'').slice(0,16)); if(s===null)return;
+    const en=prompt('종료 (예: 2026-08-15T11:00)',(e.end||'').slice(0,16)); if(en===null)return;
+    start=s+':00+09:00'; end=en+':00+09:00';
+  }
+  const loc=prompt('장소',e.location||''); if(loc===null)return;
+  const r=await api('/api/calendar',{method:'PUT',body:JSON.stringify({
+    id, summary:title, location:loc, allDay, start, end})});
+  if(!r.ok)alert('⚠️ 수정 실패: '+(r.error||''));
+  loadCal();
+}
+async function delEvent(id){
+  if(!confirm('이 일정을 삭제할까요?'))return;
+  await api('/api/calendar?id='+encodeURIComponent(id),{method:'DELETE'});loadCal();
+}
+
+/* ── 할일 (Google Tasks) ── */
+async function loadGTasks(){
+  $('gt-table').innerHTML='<tr><td class="small">불러오는 중…</td></tr>';
+  const d=await api('/api/gtasks');
+  if(d.error){$('gt-table').innerHTML='<tr><td class="small">⚠️ '+esc(d.error)+'</td></tr>';return}
+  const ts=d.tasks||[];
+  if(!ts.length){$('gt-table').innerHTML='<tr><td class="small">할일 없음</td></tr>';return}
+  $('gt-table').innerHTML='<tr><th></th><th>할일</th><th>기한</th><th></th></tr>'+
+    ts.map(t=>{const done=t.status==='completed';return `<tr>
+      <td><input type="checkbox" ${done?'checked':''} onclick="toggleGTask('${t.id}','${done?'needsAction':'completed'}')"></td>
+      <td style="${done?'text-decoration:line-through;color:var(--muted-foreground)':''}">${esc(t.title)}</td>
+      <td class="small">${esc((t.due||'').slice(0,10))}</td>
+      <td><button class="danger" onclick="delGTask('${t.id}')">삭제</button></td></tr>`;}).join('');
+}
+async function addGTask(){
+  const title=$('gt-title').value.trim();
+  if(!title)return alert('할일을 입력하세요');
+  const r=await api('/api/gtasks',{method:'POST',body:JSON.stringify({title,due:$('gt-due').value?$('gt-due').value+'T00:00:00.000Z':''})});
+  if(r.ok){$('gt-title').value='';$('gt-due').value='';loadGTasks();}else alert('⚠️ '+(r.error||'실패'));
+}
+async function toggleGTask(id,status){
+  await api('/api/gtasks',{method:'PUT',body:JSON.stringify({id,status})});loadGTasks();
+}
+async function delGTask(id){
+  if(!confirm('이 할일을 삭제할까요?'))return;
+  await api('/api/gtasks?id='+encodeURIComponent(id),{method:'DELETE'});loadGTasks();
+}
+
+/* ── 메시지 발송 ── */
+async function sendMsg(ch){
+  const ta=ch==='slack'?$('msg-slack'):$('msg-tg');
+  const out=ch==='slack'?$('msg-slack-out'):$('msg-tg-out');
+  const text=ta.value.trim();
+  if(!text)return;
+  out.textContent='발송 중…';
+  const r=await api('/api/message/send',{method:'POST',body:JSON.stringify({channel:ch,text})});
+  out.textContent=(r.ok?'✅ ':'⚠️ ')+(r.msg||'');
+  if(r.ok)ta.value='';
+}
+
+/* ── 메일함 (Gmail) ── */
+async function loadMailStatus(){
+  const d=await api('/api/gmail/status');
+  $('mail-status').innerHTML=d.ok
+    ?'<span class="b b-done">연결됨</span>'
+    :'<span class="b b-warn">스코프 없음</span> <span class="small">'+esc(d.reason||'')+'</span>';
+}
+
+/* ── 발행 로그 ── */
+async function loadNotice(){
+  const d=await api('/api/logs/notice');
+  const rows=d.rows||[];
+  $('nl-table').innerHTML='<tr><th>날짜</th><th>학교</th><th>반</th><th>발송여부</th><th>산출물</th><th>비고</th></tr>'+
+    (rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td class="small">'+esc(c)+'</td>').join('')+'</tr>').join(''):'<tr><td class="small">기록 없음</td></tr>');
+}
+async function addNotice(){
+  if(!$('nl-school').value.trim())return alert('학교를 입력하세요');
+  await api('/api/logs/notice',{method:'POST',body:JSON.stringify({
+    school:$('nl-school').value,class:$('nl-class').value,sent:$('nl-sent').value,note:$('nl-note').value})});
+  $('nl-school').value='';$('nl-class').value='';$('nl-note').value='';loadNotice();
+}
+async function loadCF(){
+  const d=await api('/api/logs/contentflow');
+  const rows=d.rows||[];
+  $('cf-table').innerHTML='<tr><th>일시</th><th>제목</th><th>플랫폼수</th><th>사실검수</th><th>톤검증</th><th>비고</th></tr>'+
+    (rows.length?rows.map(r=>'<tr>'+[r[0],r[1],r[3],r[4],r[5],r[7]].map(c=>'<td class="small">'+esc(c||'')+'</td>').join('')+'</tr>').join(''):'<tr><td class="small">기록 없음</td></tr>');
+}
+async function addCF(){
+  if(!$('cf-title').value.trim())return alert('제목을 입력하세요');
+  await api('/api/logs/contentflow',{method:'POST',body:JSON.stringify({title:$('cf-title').value,platforms:$('cf-platforms').value})});
+  $('cf-title').value='';$('cf-platforms').value='';loadCF();
+}
+
+/* ── AI 활용 기록 ── */
+async function loadAiUsage(){
+  const d=await api('/api/logs/aiusage');
+  const rows=d.rows||[];
+  $('ai-table').innerHTML='<tr><th>일시</th><th>AI</th><th>채널</th><th>작업 요약</th><th>비고</th></tr>'+
+    (rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td class="small">'+esc(c)+'</td>').join('')+'</tr>').join(''):'<tr><td class="small">기록 없음</td></tr>');
+}
+async function addAiUsage(){
+  if(!$('ai-summary').value.trim())return alert('작업 요약을 입력하세요');
+  await api('/api/logs/aiusage',{method:'POST',body:JSON.stringify({ai:$('ai-name').value,channel:$('ai-channel').value,summary:$('ai-summary').value,note:$('ai-note').value})});
+  $('ai-summary').value='';$('ai-note').value='';loadAiUsage();
+}
+
+/* ── 노션 발행 ── */
+async function pubNotion(){
+  $('pub-msg').textContent='발행 중…';
+  const r=await api('/api/notion/publish',{method:'POST',body:'{}'});
+  $('pub-msg').textContent=(r.ok?'✅ ':'⚠️ ')+r.msg;
+}
+
+/* ── 폴더 선택 모달 ── */
+let PK_CUR='',PK_PARENT='';
+function openPicker(){$('picker').style.display='block';pkGo('');}
+function closePicker(){$('picker').style.display='none';}
+async function pkGo(path){
+  const d=await api('/api/browse?path='+encodeURIComponent(path||''));
+  if(d.error){alert(d.error);return}
+  PK_CUR=d.path;PK_PARENT=d.parent||'';
+  $('pk-path').textContent=d.path||'드라이브 선택';
+  $('pk-up').style.visibility=d.path?'visible':'hidden';
+  $('pk-list').innerHTML=(d.dirs||[]).map(p=>`<div class="list-item" style="padding:6px 10px;margin-bottom:4px" onclick="pkGo('${p.replace(/\\/g,'\\\\')}')">📁 ${p.split('\\').pop()||p}</div>`).join('')||'<div class="small">하위 폴더 없음</div>';
+}
+function pkSelect(){if(!PK_CUR)return alert('폴더로 이동 후 선택하세요');$('p-path').value=PK_CUR;closePicker();}
+
+/* ── 토큰·크레딧 ── */
+let CREDS=[];
+async function loadCreds(){
+  CREDS=await api('/api/credits');
+  $('c-table').innerHTML='<tr><th>제공사</th><th>사용처</th><th>잔여량</th><th>단위</th><th>마지막 확인</th><th>비고</th><th></th></tr>'+
+    CREDS.map(c=>`<tr>
+      <td><b style="color:var(--foreground)">${esc(c.provider)}</b></td>
+      <td class="small">${esc(c.used_by)}</td>
+      <td style="cursor:pointer" onclick="editCred(${c.id})"><span class="b ${c.remain?'b-do':'b-warn'}">${esc(c.remain)||'미입력 — 클릭해 입력'}</span></td>
+      <td class="small">${esc(c.unit)}</td>
+      <td class="small">${c.updated||'-'}</td>
+      <td class="small">${esc(c.note)}</td>
+      <td><a href="${c.check_url}" target="_blank"><button class="ghost">확인 ↗</button></a></td></tr>`).join('');
+}
+async function editCred(id){
+  const c=CREDS.find(x=>x.id===id);
+  const v=prompt(c.provider+' 잔여량 ('+c.unit+')',c.remain||'');if(v===null)return;
+  await api('/api/credits',{method:'PUT',body:JSON.stringify({id,remain:v})});loadCreds();
+}
+loadCreds();
+
+/* ── 프로젝트 관리 ── */
+let PROJS=[];const PST=['진행','운영','보류','완료'];
+const pb=s=>s==='완료'?'b-done':s==='운영'?'b-do':s==='보류'?'b-warn':'b-wait';
+async function loadProjs(){
+  PROJS=await api('/api/projects');
+  $('p-table').innerHTML='<tr><th>#</th><th>프로젝트</th><th>상태</th><th>진행률</th><th>개요</th><th>현황</th><th>다음 진행</th><th>산출물 경로</th><th>비고</th><th></th></tr>'+
+    PROJS.map(p=>{const prog=Math.max(0,Math.min(100,p.progress||0));return `<tr>
+      <td>${p.id}</td>
+      <td>
+        <b style="color:var(--foreground);cursor:pointer" onclick="openProjFolder(${p.id})" title="클릭=폴더 열기">${esc(p.name)}</b>
+        <span class="small" style="cursor:pointer;margin-left:4px" onclick="editProj(${p.id})" title="수정">✏️</span>
+      </td>
+      <td><span class="b ${pb(p.status)}" style="cursor:pointer" onclick="cycleProj(${p.id})">${p.status}</span></td>
+      <td style="min-width:110px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="flex:1;height:6px;border-radius:99px;background:var(--input,rgba(255,255,255,.08));overflow:hidden">
+            <div style="width:${prog}%;height:100%;border-radius:99px;background:var(--chart-1,#7c6cf6)"></div>
+          </div>
+          <span class="small" style="min-width:32px;text-align:right">${prog}%</span>
+        </div>
+      </td>
+      <td class="small wrap" style="cursor:pointer;max-width:200px" onclick="editProj(${p.id})">${esc(p.overview||'')}</td>
+      <td class="small wrap" style="cursor:pointer;max-width:200px" onclick="editProj(${p.id})">${esc(p.detail||'')}</td>
+      <td class="small wrap" style="cursor:pointer;max-width:200px;color:var(--chart-1)" onclick="editProj(${p.id})">${esc(p.next||'')}</td>
+      <td class="small">${esc(p.path)}</td><td class="small">${esc(p.note)}</td>
+      <td><button class="danger" onclick="delProj(${p.id})">삭제</button></td></tr>`;}).join('');
+}
+async function addProj(){
+  if(!$('p-name').value.trim())return;
+  await api('/api/projects',{method:'POST',body:JSON.stringify({name:$('p-name').value,status:$('p-status').value,progress:$('p-progress').value||0,overview:$('p-overview').value,detail:$('p-detail').value,next:$('p-next').value,path:$('p-path').value,note:$('p-note').value})});
+  $('p-name').value='';$('p-progress').value='';$('p-overview').value='';$('p-detail').value='';$('p-next').value='';$('p-path').value='';$('p-note').value='';loadProjs();
+}
+async function cycleProj(id){
+  const p=PROJS.find(x=>x.id===id);
+  await api('/api/projects',{method:'PUT',body:JSON.stringify({id,status:PST[(PST.indexOf(p.status)+1)%4]})});loadProjs();
+}
+async function openProjFolder(id){
+  const p=PROJS.find(x=>x.id===id);
+  if(!p||!p.path)return alert('등록된 산출물 경로가 없습니다');
+  const r=await api('/api/open-folder?path='+encodeURIComponent(p.path));
+  if(!r.ok)alert('⚠️ 폴더 열기 실패: '+(r.error||''));
+}
+async function editProj(id){
+  const p=PROJS.find(x=>x.id===id);
+  const n=prompt('프로젝트명',p.name);if(n===null)return;
+  const prog=prompt('진행률(0-100)',p.progress||0);
+  const overview=prompt('간략한 내용',p.overview||'');
+  const detail=prompt('현황',p.detail||'');
+  const next=prompt('다음 진행',p.next||'');
+  const path=prompt('산출물 경로',p.path);const note=prompt('비고',p.note);
+  await api('/api/projects',{method:'PUT',body:JSON.stringify({id,name:n,
+    progress:prog===null?p.progress:prog,
+    overview:overview===null?p.overview:overview,
+    detail:detail===null?p.detail:detail,
+    next:next===null?p.next:next,
+    path:path===null?p.path:path,note:note===null?p.note:note})});loadProjs();
+}
+async function delProj(id){
+  if(!confirm('프로젝트 #'+id+' 삭제할까요?'))return;
+  await api('/api/projects?id='+id,{method:'DELETE'});loadProjs();
+}
+loadProjs();
+
+/* ── 방과후 관리 ── */
+const SCHOOL_DOCS={'호암초':['출석부','활동일지','강사료청구서','월간계획서','수강생명단','재료비명단'],
+  '가야초':['출석부','활동일지','강사료청구서','월간계획서','수강생명단','재료비명단'],
+  '장복초':['월간계획서','수강생명단','재료비명단','출석부'],
+  '법수초':['월간계획서'],'예곡초':['월간계획서']};
+function paintDocTypes(){
+  const s=$('s-school').value;
+  $('s-docs').innerHTML=SCHOOL_DOCS[s].map(d=>`<label style="margin-right:14px;font-size:13px"><input type="checkbox" class="s-dt" value="${d}" checked style="width:auto;margin-right:4px">${d}</label>`).join('');
+}
+async function genDocs(){
+  const dts=[...document.querySelectorAll('.s-dt:checked')].map(x=>x.value);
+  if(!dts.length)return alert('서류 종류를 선택하세요');
+  $('s-msg').textContent='⏳ 엔진에서 생성 중…';
+  const r=await api('/api/afterschool/generate',{method:'POST',body:JSON.stringify({school:$('s-school').value,year:$('s-year').value,month:$('s-month').value,doc_types:dts})});
+  if(!r.ok){$('s-msg').textContent='⚠️ '+(r.error||'실패')+' — 엔진(:8000)이 켜져 있는지 확인';return}
+  const res=r.result||{};
+  $('s-msg').innerHTML='✅ 생성 완료<br>'+((res['생성']||[]).map(p=>'• '+esc(p)).join('<br>')||'')+((res['경고']||[]).length?'<br>⚠️ '+res['경고'].map(esc).join(', '):'');
+}
+paintDocTypes();
+
+/* ── 에이전트 관리 ── */
+async function loadAgents(){
+  $('a-table').innerHTML='<tr><td class="small">불러오는 중…</td></tr>';
+  const d=await api('/api/agents');
+  const e=d.engine||{};
+  $('a-engine').innerHTML=e.on
+    ?'<span class="b b-done">● 가동 중</span> <span class="small">'+esc(e.detail)+'</span>'
+    :'<span class="b b-bad">● 꺼짐</span> <span class="small">텔레그램 리스너·스케줄러도 정지 상태</span>';
+  if(d.pm2_error){$('a-table').innerHTML='<tr><td class="small">PM2 조회 실패: '+esc(d.pm2_error)+'</td></tr>';return}
+  if(!(d.bots||[]).length){$('a-table').innerHTML='<tr><td class="small">PM2 프로세스 없음</td></tr>';return}
+  $('a-table').innerHTML='<tr><th>봇</th><th>상태</th><th>가동시간</th><th>재시작수</th><th>CPU</th><th>메모리</th><th></th></tr>'+
+    d.bots.map(b=>`<tr>
+      <td><b style="color:var(--foreground)">${esc(b.name)}</b></td>
+      <td><span class="b ${b.status==='online'?'b-done':'b-bad'}">${b.status}</span></td>
+      <td>${b.uptime||'-'}</td><td>${b.restarts}</td><td>${b.cpu}%</td><td>${b.mem_mb}MB</td>
+      <td><button class="ghost" onclick="botAct('${esc(b.name)}','restart')">재시작</button>
+          <button class="danger" onclick="botAct('${esc(b.name)}','${b.status==='online'?'stop':'start'}')">${b.status==='online'?'중지':'시작'}</button></td></tr>`).join('');
+}
+async function botAct(name,act){
+  if(!confirm(name+' → '+act+' 실행할까요?'))return;
+  $('a-msg').textContent='실행 중…';
+  const r=await api('/api/agents/action',{method:'POST',body:JSON.stringify({name,action:act})});
+  $('a-msg').textContent=(r.ok?'✅ ':'⚠️ ')+(r.out||'');
+  loadAgents();
+}
+
+/* ── 업무 보드 ── */
+let TASKS=[];const ST=['대기','진행','완료'];
+const sb=s=>s==='완료'?'b-done':s==='진행'?'b-do':'b-wait';
+async function loadTasks(){
+  TASKS=await api('/api/tasks');
+  const tb=$('t-table');
+  tb.innerHTML='<tr><th>#</th><th>제목</th><th>상태</th><th>담당</th><th>기한</th><th>비고</th><th></th></tr>'+
+    TASKS.map(t=>`<tr>
+      <td>${t.id}</td>
+      <td style="cursor:pointer" onclick="editTask(${t.id})"><b style="color:var(--foreground)">${esc(t.title)}</b></td>
+      <td><span class="b ${sb(t.status)}" style="cursor:pointer" onclick="cycle(${t.id})">${t.status}</span></td>
+      <td>${esc(t.owner)}</td><td>${t.due||'-'}</td><td class="small">${esc(t.note)}</td>
+      <td><button class="danger" onclick="delTask(${t.id})">삭제</button></td></tr>`).join('');
+  $('k-tasks').textContent=TASKS.length;
+  $('k-done').textContent=TASKS.filter(t=>t.status==='완료').length;
+  const doing=TASKS.filter(t=>t.status==='진행');
+  $('home-doing').innerHTML=doing.length?doing.map(t=>`• <b style="color:var(--foreground)">${esc(t.title)}</b> <span class="small">(${esc(t.owner)}${t.due?' · ~'+t.due:''})</span>`).join('<br>'):'진행 중 업무 없음';
+}
+async function addTask(){
+  if(!$('t-title').value.trim())return;
+  await api('/api/tasks',{method:'POST',body:JSON.stringify({title:$('t-title').value,status:$('t-status').value,owner:$('t-owner').value,due:$('t-due').value,note:$('t-note').value})});
+  $('t-title').value='';$('t-note').value='';loadTasks();
+}
+async function cycle(id){
+  const t=TASKS.find(x=>x.id===id);
+  await api('/api/tasks',{method:'PUT',body:JSON.stringify({id,status:ST[(ST.indexOf(t.status)+1)%3]})});loadTasks();
+}
+async function editTask(id){
+  const t=TASKS.find(x=>x.id===id);
+  const v=prompt('업무 제목 수정',t.title);if(v===null)return;
+  const n=prompt('비고 수정',t.note||'');
+  await api('/api/tasks',{method:'PUT',body:JSON.stringify({id,title:v,note:n===null?t.note:n})});loadTasks();
+}
+async function delTask(id){
+  if(!confirm('업무 #'+id+' 삭제할까요?'))return;
+  await api('/api/tasks?id='+id,{method:'DELETE'});loadTasks();
+}
+
+/* ── 워크보드 ── */
+let CUR_NOTE=null;
+async function loadNotes(){
+  const ns=await api('/api/notes');
+  $('k-notes').textContent=ns.length;
+  $('n-list').innerHTML=ns.map(n=>`<div class="list-item" onclick="openNote('${n.file}')"><b>${n.file}</b><div class="pv">${esc(n.preview)}</div><div class="small">${n.mtime}</div></div>`).join('')||'<div class="small">메모 없음</div>';
+}
+async function openNote(f){
+  const d=await api('/api/notes/read?file='+encodeURIComponent(f));
+  CUR_NOTE=f;$('n-content').value=d.content;$('n-title').value='';$('n-file').textContent='편집 중: workboard/'+f;
+}
+function newNote(){CUR_NOTE=null;$('n-content').value='';$('n-title').value='';$('n-file').textContent='새 메모';}
+async function saveNote(){
+  if(CUR_NOTE){await api('/api/notes/save',{method:'POST',body:JSON.stringify({file:CUR_NOTE,content:$('n-content').value})});}
+  else{const r=await api('/api/notes',{method:'POST',body:JSON.stringify({title:$('n-title').value||'메모',content:$('n-content').value})});CUR_NOTE=r.file;}
+  $('n-file').textContent='저장됨: '+CUR_NOTE;loadNotes();
+}
+async function delNote(){
+  if(!CUR_NOTE||!confirm(CUR_NOTE+' 를 _trash로 이동할까요?'))return;
+  await api('/api/notes?file='+encodeURIComponent(CUR_NOTE),{method:'DELETE'});newNote();loadNotes();
+}
+
+/* ── 지식망 ── */
+let DOCS=[],CUR_DOC=null;
+const LAYERS=[
+ ['🗺️ 지도층 — 전체 문서를 가리키는 지도(MOC)',d=>d==='INDEX.md'],
+ ['📏 규칙층 — 작성·검수·보안 규칙',d=>d.startsWith('rules/')],
+ ['💡 개념층 — 온톨로지·llm-wiki·하네스·루프',d=>d.startsWith('concepts/')],
+ ['📒 원장층(차변) — 실행 기록 append-only',d=>d.startsWith('ledger/')],
+ ['📚 지식층(대변) — k-문서·판단 노트',d=>d.startsWith('knowledge/')],
+ ['📐 설계층 — 시스템·연동 설계서',d=>d.startsWith('designs/')],
+ ['🌐 전역층 — AKM-You 프로젝트 초월 지식',d=>d.startsWith('AKM-You/')],
+];
+async function loadDocs(){DOCS=await api('/api/docs');$('k-docs').textContent=DOCS.length;renderDocs();}
+function renderDocs(){
+  const f=$('d-filter').value.toLowerCase();
+  const ds=DOCS.filter(d=>d.toLowerCase().includes(f));
+  let html='';const used=new Set();
+  for(const[title,test]of LAYERS){
+    const items=ds.filter(d=>test(d));items.forEach(d=>used.add(d));
+    if(!items.length)continue;
+    html+=`<div class="small" style="margin:10px 0 6px;color:var(--chart-1);font-weight:600;border-bottom:1px solid var(--border);padding-bottom:3px">${title} <span style="color:var(--muted-foreground)">(${items.length})</span></div>`;
+    html+=items.map(d=>`<div class="list-item" style="margin-bottom:4px;padding:6px 10px" onclick="openDoc('${d}')"><b>${d.split('/').pop()}</b> <span class="small" style="color:var(--muted-foreground)">${d.includes('/')?d.substring(0,d.lastIndexOf('/')):''}</span></div>`).join('');
+  }
+  const rest=ds.filter(d=>!used.has(d));
+  if(rest.length)html+=`<div class="small" style="margin:10px 0 6px;color:var(--chart-1);font-weight:600">기타 (${rest.length})</div>`+rest.map(d=>`<div class="list-item" style="margin-bottom:4px;padding:6px 10px" onclick="openDoc('${d}')"><b>${d}</b></div>`).join('');
+  $('d-list').innerHTML=html||'<div class="small">문서 없음</div>';
+}
+async function openDoc(p){
+  const d=await api('/api/docs/read?path='+encodeURIComponent(p));
+  if(d.error){alert(d.error);return}
+  CUR_DOC=p;$('d-path').textContent='편집 중: '+p;$('d-content').value=d.content;
+}
+async function saveDoc(){
+  if(!CUR_DOC)return alert('문서를 먼저 선택하세요');
+  const r=await api('/api/docs/save',{method:'POST',body:JSON.stringify({path:CUR_DOC,content:$('d-content').value})});
+  $('d-path').textContent=r.ok?('저장됨: '+CUR_DOC+' (백업: '+r.backup+')'):('오류: '+r.error);
+}
+
+/* ── 지식망 흐름도 (force-directed, 순수 canvas) ── */
+const LAYER_COLOR={root:'#c9b3ed',rules:'#92bfff',concepts:'#9f9ff8',ledger:'#f2c98a',
+  knowledge:'#aec7ed',designs:'#96e2d6','AKM-You':'#f2a7a7'};
+const LAYER_LABEL={root:'지도층',rules:'규칙층',concepts:'개념층',ledger:'원장층',
+  knowledge:'지식층',designs:'설계층','AKM-You':'전역층'};
+let GRAPH=null,G_NODES=[],G_EDGES=[],G_RAF=null,G_DRAG=null,G_HOVER=null;
+async function openGraph(){
+  $('graph-overlay').style.display='flex';
+  if(!GRAPH){$('g-stat').textContent='불러오는 중…';GRAPH=await api('/api/docs/graph');}
+  buildGraphSim();
+  const cv=$('g-canvas');
+  cv.width=cv.clientWidth;cv.height=cv.clientHeight;
+  $('g-stat').textContent=`문서 ${GRAPH.nodes.length}개 · 링크 ${GRAPH.edges.length}개`;
+  $('g-legend').innerHTML=Object.keys(LAYER_LABEL).filter(k=>GRAPH.nodes.some(n=>n.layer===k))
+    .map(k=>`<span class="g-chip"><i style="background:${LAYER_COLOR[k]||'#999'}"></i>${LAYER_LABEL[k]}</span>`).join('');
+  cancelAnimationFrame(G_RAF);
+  runGraphSim();
+}
+function closeGraph(){$('graph-overlay').style.display='none';cancelAnimationFrame(G_RAF);}
+function buildGraphSim(){
+  const w=$('g-canvas').clientWidth||900,h=$('g-canvas').clientHeight||600;
+  const deg={};(GRAPH.edges||[]).forEach(e=>{deg[e.source]=(deg[e.source]||0)+1;deg[e.target]=(deg[e.target]||0)+1;});
+  G_NODES=(GRAPH.nodes||[]).map(n=>({...n,x:w/2+(Math.random()-.5)*w*.8,y:h/2+(Math.random()-.5)*h*.8,vx:0,vy:0,deg:deg[n.id]||0}));
+  const byId={};G_NODES.forEach(n=>byId[n.id]=n);
+  G_EDGES=(GRAPH.edges||[]).map(e=>({s:byId[e.source],t:byId[e.target]})).filter(e=>e.s&&e.t);
+}
+function runGraphSim(){
+  const cv=$('g-canvas'),ctx=cv.getContext('2d');
+  const w=cv.width,h=cv.height;
+  let tick=0;
+  function step(){
+    tick++;
+    const rep=w*h/Math.max(1,G_NODES.length)*0.012;
+    for(let i=0;i<G_NODES.length;i++){
+      const a=G_NODES[i];
+      for(let j=i+1;j<G_NODES.length;j++){
+        const b=G_NODES[j];
+        let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy||1;
+        if(d2<40000){const f=rep/d2;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f;}
+      }
+    }
+    G_EDGES.forEach(e=>{
+      let dx=e.t.x-e.s.x,dy=e.t.y-e.s.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+      const f=(d-90)*0.01;
+      e.s.vx+=dx/d*f;e.s.vy+=dy/d*f;e.t.vx-=dx/d*f;e.t.vy-=dy/d*f;
+    });
+    G_NODES.forEach(n=>{
+      n.vx+=(w/2-n.x)*0.0015;n.vy+=(h/2-n.y)*0.0015;
+      if(n===G_DRAG)return;
+      n.vx*=0.82;n.vy*=0.82;n.x+=n.vx;n.y+=n.vy;
+      n.x=Math.max(20,Math.min(w-20,n.x));n.y=Math.max(20,Math.min(h-20,n.y));
+    });
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=1;
+    G_EDGES.forEach(e=>{ctx.beginPath();ctx.moveTo(e.s.x,e.s.y);ctx.lineTo(e.t.x,e.t.y);ctx.stroke();});
+    G_NODES.forEach(n=>{
+      const r=6+Math.min(10,n.deg*1.6);
+      ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);
+      ctx.fillStyle=LAYER_COLOR[n.layer]||'#999';ctx.fill();
+      if(n===G_HOVER){ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();}
+      if(n.deg>=2||n===G_HOVER){
+        ctx.fillStyle='#e5e5e5';ctx.font='11px sans-serif';
+        ctx.fillText(n.label,n.x+r+4,n.y+4);
+      }
+    });
+    G_RAF=requestAnimationFrame(tick<260||G_DRAG?step:settle);
+  }
+  function settle(){ /* 정착 후에도 드래그 대응 위해 저프레임 유지 */
+    G_RAF=requestAnimationFrame(step);
+  }
+  step();
+}
+function g_pick(mx,my){
+  let best=null,bd=18*18;
+  for(const n of G_NODES){const dx=n.x-mx,dy=n.y-my,d2=dx*dx+dy*dy;if(d2<bd){bd=d2;best=n;}}
+  return best;
+}
+(function initGraphEvents(){
+  const cv=document.getElementById('g-canvas');
+  if(!cv)return;
+  function pos(ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top];}
+  cv.addEventListener('mousedown',ev=>{const[x,y]=pos(ev);G_DRAG=g_pick(x,y);});
+  window.addEventListener('mouseup',()=>{G_DRAG=null;});
+  cv.addEventListener('mousemove',ev=>{
+    const[x,y]=pos(ev);
+    if(G_DRAG){G_DRAG.x=x;G_DRAG.y=y;G_DRAG.vx=0;G_DRAG.vy=0;}
+    else G_HOVER=g_pick(x,y);
+  });
+  cv.addEventListener('click',ev=>{
+    const[x,y]=pos(ev);const n=g_pick(x,y);
+    if(n){closeGraph();goTab('docs');openDoc(n.path);}
+  });
+})();
+
+/* ── 원장 ── */
+async function loadLedger(){
+  const d=await api('/api/ledger');
+  if(d.error){$('l-table').innerHTML='<tr><td class="small">'+esc(d.error)+'</td></tr>';$('k-ledger').textContent='!';return}
+  const rows=d.rows||[];$('k-ledger').textContent=rows.length;
+  if(!rows.length){$('l-table').innerHTML='<tr><td class="small">행 없음</td></tr>';return}
+  const cols=Object.keys(rows[0]);
+  $('l-table').innerHTML='<tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+
+    rows.map(r=>'<tr>'+cols.map(c=>'<td class="small">'+esc(String(r[c]??'')).slice(0,160)+'</td>').join('')+'</tr>').join('');
+}
+async function addLedger(){
+  const r=await api('/api/ledger',{method:'POST',body:JSON.stringify({date:$('l-date').value,work:$('l-work').value,ref:$('l-ref').value,delta:$('l-delta').value,output:$('l-output').value})});
+  $('l-msg').textContent=r.ok?'✅ 기입 완료 (append-only)':'⚠️ '+(r.error||'실패');
+  if(r.ok){$('l-work').value='';loadLedger();}
+}
+
+/* ── 압축 카운터 (서버 영속) ── */
+const CM={0:['b-done','안전 — 압축 없음, 정밀도 최상'],1:['b-do','양호 — 압축 1회'],2:['b-warn','주의 — 다음 압축 전 핸드오버 기입 권장'],3:['b-bad','임계 — 지금 /clear 후 지식망에서 재로드']};
+function paintC(c){
+  document.querySelectorAll('.cbtn').forEach(b=>b.classList.toggle('sel',+b.dataset.c===Math.min(c,3)));
+  const m=CM[Math.min(c,3)];$('cmsg').innerHTML=`<span class="b ${m[0]}">${m[1]}</span>`;
+}
+document.querySelectorAll('.cbtn').forEach(b=>b.onclick=async()=>{
+  const c=+b.dataset.c;paintC(c);
+  await api('/api/state',{method:'POST',body:JSON.stringify({compress:c})});
+});
+async function loadState(){const s=await api('/api/state');paintC(s.compress||0);}
+
+/* 초기 로드 */
+loadTasks();loadNotes();loadDocs();loadState();loadLedger();
+</script>
+</body>
+</html>

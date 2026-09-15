@@ -1,0 +1,18 @@
+{
+  "request": {
+    "request_id": "REQ-20260823-204404",
+    "requester": "You쌤",
+    "channel": "telegram",
+    "request_type": "자동화",
+    "summary": "반복되는 파일 정리 업무를 자동화해줘",
+    "source_paths": [],
+    "deadline": "",
+    "approval_required": false,
+    "contains_personal_data": false
+  },
+  "routing": {
+    "owner": "automation_engineer",
+    "display_name": "자동화샘",
+    "approval_required": false
+  }
+}

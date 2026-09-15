@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You쌤 Executive Dashboard — YouDefine-AI-OS</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2230; --line:#2d333f;
+  --tx:#e6e8ee; --tx2:#9aa4b2; --tx3:#6b7280;
+  --blue:#58a6ff; --green:#3fb970; --amber:#e3b341; --red:#f47067; --purple:#bc8cff; --cyan:#39c5cf;
+  --radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:14px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:6px}
+header h1{font-size:22px;font-weight:700}
+header .sub{color:var(--tx2);font-size:13px}
+.asof{color:var(--tx3);font-size:12px;margin-bottom:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tab{padding:8px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--line);color:var(--tx2);cursor:pointer;font-size:13.5px;user-select:none;transition:.15s}
+.tab:hover{color:var(--tx);border-color:var(--blue)}
+.tab.on{background:#1b3a5c;border-color:var(--blue);color:#cfe6ff;font-weight:600}
+.page{display:none}.page.on{display:block}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.card h3{font-size:14.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi .n{font-size:26px;font-weight:700}
+.kpi .l{color:var(--tx2);font-size:12.5px;margin-top:2px}
+.kpi .s{font-size:11.5px;color:var(--tx3);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--tx2);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #22272f;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.b{display:inline-block;padding:1.5px 9px;border-radius:11px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-g{background:#16351f;color:#5fd38a}.b-a{background:#3a2f12;color:#e3b341}.b-r{background:#3d1a18;color:#f47067}.b-b{background:#12294a;color:#79b8ff}.b-p{background:#2b1e42;color:#bc8cff}.b-gr{background:#262b33;color:#8b949e}
+.bar{height:8px;background:#22272f;border-radius:5px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;border-radius:5px}
+.mt{margin-top:14px}.small{font-size:12px;color:var(--tx2)}
+.note{background:var(--panel2);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:10px 14px;font-size:12.5px;color:var(--tx2);margin-top:12px}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+code{background:#22272f;padding:1px 6px;border-radius:5px;font-size:12px;color:#a5d6ff;font-family:Consolas,monospace}
+.dept{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
+.dept b{font-size:13px}
+.dept .ag{color:var(--tx2);font-size:12px;margin-top:4px;line-height:1.7}
+/* 압축 카운터 */
+.cbtns{display:flex;gap:8px;margin-top:10px}
+.cbtn{flex:1;padding:10px 0;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:700;font-size:16px;color:var(--tx2)}
+.cbtn.on0{background:#16351f;border-color:#3fb970;color:#5fd38a}
+.cbtn.on1{background:#3a2f12;border-color:#e3b341;color:#e3b341}
+.cbtn.on2{background:#3d1a18;border-color:#f47067;color:#f47067}
+#cmsg{margin-top:10px;font-size:13px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.fnode{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12.5px;white-space:nowrap}
+.farr{color:var(--tx3)}
+.tier{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.tier .tname{min-width:120px;font-weight:600;font-size:13px;padding-top:5px}
+footer{margin-top:36px;color:var(--tx3);font-size:11.5px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🧭 You쌤 Executive Dashboard</h1>
+  <span class="sub">YouDefine-AI-OS · 사람과 AI가 한 공간에서 일하는 통합 관제판</span>
+</header>
+<div class="asof">데이터 기준: 2026-08-11 · 소스: INDEX v2.2(08-08) · action-ledger v1.19(SSOT=Supabase) · 방과후엔진/봇 확증 기록(08-10)</div>
+
+<div class="tabs">
+  <div class="tab on" data-p="p1">📊 업무·에이전트 현황</div>
+  <div class="tab" data-p="p2">🧠 컨텍스트·토큰 관리</div>
+  <div class="tab" data-p="p3">🌳 지식망·핸드오버</div>
+  <div class="tab" data-p="p4">🏫 방과후·프로젝트</div>
+</div>
+
+<!-- ============ P1 업무·에이전트 현황 ============ -->
+<div class="page on" id="p1">
+  <div class="grid g4">
+    <div class="kpi"><div class="n" style="color:var(--blue)">32+</div><div class="l">실행 원장 누적 기입</div><div class="s">SSOT: Supabase action_ledger (append-only 트리거 강제)</div></div>
+    <div class="kpi"><div class="n" style="color:var(--green)">6본부 24</div><div class="l">에이전트(샘) 편성</div><div class="s">TEAM.md 기준 · SOUL.md 페르소나</div></div>
+    <div class="kpi"><div class="n" style="color:var(--purple)">9</div><div class="l">봇 (운영 5 + 기타 4)</div><div class="s">Telegram·Slack·OpenClaw 3채널</div></div>
+    <div class="kpi"><div class="n" style="color:var(--amber)">7</div><div class="l">미해결 액션 아이템</div><div class="s">아래 표 참조 (선택·보류 포함)</div></div>
+  </div>
+
+  <div class="grid g2 mt">
+    <div class="card">
+      <h3><span class="dot" style="background:var(--green)"></span>상주 봇 상태 (실제 코드 확증)</h3>
+      <table>
+        <tr><th>봇</th><th>채널</th><th>모델/런타임</th><th>상태</th></tr>
+        <tr><td>slack_jarvis</td><td>Slack #10-class</td><td>OpenAI gpt-4.1 · PM2</td><td><span class="b b-g">가동 + 엔진통합(08-10)</span></td></tr>
+        <tr><td>volt_class</td><td>Telegram</td><td>Gemini 2.5-flash · PM2</td><td><span class="b b-g">운영</span></td></tr>
+        <tr><td>volt_lab</td><td>Telegram</td><td>Gemini 2.5-flash · PM2</td><td><span class="b b-g">운영</span></td></tr>
+        <tr><td>volt_studio</td><td>Telegram</td><td>Gemini 2.5-flash · PM2</td><td><span class="b b-g">운영</span></td></tr>
+        <tr><td>genesis_bot (총괄)</td><td>Telegram·OpenClaw</td><td>OpenAI 계열 게이트웨이</td><td><span class="b b-g">운영 (이관 큐 분배)</span></td></tr>
+        <tr><td>@YD_After_School_Bot</td><td>Telegram</td><td>엔진 직결 (LLM 우회)</td><td><span class="b b-g">발송·수신 실증 OK(08-10)</span></td></tr>
+        <tr><td>volt_hermes</td><td>-</td><td>런타임 미연결</td><td><span class="b b-gr">테스트</span></td></tr>
+        <tr><td>volt-telegram-bot</td><td>-</td><td>규칙 파싱(무 LLM)</td><td><span class="b b-gr">legacy</span></td></tr>
+      </table>
+      <div class="note">⚠️ 방과후 엔진(D:\Workspace\Projects\afterschool-engine)은 재부팅 시 꺼질 수 있음 — 텔레그램 리스너·스케줄러 동반 정지. 꺼져 있으면 <code>control\engine_start.ps1</code> 재기동 → <code>GET /health</code> 확인.</div>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot" style="background:var(--amber)"></span>미해결 액션 아이템 (핸드오버 대기)</h3>
+      <table>
+        <tr><th>항목</th><th>구분</th></tr>
+        <tr><td>/content-flow 명령 정본 페르소나 경로 재배선 (수동 동기화)</td><td><span class="b b-a">보류</span></td></tr>
+        <tr><td>카카오 알림 방식 확정 (추천: Apps Script→SOLAPI→알림톡)</td><td><span class="b b-a">결정 대기</span></td></tr>
+        <tr><td>Jarvis 출결입력(attend)·양식분석(analyze) 엔진 API 통합 여부</td><td><span class="b b-a">선택</span></td></tr>
+        <tr><td>_template_backups(백업 11개) 최종 삭제 여부</td><td><span class="b b-gr">선택</span></td></tr>
+        <tr><td>dashboard/roster.html·_deprecated 폴더 최종 삭제 여부</td><td><span class="b b-gr">선택</span></td></tr>
+        <tr><td>contentflow-log: 구 xlsx 아카이브 이관 (사용자 수동)</td><td><span class="b b-a">보류</span></td></tr>
+        <tr><td>notice-log: 실제 발송 기록 첫 기입 대기 (08-03 신설 후 0건)</td><td><span class="b b-b">대기</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h3><span class="dot" style="background:var(--blue)"></span>6본부 24에이전트 조직도 (TEAM.md)</h3>
+    <div class="grid g3">
+      <div class="dept"><b>전략성과본부</b><div class="ag">총괄샘 orchestrator · 전략샘 strategy_planner · 성과감사샘 kpi_auditor</div></div>
+      <div class="dept"><b>운영혁신본부</b><div class="ag">기록샘 archivist · 검수샘 reviewer · 분석샘 data_analyst · 개선샘 process_improver</div></div>
+      <div class="dept"><b>자동화문서본부</b><div class="ag">학교규칙샘 · 템플릿샘 · 서류생성샘 · 정산샘 · 자동화샘</div></div>
+      <div class="dept"><b>교육운영본부</b><div class="ag">교실샘 classroom_ops · 출결샘 attendance_manager · 교육과정샘 curriculum_designer</div></div>
+      <div class="dept"><b>콘텐츠제작본부</b><div class="ag">인문샘 · 이야기샘 · 그림샘 · 윤문샘</div></div>
+      <div class="dept"><b>영상음성제작팀</b><div class="ag">음성샘 · 사운드샘 · 영상샘 · 편집샘 · 아바타샘</div></div>
+    </div>
+    <div class="note">"샘"은 프로세스가 아니라 봇 안에서 실행되는 <b>배역(SOUL.md 페르소나)</b> — 모델은 실행 봇을 따름(볼트 처리=Gemini, 자비스 처리=gpt-4.1). 운영 프레임워크: UPDCA + DMAIC + SMART KPI. 할일=Google Tasks, 일정=Google Calendar가 공식 원장.</div>
+  </div>
+
+  <div class="card mt">
+    <h3><span class="dot" style="background:var(--purple)"></span>최근 실행 원장 하이라이트 (에이전트 브리핑)</h3>
+    <table>
+      <tr><th>#</th><th>날짜</th><th>작업</th><th>delta</th></tr>
+      <tr><td>—</td><td>08-10</td><td>Slack Jarvis 경로수정 + 문서발행 6종 엔진 API 통합 (개인정보 드라이브 미저장, 1·2세대 중복 제거)</td><td>봇↔엔진 일원화</td></tr>
+      <tr><td>—</td><td>08-08</td><td>개념 문서 6종 draft→confirmed v1.0 승격 (개념층 7종 전부 ✅) · 출결 대시보드 정본 통합(attendance-manage)</td><td>INDEX v2.2</td></tr>
+      <tr><td>32</td><td>08-06</td><td>4채널 연동 파이프라인 관통 — Supabase→Notion→Slack→Telegram 5단계 실증 성공 (가야초 세션 #45)</td><td>integration-architecture v0.1</td></tr>
+      <tr><td>32</td><td>08-06</td><td>실행 원장 SSOT를 Supabase <code>action_ledger</code>로 이전 — UPDATE/DELETE DB 트리거 차단(append-only 하네스)</td><td>SSOT 이전</td></tr>
+      <tr><td>30·31</td><td>08-04</td><td>통합 대시보드(youdefine-dashboard) 제작 + D:\Project 실산출물 반영</td><td>k-doc v1.24</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============ P2 컨텍스트·토큰 관리 ============ -->
+<div class="page" id="p2">
+  <div class="grid g2">
+    <div class="card">
+      <h3><span class="dot" style="background:var(--cyan)"></span>의도적 압축 카운터 (세션 수동 체크)</h3>
+      <div class="small">세션의 압축 횟수를 직접 표기. <b>3회 도달 전에</b> <code>/clear</code> 후 보관소에서 필요한 데이터만 재로드.</div>
+      <div class="cbtns">
+        <div class="cbtn on0" data-c="0">0</div>
+        <div class="cbtn" data-c="1">1</div>
+        <div class="cbtn" data-c="2">2</div>
+        <div class="cbtn" data-c="3">3+</div>
+      </div>
+      <div id="cmsg"><span class="b b-g">안전</span> 압축 없음 — 정밀도 최상.</div>
+      <div class="note">기준: 컨텍스트 사용량 <b>약 80%</b> 도달 시 자동 압축을 기다리지 말고 직접 압축 실행. 자동 압축은 무작위 삭제 → 할루시네이션 위험.</div>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot" style="background:var(--blue)"></span>단축어 (로우프레스식) — 표준 프롬프트</h3>
+      <table>
+        <tr><th>단축어</th><th>실행 내용</th></tr>
+        <tr><td><code>압축</code></td><td>"지식 보관소(원장·k문서) 업데이트 후, 최근 작업 가중치 높게·과거 작업 순으로 가중치 줄여 역순 압축"</td></tr>
+        <tr><td><code>선조회</code></td><td>"작업 전 INDEX.md + 관련 k-문서 + action-ledger 최근 행 조회" (복식 기입 1단계)</td></tr>
+        <tr><td><code>핸드오버</code></td><td>"실행 원장(Supabase INSERT) + 지식 delta 기입 + 대차 확인 후 세션 종료 가능 보고"</td></tr>
+        <tr><td><code>초기화</code></td><td>"/clear → INDEX.md 지도 따라 필요한 문서만 재로드 (초기 점유율 10~12% 목표)"</td></tr>
+      </table>
+      <div class="note">Cowork에는 커스텀 단축어 등록 기능이 없으므로, 위 문구를 <b>스킬 또는 붙여넣기 프롬프트</b>로 운용. 스킬화 원하면 별도 요청.</div>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h3><span class="dot" style="background:var(--amber)"></span>세션 운영 규칙 (책상 크기 = 컨텍스트 윈도우)</h3>
+    <div class="tier"><div class="tname">시작 시</div><div class="small">불필요한 에이전트·도구 호출 억제, INDEX 지도만 로드해 초기 점유 최소화. 작업 전 <b>선조회</b>가 원칙(중복 실행 방지).</div></div>
+    <div class="tier"><div class="tname">~80% 도달</div><div class="small">의도적 압축 실행 — 최근 작업 가중치↑, 과거 작업 역순 가중치↓. 압축 카운터 +1.</div></div>
+    <div class="tier"><div class="tname">압축 3회</div><div class="small">정밀도 저하 임계 — <code>/clear</code> 세션 초기화 후 보관소(ledger·knowledge)에서 필요한 데이터만 재로드.</div></div>
+    <div class="tier"><div class="tname">종료 시</div><div class="small">핸드오버 필수: 실행 원장 기입(차변) + 지식 원장 delta(대변) → 대차 일치 확인. 한쪽만 기록 = 검수 실패.</div></div>
+  </div>
+</div>
+
+<!-- ============ P3 지식망·핸드오버 ============ -->
+<div class="page" id="p3">
+  <div class="grid g4">
+    <div class="kpi"><div class="n" style="color:var(--green)">7/7</div><div class="l">개념층 confirmed</div><div class="s">08-08 전부 v1.0 승격 완료</div><div class="bar"><i style="width:100%;background:var(--green)"></i></div></div>
+    <div class="kpi"><div class="n" style="color:var(--blue)">17</div><div class="l">knowledge/ 지식 원장</div><div class="s">k-doc-system(대변 중심) 외</div></div>
+    <div class="kpi"><div class="n" style="color:var(--purple)">5</div><div class="l">ledger/ 실행 원장</div><div class="s">action·notice·contentflow + 이전대장 2</div></div>
+    <div class="kpi"><div class="n" style="color:var(--cyan)">v2.2</div><div class="l">INDEX (지도층 MOC)</div><div class="s">2026-08-08 · 노션 허브 재발행 완료</div></div>
+  </div>
+
+  <div class="card mt">
+    <h3><span class="dot" style="background:var(--cyan)"></span>워크트리 지식망 — 층형 구조 (LLM Wiki 방식)</h3>
+    <div class="tier"><div class="tname">🗺️ 지도층</div><div class="small"><code>INDEX.md</code> — 링크+한 줄 요약만. 마스터 인덱스: 최근 활성 기억 1차 탐색 → 없으면 지도 따라 보관소 조회.</div></div>
+    <div class="tier"><div class="tname">📏 규칙층</div><div class="small"><code>rules/doc-writing-principles.md</code> — 모든 문서의 작성·검수·보안 규칙 (공식 문서만 참조 원칙 포함).</div></div>
+    <div class="tier"><div class="tname">💡 개념층 (9)</div><div class="small">ontology · llm-wiki · harness-engineering · loop-engineering · harness-vs-loop · multi-agent · double-entry-knowledge <span class="b b-g">✅7</span> + case 2종 <span class="b b-a">📝</span></div></div>
+    <div class="tier"><div class="tname">📒 원장층 (복식)</div><div class="small">차변=action-ledger(<b>SSOT: Supabase</b>)·notice-log·contentflow-log / 대변=k-doc-system·k-notice-writing 등. 대차 일치가 검수 기준.</div></div>
+    <div class="tier"><div class="tname">⚙️ 앱·산출물층</div><div class="small">apps/afterschool(정본 템플릿) · outputs/&lt;case-id&gt;/&lt;YYYY-MM&gt;/ · (외부) D:\Workspace\Projects\afterschool-engine · C:\YouDefine-Local\skills(포인터만)</div></div>
+    <div class="tier"><div class="tname">🌐 전역층</div><div class="small">AKM-You/ — 프로젝트 초월 재사용 지식(자립 모듈, 포인터 검증기 예약작업 가동) · designs/ 설계 2종</div></div>
+  </div>
+
+  <div class="grid g2 mt">
+    <div class="card">
+      <h3><span class="dot" style="background:var(--green)"></span>핸드오버(복식 기입) 흐름</h3>
+      <div class="flow">
+        <span class="fnode">① 선조회<br><span class="small">INDEX + k문서 + 원장 최근행</span></span><span class="farr">→</span>
+        <span class="fnode">② 작업 실행</span><span class="farr">→</span>
+        <span class="fnode">③ 차변 기입<br><span class="small">Supabase action_ledger INSERT</span></span><span class="farr">→</span>
+        <span class="fnode">④ 대변 기입<br><span class="small">k-문서 delta (v↑)</span></span><span class="farr">→</span>
+        <span class="fnode">⑤ 대차 확인<br><span class="small">불일치=검수 실패</span></span>
+      </div>
+      <div class="note">08-06부터 문서 유실 문제 근본 해결: DB 트리거가 UPDATE/DELETE 차단 → append-only 하네스 강제. markdown 원장은 동결 아카이브·미러.</div>
+    </div>
+    <div class="card">
+      <h3><span class="dot" style="background:var(--amber)"></span>핸드오버 등록 상태 점검</h3>
+      <table>
+        <tr><th>원장</th><th>최근 기입</th><th>상태</th></tr>
+        <tr><td>action-ledger (Supabase)</td><td>#32 + 08-08·08-10 작업</td><td><span class="b b-g">정상</span></td></tr>
+        <tr><td>k-doc-system (대변)</td><td>v1.24+</td><td><span class="b b-g">정상</span></td></tr>
+        <tr><td>notice-log</td><td>기입 0건 (08-03 신설)</td><td><span class="b b-b">첫 발송 대기</span></td></tr>
+        <tr><td>contentflow-log</td><td>기입 0건 · 구 xlsx 미이관</td><td><span class="b b-a">이관 보류</span></td></tr>
+        <tr><td>AKM-You 포인터 검증</td><td>예약작업 매주 월 09:00 · 22건 유효</td><td><span class="b b-g">자동화</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ P4 방과후·프로젝트 ============ -->
+<div class="page" id="p4">
+  <div class="grid g4">
+    <div class="kpi"><div class="n" style="color:var(--green)">6개교</div><div class="l">방과후 운영 학교</div><div class="s">호암·가야·장복·법수·예곡 + 1 · 학생 123 · 출결 302건(Supabase)</div></div>
+    <div class="kpi"><div class="n" style="color:var(--blue)">2세대</div><div class="l">방과후 엔진 (FastAPI :8000)</div><div class="s">스케줄러 7잡 · 라우터 4분리 · 토큰 0 운영</div></div>
+    <div class="kpi"><div class="n" style="color:var(--purple)">4채널</div><div class="l">연동 파이프라인 (08-06 관통)</div><div class="s">Supabase→Notion→Slack→Telegram</div></div>
+    <div class="kpi"><div class="n" style="color:var(--cyan)">6</div><div class="l">프로젝트 포트폴리오</div><div class="s">스토리팩토리·멀티에이전트·콘텐츠공방·Fable·방과후·OS</div></div>
+  </div>
+
+  <div class="grid g2 mt">
+    <div class="card">
+      <h3><span class="dot" style="background:var(--green)"></span>방과후 시스템 구성</h3>
+      <table>
+        <tr><th>구성요소</th><th>위치·내용</th><th>상태</th></tr>
+        <tr><td>엔진(실행계)</td><td>D:\Workspace\Projects\afterschool-engine — Supabase 정본, 텔레그램·슬랙 동시발송</td><td><span class="b b-g">상시</span></td></tr>
+        <tr><td>양식 마스터(정본)</td><td>apps/afterschool/…/template — 6개교, sync_templates 동기화</td><td><span class="b b-g">SSOT</span></td></tr>
+        <tr><td>문서생성 API</td><td><code>POST /monthly/generate</code> — 출석부·계획서·활동일지·청구서·명단 6종</td><td><span class="b b-g">봇 통합</span></td></tr>
+        <tr><td>출결 정본 페이지</td><td>dashboard/attendance-manage.html (요약·일자표·입력·합계 통합)</td><td><span class="b b-g">정본</span></td></tr>
+        <tr><td>산출물 SSOT</td><td>D:\Workspace\Projects\afterschool-engine\data\output\&lt;YYYY-MM&gt;\</td><td><span class="b b-g">일원화</span></td></tr>
+        <tr><td>개인정보</td><td>C:\YouDefine-Secrets 격리 — 드라이브 미저장 원칙</td><td><span class="b b-g">P0 완료</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3><span class="dot" style="background:var(--purple)"></span>4채널 fan-out 연동 (integration-architecture v0.1)</h3>
+      <div class="flow">
+        <span class="fnode">🗄️ Supabase<br><span class="small">허브·정본 (class_sessions)</span></span><span class="farr">→</span>
+        <span class="fnode">📓 Notion<br><span class="small">수업기록 미러 + id 역기입</span></span><span class="farr">→</span>
+        <span class="fnode">💬 Slack<br><span class="small">#10-class (Jarvis)</span></span><span class="farr">→</span>
+        <span class="fnode">✈️ Telegram<br><span class="small">클래스봇 발송</span></span>
+      </div>
+      <div class="note">2026-08-06 가야초 세션 1건으로 5단계 실제 관통 성공. 프로젝트 지침의 "텔레그램+슬랙+방과후시스템+SNS자동발행+콘텐츠 자동 발행 연동" 중 핵심 축 완성 — SNS·콘텐츠 자동발행(ContentFlow)은 로그 신설 후 첫 실행 대기.</div>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h3><span class="dot" style="background:var(--blue)"></span>프로젝트 포트폴리오</h3>
+    <table>
+      <tr><th>프로젝트</th><th>산출물 위치</th><th>비고</th></tr>
+      <tr><td>YouDefine-AI-OS</td><td>G:\…\13_Multi_Agent\YouDefine-AI-OS</td><td>본 시스템 — 개념층 완성, 통합 연동 진행</td></tr>
+      <tr><td>방과후 자동화</td><td>D:\Workspace\Projects\afterschool-engine\data\output</td><td>2세대 엔진 · 봇 통합 완료(08-10)</td></tr>
+      <tr><td>스토리팩토리</td><td>D:\Project\…\works\&lt;작품&gt;\ (book.pdf)</td><td>library/ 보유</td></tr>
+      <tr><td>멀티에이전트</td><td>D:\Project\… 루트 *.md · platform\</td><td>yousam_agents 연계</td></tr>
+      <tr><td>콘텐츠공방</td><td>content-own\outputs\&lt;날짜_주제_채널&gt;\</td><td>강의 pptx 포함 · ContentFlow 연계</td></tr>
+      <tr><td>Fable</td><td>drafts\blog-draft_&lt;날짜&gt;.md</td><td>블로그 초안 파이프라인</td></tr>
+    </table>
+  </div>
+</div>
+
+<footer>
+  YouDefine-AI-OS Executive Dashboard · 자체완결형 HTML (스냅샷 방식) · 갱신: "이그제큐티브 대시보드 갱신해줘" → 소스 문서(INDEX.md, ledger/*, 프로젝트 메모리) 재조회 후 아티팩트+로컬 파일 동시 반영 · 기존 youdefine-dashboard.html·ops-dashboard.html과 별개(통합 관제용)
+</footer>
+</div>
+
+<script>
+// 탭
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    document.getElementById(t.dataset.p).classList.add('on');
+  };
+});
+// 압축 카운터 (메모리 저장 — 새로고침 시 초기화)
+const msgs={
+  0:['b-g','안전','압축 없음 — 정밀도 최상.'],
+  1:['b-b','양호','압축 1회 — 최근 작업 가중치 확인.'],
+  2:['b-a','주의','압축 2회 — 다음 압축 전 핸드오버 기입 권장.'],
+  3:['b-r','임계','압축 3회 이상 — 지금 /clear 후 보관소에서 재로드하세요.']
+};
+document.querySelectorAll('.cbtn').forEach(b=>{
+  b.onclick=()=>{
+    const c=+b.dataset.c;
+    document.querySelectorAll('.cbtn').forEach(x=>x.className='cbtn');
+    b.classList.add(c===0?'on0':c===1?'on1':'on2');
+    const m=msgs[Math.min(c,3)];
+    document.getElementById('cmsg').innerHTML=`<span class="b ${m[0]}">${m[1]}</span> ${m[2]}`;
+  };
+});
+</script>
+</body>
+</html>

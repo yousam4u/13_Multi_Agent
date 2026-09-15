@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You쌤 운영 시스템 현황 대시보드</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --surface-2:      #ffffff;
+    --page-plane:     #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --series-blue:    #2a78d6;
+    --series-orange:  #eb6834;
+    --status-good:      #0ca30c;
+    --status-good-bg:   #e7f6e7;
+    --status-warning:   #b8790a;
+    --status-warning-bg:#fdf1da;
+    --status-serious:   #c4552f;
+    --status-serious-bg:#fbe7de;
+    --status-critical:  #d03b3b;
+    --status-critical-bg:#fbe2e2;
+    --status-muted:     #6b6a66;
+    --status-muted-bg:  #ececea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-1:      #1a1a19;
+      --surface-2:      #212120;
+      --page-plane:     #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --gridline:       #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --series-blue:    #3987e5;
+      --series-orange:  #d95926;
+      --status-good:      #0ca30c;
+      --status-good-bg:   #163016;
+      --status-warning:   #fab219;
+      --status-warning-bg:#3a2c0d;
+      --status-serious:   #ec835a;
+      --status-serious-bg:#3a2116;
+      --status-critical:  #e66767;
+      --status-critical-bg:#3a1a1a;
+      --status-muted:     #a3a29c;
+      --status-muted-bg:  #2a2a28;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1:      #1a1a19;
+    --surface-2:      #212120;
+    --page-plane:     #0d0d0d;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --gridline:       #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --series-blue:    #3987e5;
+    --series-orange:  #d95926;
+    --status-good:      #0ca30c;
+    --status-good-bg:   #163016;
+    --status-warning:   #fab219;
+    --status-warning-bg:#3a2c0d;
+    --status-serious:   #ec835a;
+    --status-serious-bg:#3a2116;
+    --status-critical:  #e66767;
+    --status-critical-bg:#3a1a1a;
+    --status-muted:     #a3a29c;
+    --status-muted-bg:  #2a2a28;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page-plane);
+    color: var(--text-primary);
+    padding: 32px 20px 60px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  header.top { margin-bottom: 28px; }
+  header.top h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header.top .sub { color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+  .theme-toggle {
+    display: inline-flex; gap: 6px; margin-top: 12px;
+  }
+  .theme-toggle button {
+    font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .theme-toggle button[aria-pressed="true"] { color: var(--text-primary); border-color: var(--series-blue); }
+
+  /* Stat tiles */
+  .stat-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px;
+  }
+  .stat-tile {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .stat-tile .label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .stat-tile .value { font-size: 28px; font-weight: 600; line-height: 1.1; }
+  .stat-tile .value .unit { font-size: 14px; font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+  .stat-tile .note { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  h2.section-title {
+    font-size: 15px; font-weight: 600; margin: 0 0 12px; color: var(--text-primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  section { margin-bottom: 32px; }
+
+  /* Status badge */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge.good { color: var(--status-good); background: var(--status-good-bg); }
+  .badge.warning { color: var(--status-warning); background: var(--status-warning-bg); }
+  .badge.serious { color: var(--status-serious); background: var(--status-serious-bg); }
+  .badge.critical { color: var(--status-critical); background: var(--status-critical-bg); }
+  .badge.muted { color: var(--status-muted); background: var(--status-muted-bg); }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+
+  /* System cards */
+  .card-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+  }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card .card-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+  }
+  .card .card-head .name { font-size: 15px; font-weight: 600; }
+  .card .card-head .sub-name { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .card ul.facts { margin: 0; padding: 0; list-style: none; }
+  .card ul.facts li {
+    font-size: 13px; color: var(--text-secondary); line-height: 1.55;
+    padding-left: 14px; position: relative; margin-bottom: 5px;
+  }
+  .card ul.facts li::before {
+    content: "·"; position: absolute; left: 2px; color: var(--text-muted);
+  }
+  .card .issue-box {
+    margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+    background: var(--status-warning-bg); font-size: 12.5px; color: var(--text-primary);
+    line-height: 1.5;
+  }
+  .card .issue-box b { color: var(--status-warning); }
+  .card .issue-box.none { background: var(--status-good-bg); }
+  .card .issue-box.none b { color: var(--status-good); }
+
+  /* Action items table */
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  table caption { display: none; }
+  thead th {
+    text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em;
+    color: var(--text-muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--gridline);
+  }
+  tbody td { padding: 11px 14px; border-bottom: 1px solid var(--gridline); color: var(--text-secondary); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td.item-name { color: var(--text-primary); font-weight: 500; }
+  td.owner { white-space: nowrap; color: var(--text-muted); }
+
+  /* Timeline */
+  .timeline { border-left: 2px solid var(--gridline); margin-left: 6px; padding-left: 18px; }
+  .timeline .t-row { position: relative; padding-bottom: 16px; }
+  .timeline .t-row:last-child { padding-bottom: 0; }
+  .timeline .t-row::before {
+    content: ""; position: absolute; left: -23px; top: 3px; width: 9px; height: 9px;
+    border-radius: 50%; background: var(--series-blue); border: 2px solid var(--page-plane);
+  }
+  .timeline .t-date { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .timeline .t-desc { font-size: 13px; color: var(--text-secondary); margin-top: 2px; line-height: 1.5; }
+
+  footer {
+    margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--gridline);
+    font-size: 12px; color: var(--text-muted); line-height: 1.7;
+  }
+  footer code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+
+  @media (max-width: 720px) {
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>You쌤 운영 시스템 현황</h1>
+    <div class="sub">
+      YouDefine-AI-OS의 ledger·knowledge 문서를 소스로 만든 운영 시스템 스냅샷입니다 (기준일 2026-08-03).<br>
+      새 실행 기록이 쌓이면 원본 문서가 먼저 갱신되고, 이 대시보드는 그 시점의 스냅샷입니다 — 최신 상태는 항상 원본 ledger가 SSOT입니다.
+    </div>
+    <div class="theme-toggle" role="group" aria-label="테마 전환">
+      <button type="button" data-theme-btn="light" aria-pressed="false">라이트</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">다크</button>
+      <button type="button" data-theme-btn="system" aria-pressed="true">시스템</button>
+    </div>
+  </header>
+
+  <section>
+    <div class="stat-row">
+      <div class="stat-tile">
+        <div class="label">상시 가동 확인된 엔진</div>
+        <div class="value">1<span class="unit">개 (방과후 2세대)</span></div>
+        <div class="note">health check 통과 기준</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">PM2 관리 텔레그램 봇</div>
+        <div class="value">7<span class="unit">개 프로세스</span></div>
+        <div class="note">방과후 연결점은 volt_class 1개뿐</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">이번 달 자동화 실행 기록</div>
+        <div class="value">0<span class="unit">건 (알림장+콘텐츠)</span></div>
+        <div class="note">로그는 신설, 실사용 대기 중</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">미해결 결정·HOLD 항목</div>
+        <div class="value">4<span class="unit">건</span></div>
+        <div class="note">아래 액션 아이템 표 참고</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">시스템별 현황</h2>
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="name">방과후 자동화 엔진</div>
+            <div class="sub-name">2세대 · D:\Workspace\Projects\afterschool-engine</div>
+          </div>
+          <span class="badge good"><span class="dot"></span>가동 중</span>
+        </div>
+        <ul class="facts">
+          <li>FastAPI 상시 가동, <code>GET /health</code> = <code>{"ok":true}</code> 확인(2026-07-31)</li>
+          <li>스케줄러 7개 잡, Supabase 정본 + Notion + Obsidian(vault) 연동</li>
+          <li>산출물 SSOT: <code>data/output/&lt;YYYY-MM&gt;/</code> · 학생명단 SSOT: <code>vault/after-school/학생명단/</code></li>
+          <li>정본 템플릿 원본은 <code>apps/afterschool/…/template</code> — 엔진이 매번 읽는 살아있는 의존성(삭제 금지)</li>
+          <li>2026-07-31 3폴더 통합·경로 재배선 완료, dry-run 6개교 전부 탐지</li>
+        </ul>
+        <div class="issue-box none">
+          <b>완료(2026-08-03)</b> — api.py를 학교·출결·문서·영상 4개 라우터로 분리(P1-4). 이후 추가된 "학기별 프로그램 활동결과 평가"(교사 입력, /semester-eval/*) 기능까지 포함해 재가동 완료 — health 통과, routes=29 라이브 확인.
+        </div>
+        <div class="issue-box">
+          <b>잔여 이슈</b> — P0 보안: 대시보드 3개 HTML(index/attendance-entry/roster)에 Supabase 키 하드코딩 아직 미해결 · _to_delete(113.5MB) 사용자 직접 삭제 대기 · doc_worker.py 백그라운드 워커 기동 여부 미확인(점검 권장)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="name">텔레그램 봇 플릿</div>
+            <div class="sub-name">PM2 관리 · 7개 프로세스</div>
+          </div>
+          <span class="badge good"><span class="dot"></span>가동 중</span>
+        </div>
+        <ul class="facts">
+          <li>yd_volt_class · yd_volt_lab · yd_volt_studio · yd_slack_jarvis · youdefine_proactive_nudge · yd_genesis_handoff · yd_genesis_bot</li>
+          <li>소스·실행 위치: <code>10_Agent_Team\yousam_agents\bots\</code> (PM2가 프로세스로 관리), 대화 LLM은 Gemini 2.5-flash(Claude 아님)</li>
+          <li>volt_class 봇만 <code>AFTERSCHOOL_DIR</code>로 방과후 엔진에 연결(다른 봇엔 연결 없음)</li>
+          <li>재시작은 반드시 <code>pm2 restart</code> — 수동 python 실행 시 중복 폴링→텔레그램 409 충돌</li>
+        </ul>
+        <div class="issue-box none">
+          <b>정정(2026-08-03)</b> — 이전 버전의 "G:\ vs D:\Project\gyeongnam_ai 실행 위치 HOLD"는 잘못된 항목이었음. gyeongnam_ai는 텔레그램과 무관한 별개 프로젝트라고 사용자가 확인(action-ledger #22에 이미 배제 기록됨) — 항목 삭제.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="name">ContentFlow</div>
+            <div class="sub-name">콘텐츠 자동 발행 파이프라인 · /content-flow</div>
+          </div>
+          <span class="badge warning"><span class="dot"></span>초안까지만 자동화</span>
+        </div>
+        <ul class="facts">
+          <li>원본 1편 → 7플랫폼 초안(인터넷신문·스레드·네이버블로그·인스타그램·X·구글블로그·페이스북)</li>
+          <li>Strict Harness 모드 — 초안 생성까지만 자동, <b>실제 게시(발행)는 금지</b>, 승인 후 수동 게시</li>
+          <li>페르소나 SSOT: <code>knowledge/yousam-persona.md</code></li>
+          <li>아카이브: <code>ledger/contentflow-log.md</code> 2026-08-03 신설 — 실행 기록 아직 0건</li>
+        </ul>
+        <div class="issue-box">
+          <b>미해결</b> — 명령 정본(D:\OpenClawData\Skill\.claude\commands\content-flow.md)이 이 세션과 연결되지 않아, 페르소나 경로·아카이브 방식 갱신을 정본에 수동 반영해야 함
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="name">카카오 알림장 발송</div>
+            <div class="sub-name">드론 방과후 학부모 안내 · notice-log</div>
+          </div>
+          <span class="badge serious"><span class="dot"></span>수동 운영</span>
+        </div>
+        <ul class="facts">
+          <li>drone-notice-writer 스킬로 문안 생성 → 현재는 수동 발송(사용자 결정: "현행 유지 + 사전 조사 후 결정")</li>
+          <li><code>ledger/notice-log.md</code> 2026-08-03 신설(호암초·가야초·장복초 대상) — 실제 발송 기록 아직 0건</li>
+          <li>자동화 조사 완료(draft): Apps Script(트리거) → SOLAPI → 알림톡/친구톡 추천안</li>
+        </ul>
+        <div class="issue-box">
+          <b>결정 대기</b> — 학부모 채널친구 여부 · 알림톡 템플릿 변수 커버리지 · 비용 · 개인정보(전화번호) 동의 절차 · 비즈니스 채널 전환 여부
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="name">Slack (Jarvis)</div>
+            <div class="sub-name">yd_slack_jarvis · PM2 #3 · 공식 승인 채널</div>
+          </div>
+          <span class="badge good"><span class="dot"></span>가동 중</span>
+        </div>
+        <ul class="facts">
+          <li>역할: 팀(총괄샘 등) 공식 <b>접수·보고·승인</b> 채널 — slack-approval-flow 스킬</li>
+          <li>Telegram과 역할 분담: Telegram=모바일 빠른 확인/긴급 처리, 공식 승인은 항상 Slack으로 전달</li>
+          <li>운영 규칙 문서: <code>yousam_agents\vault\10_경영\Slack_Telegram_운영규칙.md</code></li>
+          <li>실행 봇: PM2 <code>yd_slack_jarvis</code>(#3), 소스는 <code>10_Agent_Team\yousam_agents\bots\</code></li>
+        </ul>
+        <div class="issue-box none">
+          <b>확인(2026-08-03)</b> — #10-class 채널 직접 조회로 실시간 가동 확인: 2026-08-02 18:00까지 매일 저녁 스케줄 알림장 정상 발행 중, 2026-07-29엔 사용자 명령(<code>@Jarvis 월간지도계획서 발행</code>)→멀티에이전트(CopyMaker→Reviewer) 실행→승인 대기 보고까지 실사용 라운드트립 확인. YouDefine-AI-OS는 yousam_agents를 가리키기만 함(물리 통합 금지, 판단30).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="name">SNS 자동 발행</div>
+            <div class="sub-name">채널 직접 게시 자동화</div>
+          </div>
+          <span class="badge muted"><span class="dot"></span>미구현</span>
+        </div>
+        <ul class="facts">
+          <li>ContentFlow는 초안 생성까지만 — 채널에 직접 올리는 발행 자동화는 정책상 현재 금지(승인 후 수동 게시)</li>
+          <li>ContentFlow 문서상 "안정화 후 Adaptive(자동 게시 일부 허용)로 점진 전환" 계획만 존재</li>
+        </ul>
+        <div class="issue-box none">
+          <b>계획</b> — 프로젝트 지침의 "SNS자동발행" 항목은 아직 설계 단계, 실행 이력 없음
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">미해결 액션 아이템 (4건)</h2>
+    <table>
+      <thead>
+        <tr><th style="width:34%">항목</th><th style="width:40%">내용</th><th style="width:26%">담당</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="item-name">카카오 알림톡 자동화 확정</td>
+          <td>Apps Script → SOLAPI → 알림톡/친구톡 추천안 중 최종 방식·비용·개인정보 절차 결정</td>
+          <td class="owner">사용자 결정</td>
+        </tr>
+        <tr>
+          <td class="item-name">/content-flow 정본 동기화</td>
+          <td>D:\OpenClawData\Skill\.claude\commands\content-flow.md에 페르소나 경로·아카이브 방식 갱신 반영</td>
+          <td class="owner">사용자 수동 반영</td>
+        </tr>
+        <tr>
+          <td class="item-name">_to_delete 폴더 삭제</td>
+          <td>13_Multi_Agent\_방과후_아카이브\_to_delete (113.5MB, PowerShell.msi 등) 최종 확인 후 삭제</td>
+          <td class="owner">사용자 직접 삭제</td>
+        </tr>
+        <tr>
+          <td class="item-name">AKM-You 통합</td>
+          <td>D:\Project\AKM-You(지식노트4+도구4)를 OS 내부로 이관 예정 — D: placeholder라 사용자가 G:로 이동 후 통합</td>
+          <td class="owner">사용자 이동</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 class="section-title">최근 활동 (action-ledger 최근 5건)</h2>
+    <div class="timeline">
+      <div class="t-row">
+        <div class="t-date">2026-08-03 · #27</div>
+        <div class="t-desc">방과후 엔진 재가동(start_engine.bat) — health 통과, 활동결과 평가 신규 라우트(/semester-eval/*) 포함 routes=29 라이브 확인. doc_worker 프로세스만 미확인</div>
+      </div>
+      <div class="t-row">
+        <div class="t-date">2026-08-03 · #26</div>
+        <div class="t-desc">Slack #10-class 채널 직접 조회로 Jarvis 봇 실시간 가동 확인(전날 18:00 알림장 발행 + 실사용 명령 라운드트립 이력) — "온라인 여부 미확인" 항목 해소</div>
+      </div>
+      <div class="t-row">
+        <div class="t-date">2026-08-03 · #25</div>
+        <div class="t-desc">사용자가 구 12_Autosystem 빈 폴더 직접 삭제 완료, device_list_dir로 재확인</div>
+      </div>
+      <div class="t-row">
+        <div class="t-date">2026-08-03 · #24</div>
+        <div class="t-desc">api.py를 학교·출결·문서·영상 4개 라우터로 분리(P1-4, 순수 이동). 원본 백업 + import 테스트 통과, 엔진 재시작은 미실행</div>
+      </div>
+      <div class="t-row">
+        <div class="t-date">2026-08-03 · #23</div>
+        <div class="t-desc">운영 시스템 현황 대시보드(HTML) 제작 — 6개 시스템 + 미해결 액션아이템 종합</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    출처 문서: <code>ledger/action-ledger.md</code> · <code>ledger/notice-log.md</code> · <code>ledger/contentflow-log.md</code> ·
+    <code>ledger/2026-07-31_afterschool-consolidation.md</code> · <code>knowledge/kakao-notice-automation-research.md</code> ·
+    <code>knowledge/contentflow-command.md</code> · <code>INDEX.md</code><br>
+    이 대시보드는 정적 스냅샷입니다. 다음에 "운영 대시보드 갱신해줘"라고 요청하면 위 원본 문서를 다시 조회해 최신화합니다 — 별도 새 문서를 만들지 않습니다.
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var stored = null;
+    try { stored = window.__themePref || null; } catch (e) {}
+    function apply(pref) {
+      if (pref === 'light' || pref === 'dark') {
+        root.setAttribute('data-theme', pref);
+      } else {
+        root.removeAttribute('data-theme');
+      }
+      document.querySelectorAll('[data-theme-btn]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-theme-btn') === (pref || 'system')));
+      });
+    }
+    document.querySelectorAll('[data-theme-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pref = btn.getAttribute('data-theme-btn');
+        window.__themePref = pref === 'system' ? null : pref;
+        apply(window.__themePref);
+      });
+    });
+    apply(stored);
+  })();
+</script>
+</body>
+</html>

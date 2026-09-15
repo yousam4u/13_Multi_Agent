@@ -1,0 +1,12 @@
+{
+  "request_id": "REQ-20260823-001",
+  "requester": "You쌤",
+  "channel": "slack",
+  "request_type": "문서생성",
+  "summary": "승인된 원본으로 월간 업무 문서를 생성한다.",
+  "source_paths": ["G:\\승인된_원본\\입력.xlsx"],
+  "deadline": "2026-08-31T18:00:00+09:00",
+  "approval_required": true,
+  "contains_personal_data": false
+}
+

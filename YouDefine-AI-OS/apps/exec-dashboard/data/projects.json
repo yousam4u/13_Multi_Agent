@@ -1,0 +1,68 @@
+[
+  {
+    "id": 1,
+    "name": "YouDefine-AI-OS",
+    "status": "진행",
+    "progress": 70,
+    "detail": "개념층 7종 완성 · 4채널(캘린더·메시징·메일·로그) 연동 진행중",
+    "path": "G:\\내 드라이브\\13_Multi_Agent\\YouDefine-AI-OS",
+    "note": "본 시스템 — 개념층 7종 완성, 4채널 연동 진행",
+    "overview": "You쌤 전체 업무(방과후·콘텐츠·멀티에이전트)를 하나의 개념층+대시보드로 통합 운영하는 본 시스템.",
+    "next": "지식망 문서 정리 마무리 → 스냅샷 대시보드에도 인트라넷 스타일 이식"
+  },
+  {
+    "id": 2,
+    "name": "방과후 자동화",
+    "status": "운영",
+    "progress": 90,
+    "detail": "2세대 엔진 안정 운영 · Jarvis 봇 통합 완료(08-10)",
+    "path": "D:\\Workspace\\Projects\\afterschool-engine\\data\\output",
+    "note": "2세대 엔진 · Jarvis 봇 통합(08-10)",
+    "overview": "5개교 드론 방과후 수업의 서류 생성·알림장·출결을 엔진(파이썬)으로 자동화.",
+    "next": "월말 청구서 자동 생성 검증 → 9월 개학 시간표 반영"
+  },
+  {
+    "id": 3,
+    "name": "스토리팩토리",
+    "status": "진행",
+    "progress": 40,
+    "detail": "작품별 book.pdf 생성 파이프라인 · library 정리중",
+    "path": "D:\\Project\\...\\works",
+    "note": "작품별 book.pdf · library 보유",
+    "overview": "학생 작품을 book.pdf로 자동 제작·아카이빙하는 파이프라인.",
+    "next": "library 폴더 구조 정리 → 최근 작품 book.pdf 일괄 재생성"
+  },
+  {
+    "id": 4,
+    "name": "멀티에이전트",
+    "status": "진행",
+    "progress": 55,
+    "detail": "6본부 24샘 구성 · 봇 플릿 순차 배치중",
+    "path": "G:\\내 드라이브\\10_Agent_Team\\yousam_agents",
+    "note": "6본부 24샘 · 봇 플릿",
+    "overview": "6본부 24샘 체계로 역할별 AI 봇(Slack/Telegram)을 운영하는 멀티에이전트 팀 구조.",
+    "next": "미배치 본부 봇 순차 배치 → PM2 상태 안정화 확인"
+  },
+  {
+    "id": 5,
+    "name": "콘텐츠공방",
+    "status": "진행",
+    "progress": 50,
+    "detail": "ContentFlow 연계 · 강의 pptx 제작 진행중",
+    "path": "content-own\\outputs",
+    "note": "ContentFlow 연계 · 강의 pptx",
+    "overview": "블로그·SNS 원고를 ContentFlow로 다채널 변환·발행하고 강의 pptx를 제작.",
+    "next": "이번달 강의 pptx 3종 마감 → 발행 로그 탭과 연동 점검"
+  },
+  {
+    "id": 6,
+    "name": "Fable",
+    "status": "진행",
+    "progress": 30,
+    "detail": "블로그 초안 파이프라인 초기 구축중",
+    "path": "drafts\\blog-draft_<날짜>.md",
+    "note": "블로그 초안 파이프라인",
+    "overview": "일상·업무 기록을 블로그 초안으로 자동 변환하는 개인 아카이빙 파이프라인.",
+    "next": "초안 생성 트리거 자동화 → 첫 발행 테스트"
+  }
+]

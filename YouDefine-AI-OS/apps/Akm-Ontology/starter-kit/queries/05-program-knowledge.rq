@@ -1,0 +1,14 @@
+PREFIX akm: <https://you-sam.example/akm/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?programTitle ?knowledgeTitle ?type ?status
+WHERE {
+  ?knowledge akm:appliesTo ?program ;
+             a ?type ;
+             akm:status ?status ;
+             dcterms:title ?knowledgeTitle .
+  ?program dcterms:title ?programTitle .
+  FILTER (?type IN (akm:KnowledgeItem, akm:Rule, akm:Procedure))
+}
+ORDER BY ?programTitle ?knowledgeTitle
+
