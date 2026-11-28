@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { BrandBlocks } from "@/components/brand-blocks";
 import { Graphic } from "@/components/slides/graphics";
@@ -327,15 +326,12 @@ function AuditCover({
           {slide.subtitle}
         </p>
       </div>
-      <div className="flex shrink-0 items-end justify-between gap-4 border-t pt-[1.6cqh]" style={{ borderColor: theme.line }}>
+      <div className="shrink-0 border-t pt-[1.6cqh]" style={{ borderColor: theme.line }}>
         <p className="t-meta flex flex-wrap gap-x-[2cqw] gap-y-1 font-semibold" style={{ color: theme.muted }}>
           {meta.map((item) => (
             <span key={item}>{item}</span>
           ))}
         </p>
-        <span className="audit-monogram grid size-[5.6cqw] shrink-0 place-items-center" style={{ background: theme.fill }} aria-hidden>
-          <Image src="/brand/youdefine-symbol-white.png" alt="" width={64} height={64} className="size-[3.4cqw]" />
-        </span>
       </div>
     </div>
   );

@@ -65,7 +65,7 @@ Use this theme for my slides. Ask me what the presentation is about first, then 
 
 ## 이전 테마 — Audit (KPMG Style)
 
-색과 배치는 [SlideSpeak Slide Design Prompts](https://slidespeak.co/slide-design-prompts)의 **KPMG Style**(`prompts/kpmg-style/PROMPT.md`)을 교실 화면에 맞춘 것입니다. 2026-11-28 사용자가 프롬프트를 직접 지정했습니다. 원문 라이선스는 [MIT](https://github.com/SlideSpeak/slide-design-prompts/blob/main/LICENSE)입니다. 비공식 오마주이며 KPMG와 관련이 없고, KPMG 로고·네 칸 마크·태그라인은 쓰지 않습니다. 표지 오른쪽 아래 남색 정사각형에는 YouDefine 심볼(흰색)을 넣습니다.
+색과 배치는 [SlideSpeak Slide Design Prompts](https://slidespeak.co/slide-design-prompts)의 **KPMG Style**(`prompts/kpmg-style/PROMPT.md`)을 교실 화면에 맞춘 것입니다. 2026-11-28 사용자가 프롬프트를 직접 지정했습니다. 원문 라이선스는 [MIT](https://github.com/SlideSpeak/slide-design-prompts/blob/main/LICENSE)입니다. 비공식 오마주이며 KPMG와 관련이 없고, KPMG 로고·네 칸 마크·태그라인은 쓰지 않습니다. 표지 오른쪽 아래 남색 정사각형(모노그램)은 2026-11-28 사용자 요청으로 뺐습니다. 브랜드는 꼬리말 "You쌤융합교육원"으로 보입니다.
 
 드론·코딩·메타버스·교사연수 네 템플릿이 모두 이 테마를 씁니다 (`src/lib/themes.ts`의 `audit`, motif `audit`). 앱 화면(로그인·목록·편집·강사 화면)은 YouDefine 브랜드 색 그대로입니다.
 
