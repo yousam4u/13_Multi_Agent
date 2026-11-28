@@ -12,7 +12,7 @@ import { GRAPHIC_IDS, type GraphicId, type Slide } from "@/lib/types";
 export function SlideFields({ slide, onChange }: { slide: Slide; onChange: (slide: Slide) => void }) {
   return (
     <div className="grid gap-3">
-      <p className="text-xs font-bold tracking-wide text-[#1f4d45]">{LAYOUT_LABEL[slide.layout]}</p>
+      <p className="text-xs font-bold tracking-wide text-[#0A47C2]">{LAYOUT_LABEL[slide.layout]}</p>
       {slide.layout === "cover" ? <CoverFields slide={slide} onChange={onChange} /> : null}
       {slide.layout === "bullets" ? <BulletFields slide={slide} onChange={onChange} /> : null}
       {slide.layout === "split" ? <SplitFields slide={slide} onChange={onChange} /> : null}
@@ -328,7 +328,7 @@ function QuizFields({
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
-              className="text-xs font-bold text-[#1f4d45]"
+              className="text-xs font-bold text-[#0A47C2]"
               aria-pressed={choice.correct}
               onClick={() =>
                 onChange({

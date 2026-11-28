@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BrandBlocks } from "@/components/brand-blocks";
 import { Wordmark } from "@/components/wordmark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,10 +33,10 @@ export function LoginForm({ demoId, demoPassword }: { demoId?: string; demoPassw
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_0.9fr]">
-      <section className="relative hidden overflow-hidden bg-[#123f4a] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(circle at 20% 20%, #7dd3fc, transparent 40%), radial-gradient(circle at 80% 70%, #fb7185, transparent 35%)" }} />
+      <section className="relative hidden overflow-hidden bg-[#0A1B3A] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <BrandBlocks onDark className="absolute -bottom-10 -right-10 w-80 opacity-90" />
         <div className="relative">
-          <p className="text-sm font-semibold text-white/70">카드뉴스 강의실</p>
+          <p className="text-sm font-semibold text-white/80">You쌤융합교육원 강의실</p>
           <h1 className="mt-4 max-w-md text-5xl font-extrabold leading-tight text-balance">한 장의 슬라이드, 같은 순간의 교실</h1>
         </div>
         <p className="relative max-w-sm text-sm leading-relaxed text-white/75">
@@ -56,7 +57,7 @@ export function LoginForm({ demoId, demoPassword }: { demoId?: string; demoPassw
             <Input autoComplete="current-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
           </label>
           {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
-          <Button type="submit" disabled={pending} className="bg-[#1f4d45] text-white hover:bg-[#163832]">
+          <Button type="submit" disabled={pending} className="bg-[#0A47C2] text-white hover:bg-[#0A1B3A]">
             {pending ? "들어가는 중" : "강의실 들어가기"}
           </Button>
         </form>
@@ -65,7 +66,7 @@ export function LoginForm({ demoId, demoPassword }: { demoId?: string; demoPassw
             <p className="font-bold">데모 계정</p>
             <p className="mt-2 text-muted-foreground">아이디 <span className="font-semibold text-foreground">{demoId}</span></p>
             <p className="text-muted-foreground">비밀번호 <span className="font-semibold text-foreground">{demoPassword}</span></p>
-            <button type="button" className="mt-3 text-sm font-semibold text-[#1f4d45]" onClick={() => { setId(demoId); setPassword(demoPassword); }}>
+            <button type="button" className="mt-3 text-sm font-semibold text-[#0A47C2]" onClick={() => { setId(demoId); setPassword(demoPassword); }}>
               데모 계정 채우기
             </button>
           </div>

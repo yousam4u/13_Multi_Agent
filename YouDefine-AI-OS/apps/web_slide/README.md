@@ -2,7 +2,7 @@
 
 You쌤 유희진이 강의 슬라이드를 만들고, 수업 중에 학생 화면을 같은 장으로 맞추거나 자유롭게 넘겨 주는 웹 앱입니다. 학생은 로그인하지 않습니다. QR 또는 숫자 4자리로 들어옵니다.
 
-슬라이드 색과 배치는 [SlideSpeak Slide Design Prompts](https://slidespeak.co/slide-design-prompts)에서 골랐습니다. 원문과 우리 교실용으로 고친 문장은 [docs/design-themes.md](docs/design-themes.md)에 있습니다. 프롬프트는 [MIT](https://github.com/SlideSpeak/slide-design-prompts/blob/main/LICENSE)이며 상업적 사용이 가능합니다. 출처는 [SlideSpeak/slide-design-prompts](https://github.com/SlideSpeak/slide-design-prompts)입니다.
+슬라이드 색과 배치는 [SlideSpeak Slide Design Prompts](https://slidespeak.co/slide-design-prompts)의 **Atlassian Style**을 YouDefine 브랜드 색에 맞춘 **YouDefine Playbook** 테마입니다. 원문과 우리 교실용으로 고친 문장은 [docs/design-themes.md](docs/design-themes.md)에 있습니다. 프롬프트는 [MIT](https://github.com/SlideSpeak/slide-design-prompts/blob/main/LICENSE)이며 상업적 사용이 가능합니다. 출처는 [SlideSpeak/slide-design-prompts](https://github.com/SlideSpeak/slide-design-prompts)입니다.
 
 ## 데모 계정
 

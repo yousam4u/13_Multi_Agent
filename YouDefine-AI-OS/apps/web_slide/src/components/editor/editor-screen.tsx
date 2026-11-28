@@ -196,8 +196,8 @@ export function EditorScreen({ deckId }: { deckId: string }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f6f1e8] lg:h-dvh">
-      <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-[#fffdf8] px-4 py-3">
+    <div className="flex min-h-dvh flex-col bg-[#F5F8FC] lg:h-dvh">
+      <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-[#FFFFFF] px-4 py-3">
         <Wordmark />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold">{deck.title}</p>
@@ -212,12 +212,12 @@ export function EditorScreen({ deckId }: { deckId: string }) {
           <Download />
           JSON
         </Button>
-        <Button type="button" className="bg-[#e25b45] text-white hover:bg-[#c2412d]" onClick={() => void present()}>
+        <Button type="button" className="bg-[#0A47C2] text-white hover:bg-[#0B3FAE]" onClick={() => void present()}>
           수업 시작
         </Button>
       </header>
       <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[240px_minmax(0,1fr)_320px]">
-        <aside className="border-b border-border bg-[#fffdf8] lg:overflow-y-auto lg:border-r lg:border-b-0">
+        <aside className="border-b border-border bg-[#FFFFFF] lg:overflow-y-auto lg:border-r lg:border-b-0">
           <div className="flex items-center justify-between px-3 py-3">
             <p className="text-sm font-bold">슬라이드</p>
             <DropdownMenu>
@@ -253,7 +253,7 @@ export function EditorScreen({ deckId }: { deckId: string }) {
                   onClick={() => setSelected(index)}
                   className={cn(
                     "w-full rounded-2xl border px-3 py-2 text-left",
-                    index === selected ? "border-[#1f4d45] bg-[#e7f2ef]" : "border-border bg-white",
+                    index === selected ? "border-[#0A47C2] bg-[#EEF4FF]" : "border-border bg-white",
                   )}
                 >
                   <span className="text-[11px] font-bold text-muted-foreground">
@@ -265,7 +265,7 @@ export function EditorScreen({ deckId }: { deckId: string }) {
             ))}
           </ul>
         </aside>
-        <section className="min-h-[280px] bg-[#ebe4d8] p-3 sm:p-5 lg:min-h-0">
+        <section className="min-h-[280px] bg-[#E9EEF5] p-3 sm:p-5 lg:min-h-0">
           <div className="h-[42vh] min-h-[240px] overflow-hidden rounded-[24px] shadow-lg lg:h-full">
             <StageFrame>
               <SlideView
@@ -279,7 +279,7 @@ export function EditorScreen({ deckId }: { deckId: string }) {
             </StageFrame>
           </div>
         </section>
-        <aside id="main" className="border-t border-border bg-[#fffdf8] lg:overflow-y-auto lg:border-t-0 lg:border-l">
+        <aside id="main" className="border-t border-border bg-[#FFFFFF] lg:overflow-y-auto lg:border-t-0 lg:border-l">
           <div className="grid gap-5 p-4">
             <section className="grid gap-3">
               <h2 className="text-sm font-bold">카드뉴스 표지</h2>
@@ -310,7 +310,7 @@ export function EditorScreen({ deckId }: { deckId: string }) {
                     aria-pressed={deck.template === theme.id}
                     className={cn(
                       "rounded-2xl border p-2 text-left",
-                      deck.template === theme.id ? "border-[#1f4d45] ring-2 ring-[#1f4d45]/30" : "border-border",
+                      deck.template === theme.id ? "border-[#0A47C2] ring-2 ring-[#0A47C2]/30" : "border-border",
                     )}
                     onClick={() =>
                       commit((current) => ({
@@ -389,7 +389,7 @@ export function EditorScreen({ deckId }: { deckId: string }) {
                 }
               />
             </section>
-            <Link href="/" className="inline-flex items-center gap-1 text-sm font-semibold text-[#1f4d45]">
+            <Link href="/" className="inline-flex items-center gap-1 text-sm font-semibold text-[#0A47C2]">
               <ChevronLeft className="size-4" /> 강좌 목록
             </Link>
           </div>

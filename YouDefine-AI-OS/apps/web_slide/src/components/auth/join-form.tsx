@@ -42,7 +42,7 @@ export function JoinForm() {
               inputMode="numeric"
               autoComplete={index === 0 ? "one-time-code" : "off"}
               aria-label={`참여 코드 ${index + 1}번째 숫자`}
-              className="h-16 w-full rounded-2xl border border-border bg-white text-center text-3xl font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#1f4d45]"
+              className="h-16 w-full rounded-2xl border border-border bg-white text-center text-3xl font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#0A47C2]"
               value={digit}
               onChange={(event) => update(index, event.target.value)}
               onKeyDown={(event) => {
@@ -59,13 +59,13 @@ export function JoinForm() {
             />
           ))}
         </div>
-        <Button type="submit" className="mt-6 w-full bg-[#e25b45] text-white hover:bg-[#c2412d]" disabled={digits.some((digit) => !digit)}>
+        <Button type="submit" className="mt-6 w-full bg-[#0A47C2] text-white hover:bg-[#0B3FAE]" disabled={digits.some((digit) => !digit)}>
           들어가기
         </Button>
       </form>
       <p className="mt-8 text-sm text-muted-foreground">
         QR이 있다면 카메라로 비추면 이 화면을 건너뛰어요.{" "}
-        <Link href="/login" className="font-semibold text-[#1f4d45]">
+        <Link href="/login" className="font-semibold text-[#0A47C2]">
           강사 선생님이신가요?
         </Link>
       </p>

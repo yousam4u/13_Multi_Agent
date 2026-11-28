@@ -170,7 +170,7 @@ export function CatalogScreen() {
       <main id="main" className="mt-8 flex-1">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm font-semibold text-[#1f4d45]">강의 카드</p>
+            <p className="text-sm font-semibold text-[#0A47C2]">강의 카드</p>
             <h1 className="mt-1 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">오늘 어떤 수업을 열까요</h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
               카드뉴스로 강좌를 고르고, 편집하거나 바로 수업을 시작해요. 학생은 로그인 없이 QR과 참여 코드로 들어옵니다.
@@ -185,7 +185,7 @@ export function CatalogScreen() {
               <LayoutTemplate />
               템플릿으로 새 강의 만들기
             </Button>
-            <Button type="button" className="bg-[#e25b45] text-white hover:bg-[#c2412d]" onClick={() => setCreating(true)}>
+            <Button type="button" className="bg-[#0A47C2] text-white hover:bg-[#0B3FAE]" onClick={() => setCreating(true)}>
               <Plus />
               새 강좌 만들기
             </Button>
@@ -215,7 +215,7 @@ export function CatalogScreen() {
                   aria-selected={active}
                   className={cn(
                     "h-10 shrink-0 rounded-full px-4 text-sm font-semibold",
-                    active ? "bg-[#1f4d45] text-white" : "bg-white text-foreground ring-1 ring-border",
+                    active ? "bg-[#0A47C2] text-white" : "bg-white text-foreground ring-1 ring-border",
                   )}
                   onClick={() => setFilter(item.id)}
                 >
@@ -298,7 +298,7 @@ export function CatalogScreen() {
                     key={theme.id}
                     type="button"
                     aria-pressed={active}
-                    className={cn("rounded-2xl border p-3 text-left", active ? "border-[#1f4d45] ring-2 ring-[#1f4d45]/30" : "border-border")}
+                    className={cn("rounded-2xl border p-3 text-left", active ? "border-[#0A47C2] ring-2 ring-[#0A47C2]/30" : "border-border")}
                     onClick={() => setDraft({ ...draft, template: theme.id })}
                   >
                     <span className="mb-2 block h-10 rounded-xl" style={{ background: theme.poster, boxShadow: `inset 0 -6px 0 ${theme.fill}` }} />
@@ -328,7 +328,7 @@ export function CatalogScreen() {
           </DialogHeader>
           {templateState === "loading" ? <p className="text-sm text-muted-foreground">템플릿을 불러오는 중이에요.</p> : null}
           {templateState === "error" ? (
-            <div className="rounded-2xl bg-[#f6f1e8] px-4 py-6 text-center">
+            <div className="rounded-2xl bg-[#F5F8FC] px-4 py-6 text-center">
               <p className="text-sm font-semibold">템플릿을 불러오지 못했어요.</p>
               <Button type="button" className="mt-3" onClick={() => void openTemplates()}>
                 다시 시도
@@ -353,13 +353,13 @@ export function CatalogScreen() {
                           key={item.id}
                           type="button"
                           data-testid={`template-${item.id}`}
-                          className="rounded-2xl border border-border bg-white p-3 text-left hover:border-[#1f4d45]"
+                          className="rounded-2xl border border-border bg-white p-3 text-left hover:border-[#0A47C2]"
                           onClick={() => void createFromTemplate(item.id)}
                         >
                           <span className="mb-2 block h-2 rounded-full" style={{ background: theme?.fill }} />
                           <span className="block text-sm font-bold">{item.title}</span>
                           <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{item.summary}</span>
-                          <span className="mt-2 block text-[11px] font-semibold text-[#1f4d45]">
+                          <span className="mt-2 block text-[11px] font-semibold text-[#0A47C2]">
                             {item.audience} · {item.slideCount}장
                           </span>
                         </button>

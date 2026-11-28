@@ -100,7 +100,7 @@ export function DeckCard({
         <Button
           type="button"
           data-testid="start-class"
-          className="h-9 flex-1 bg-[#e25b45] text-white hover:bg-[#c2412d]"
+          className="h-9 flex-1 bg-[#0A47C2] text-white hover:bg-[#0B3FAE]"
           disabled={pending}
           onClick={() => void begin()}
         >

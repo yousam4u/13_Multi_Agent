@@ -190,7 +190,7 @@ export function PresenterScreen({ code }: { code: string }) {
 
   if (error) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#171411] px-6 text-center text-white">
+      <div className="grid min-h-dvh place-items-center bg-[#0A1B3A] px-6 text-center text-white">
         <div>
           <p className="text-lg font-bold">{error}</p>
           <Button asChild className="mt-4">
@@ -208,7 +208,7 @@ export function PresenterScreen({ code }: { code: string }) {
       );
     }
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#171411] text-sm text-white/70">수업 화면을 준비하고 있어요</div>
+      <div className="grid min-h-dvh place-items-center bg-[#0A1B3A] text-sm text-white/70">수업 화면을 준비하고 있어요</div>
     );
   }
 
@@ -218,7 +218,7 @@ export function PresenterScreen({ code }: { code: string }) {
   const joinUrlIsLocal = Boolean(joinUrl) && originIsLoopback(joinUrl);
 
   return (
-    <div className="flex h-dvh flex-col bg-[#171411] text-white">
+    <div className="flex h-dvh flex-col bg-[#0A1B3A] text-white">
       <header className="flex shrink-0 flex-wrap items-center gap-2 px-3 py-2 sm:px-5">
         <Wordmark tone="light" />
         <p className="min-w-0 flex-1 truncate text-sm text-white/75">{state.deck.title}</p>
@@ -252,13 +252,13 @@ export function PresenterScreen({ code }: { code: string }) {
           />
         </StageFrame>
         {overview ? (
-          <div className="absolute inset-0 overflow-y-auto bg-[#171411]/95 p-4">
+          <div className="absolute inset-0 overflow-y-auto bg-[#0A1B3A]/95 p-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {state.deck.slides.map((item, itemIndex) => (
                 <button
                   key={item.id}
                   type="button"
-                  className={cn("overflow-hidden rounded-xl text-left ring-2", itemIndex === index ? "ring-[#e25b45]" : "ring-transparent")}
+                  className={cn("overflow-hidden rounded-xl text-left ring-2", itemIndex === index ? "ring-[#0A47C2]" : "ring-transparent")}
                   onClick={() => {
                     goTo(itemIndex);
                     setOverview(false);
@@ -302,7 +302,7 @@ export function PresenterScreen({ code }: { code: string }) {
               type="button"
               data-testid="mode-follow"
               aria-pressed={state.mode === "follow"}
-              className={cn("rounded-full px-3 py-2 text-sm font-bold", state.mode === "follow" ? "bg-white text-[#171411]" : "text-white/75")}
+              className={cn("rounded-full px-3 py-2 text-sm font-bold", state.mode === "follow" ? "bg-white text-[#0A1B3A]" : "text-white/75")}
               onClick={() => void setMode("follow")}
             >
               강사 화면 따라오기
@@ -311,7 +311,7 @@ export function PresenterScreen({ code }: { code: string }) {
               type="button"
               data-testid="mode-free"
               aria-pressed={state.mode === "free"}
-              className={cn("rounded-full px-3 py-2 text-sm font-bold", state.mode === "free" ? "bg-white text-[#171411]" : "text-white/75")}
+              className={cn("rounded-full px-3 py-2 text-sm font-bold", state.mode === "free" ? "bg-white text-[#0A1B3A]" : "text-white/75")}
               onClick={() => void setMode("free")}
             >
               자유보기
@@ -323,7 +323,7 @@ export function PresenterScreen({ code }: { code: string }) {
             aria-pressed={state.freeLimit !== false}
             className={cn(
               "rounded-full px-3 py-2 text-sm font-bold",
-              state.freeLimit !== false ? "bg-[#e25b45] text-white" : "bg-white/10 text-white/75",
+              state.freeLimit !== false ? "bg-[#0A47C2] text-white" : "bg-white/10 text-white/75",
             )}
             onClick={() => void setFreeLimit(state.freeLimit === false)}
           >
@@ -340,7 +340,7 @@ export function PresenterScreen({ code }: { code: string }) {
               type="button"
               className={cn(
                 "shrink-0 rounded-full px-3 py-1 text-xs font-semibold",
-                itemIndex === index ? "bg-[#e25b45] text-white" : "bg-white/10 text-white/80",
+                itemIndex === index ? "bg-[#0A47C2] text-white" : "bg-white/10 text-white/80",
               )}
               onClick={() => goTo(itemIndex)}
             >
@@ -411,9 +411,9 @@ export function PresenterScreen({ code }: { code: string }) {
 
 function EndedScreen({ title }: { title: string }) {
   return (
-    <div className="grid min-h-dvh place-items-center bg-[#f6f1e8] px-6 text-center">
+    <div className="grid min-h-dvh place-items-center bg-[#F5F8FC] px-6 text-center">
       <div className="max-w-md">
-        <p className="text-sm font-semibold text-[#1f4d45]">{title}</p>
+        <p className="text-sm font-semibold text-[#0A47C2]">{title}</p>
         <h1 className="mt-3 text-3xl font-extrabold">수업이 종료되었어요</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">학생 화면도 함께 닫혔어요.</p>
         <Button asChild className="mt-6">

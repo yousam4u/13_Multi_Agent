@@ -184,7 +184,7 @@ export function StudentScreen({ code }: { code: string }) {
 
   if (phase === "loading" || !state) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#f6f1e8] px-6 text-center">
+      <div className="grid min-h-dvh place-items-center bg-[#F5F8FC] px-6 text-center">
         <p className="text-sm text-muted-foreground">수업에 연결하는 중</p>
       </div>
     );
@@ -192,7 +192,7 @@ export function StudentScreen({ code }: { code: string }) {
 
   if (phase === "error") {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#f6f1e8] px-6 text-center">
+      <div className="grid min-h-dvh place-items-center bg-[#F5F8FC] px-6 text-center">
         <div className="max-w-sm">
           <h1 className="text-2xl font-extrabold">연결이 오래 걸려요</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{errorText}</p>
@@ -206,7 +206,7 @@ export function StudentScreen({ code }: { code: string }) {
 
   if (state.status === "missing") {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#f6f1e8] px-6 text-center">
+      <div className="grid min-h-dvh place-items-center bg-[#F5F8FC] px-6 text-center">
         <div className="max-w-sm">
           <h1 className="text-2xl font-extrabold">참여 코드를 다시 확인해 주세요</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">없는 코드이거나, 수업이 아직 열리지 않았어요.</p>
@@ -220,9 +220,9 @@ export function StudentScreen({ code }: { code: string }) {
 
   if (state.status === "ended" || !state.deck) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#f6f1e8] px-6 text-center">
+      <div className="grid min-h-dvh place-items-center bg-[#F5F8FC] px-6 text-center">
         <div className="max-w-md">
-          <p className="text-sm font-semibold text-[#1f4d45]">{state.title}</p>
+          <p className="text-sm font-semibold text-[#0A47C2]">{state.title}</p>
           <h1 className="mt-3 text-3xl font-extrabold text-balance" data-testid="class-ended">수업이 종료되었어요</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">오늘 수업은 여기까지예요. 함께해 줘서 고마워요. 화면을 닫아도 괜찮아요.</p>
         </div>
@@ -250,12 +250,12 @@ export function StudentScreen({ code }: { code: string }) {
   }
 
   return (
-      <div className="flex min-h-dvh flex-col bg-[#f3efe6]">
+      <div className="flex min-h-dvh flex-col bg-[#EEF2F7]">
         <header className="flex items-center justify-between gap-3 px-4 py-3">
           <p className="min-w-0 truncate text-sm font-bold">{deck.title}</p>
           <span
             data-testid="student-mode"
-            className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#1f4d45] ring-1 ring-black/5"
+            className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0A47C2] ring-1 ring-black/5"
           >
             {following ? "강사 화면 따라가는 중" : "자유보기 모드"}
           </span>
@@ -292,7 +292,7 @@ export function StudentScreen({ code }: { code: string }) {
         </main>
         <footer className="flex flex-wrap items-center justify-center gap-2 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {following ? (
-            <p className="text-sm font-semibold text-[#1f4d45]">선생님 화면과 같은 장을 보고 있어요.</p>
+            <p className="text-sm font-semibold text-[#0A47C2]">선생님 화면과 같은 장을 보고 있어요.</p>
           ) : (
             <>
               <Button type="button" variant="secondary" aria-label="이전 슬라이드" disabled={index === 0} onClick={() => step(-1)}>

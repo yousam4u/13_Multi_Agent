@@ -58,25 +58,25 @@
 
 :root {
   --radius: 0.8rem;
-  --coral: #e25b45;
-  --background: #f6f1e8;
-  --foreground: #1c1917;
-  --card: #fffdf8;
-  --card-foreground: #1c1917;
-  --popover: #fffdf8;
-  --popover-foreground: #1c1917;
-  --primary: #1f4d45;
-  --primary-foreground: #f6f1e8;
-  --secondary: #efe6d8;
-  --secondary-foreground: #1c1917;
-  --muted: #efe6d8;
-  --muted-foreground: #5c564e;
-  --accent: #f3e6d8;
-  --accent-foreground: #1c1917;
-  --destructive: #c2412d;
-  --border: #e4d8c8;
-  --input: #e4d8c8;
-  --ring: #1f4d45;
+  --coral: #0A47C2;
+  --background: #F5F8FC;
+  --foreground: #0A1B3A;
+  --card: #FFFFFF;
+  --card-foreground: #0A1B3A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A1B3A;
+  --primary: #0A47C2;
+  --primary-foreground: #F5F8FC;
+  --secondary: #E9EEF5;
+  --secondary-foreground: #0A1B3A;
+  --muted: #E9EEF5;
+  --muted-foreground: #3A4560;
+  --accent: #EEF4FF;
+  --accent-foreground: #0A1B3A;
+  --destructive: #B42318;
+  --border: #DDE3EC;
+  --input: #DDE3EC;
+  --ring: #0A47C2;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -267,4 +267,16 @@
   width: 2.4rem;
   height: 2.4rem;
   font-size: 1.05rem;
+}
+/* YouDefine Playbook cover: on the phone card, drop the block column and stack the tiles. */
+.slide-root[data-fit="flow"] .playbook-cover {
+  grid-template-columns: 1fr;
+}
+.slide-root[data-fit="flow"] .playbook-art {
+  display: none;
+}
+.slide-root[data-fit="flow"] .playbook-tiles {
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }

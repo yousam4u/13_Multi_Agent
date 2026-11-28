@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BrandBlocks } from "@/components/brand-blocks";
 import { Graphic } from "@/components/slides/graphics";
 import { themeOf, type Theme } from "@/lib/themes";
 import type { Slide, TemplateId } from "@/lib/types";
@@ -51,10 +52,14 @@ export function SlideView({
               ) : null}
             </div>
             <footer
-              className="t-meta flex shrink-0 items-center justify-between pt-[1.5cqh]"
-              style={{ color: theme.muted }}
+              className={cn(
+                "t-meta flex shrink-0 items-center justify-between",
+                theme.motif === "playbook" ? "mt-[1.2cqh] border-t pt-[1.2cqh]" : "pt-[1.5cqh]",
+              )}
+              style={{ color: theme.muted, borderColor: theme.line }}
             >
-              <span>
+              <span className="flex items-center gap-[0.8cqw]">
+                {theme.motif === "playbook" ? <BrandBlocks variant="cluster" className="h-[1.6cqw] w-[1.6cqw] shrink-0" /> : null}
                 {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
               </span>
               <span>{instructor}</span>
@@ -111,6 +116,10 @@ function PhaseLegend({ theme }: { theme: Theme }) {
 }
 
 function markStyle(theme: Theme, index: number) {
+  if (theme.motif === "playbook" && theme.marks?.length) {
+    const mark = theme.marks[index % theme.marks.length];
+    return { background: mark.fill, color: mark.ink, borderColor: mark.fill, borderRadius: "999px" };
+  }
   const phase = theme.phases?.[index % (theme.phases.length || 1)];
   if (theme.motif === "phases" && phase) {
     return { background: phase.fill, color: phase.ink, borderColor: phase.fill, borderRadius: "999px" };
@@ -140,6 +149,7 @@ function Cover({
   slide: Extract<Slide, { layout: "cover" }>;
   theme: Theme;
 }) {
+  if (theme.motif === "playbook") return <PlaybookCover slide={slide} theme={theme} />;
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center justify-between gap-4">
@@ -168,6 +178,50 @@ function Cover({
       >
         <p className="font-semibold">{slide.instructor}</p>
         <p style={{ color: theme.muted }}>{slide.audience}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Atlassian-style cover: text left, metadata tiles, a pale-blue column of brand blocks right. */
+function PlaybookCover({
+  slide,
+  theme,
+}: {
+  slide: Extract<Slide, { layout: "cover" }>;
+  theme: Theme;
+}) {
+  const tiles = [
+    { label: "강사", value: slide.instructor },
+    { label: "대상", value: slide.audience },
+    { label: "수업 유형", value: theme.label },
+  ].filter((tile) => tile.value);
+  return (
+    <div className="playbook-cover grid h-full min-h-0 flex-1 grid-cols-[3fr_2fr] gap-[3cqw]">
+      <div className="flex min-h-0 flex-col justify-center">
+        <span
+          className="t-meta self-start px-[1cqw] py-[0.5cqh] font-extrabold"
+          style={{ background: theme.badgeBg, color: theme.badgeFg, borderRadius: "4px" }}
+        >
+          {slide.badge}
+        </span>
+        <h1 data-testid="slide-title" className="t-cover mt-[2cqh] font-extrabold text-balance" style={{ letterSpacing: "-0.02em" }}>
+          {slide.title}
+        </h1>
+        <p className="t-sub mt-[1.6cqh] max-w-[26ch] text-balance font-semibold" style={{ color: theme.muted }}>
+          {slide.subtitle}
+        </p>
+        <dl className="playbook-tiles mt-[4cqh] grid grid-cols-3 gap-[1cqw]">
+          {tiles.map((tile) => (
+            <div key={tile.label} className="border px-[1cqw] py-[1.2cqh]" style={{ borderColor: theme.line, borderRadius: "8px" }}>
+              <dt className="t-meta font-bold" style={{ color: theme.accent }}>{tile.label}</dt>
+              <dd className="t-meta mt-[0.4cqh] font-extrabold" style={{ color: theme.ink }}>{tile.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="playbook-art -my-[3.2cqh] -mr-[4.5cqw] flex items-center justify-center" style={{ background: theme.poster }}>
+        <BrandBlocks className="w-[70%]" />
       </div>
     </div>
   );
