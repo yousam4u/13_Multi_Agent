@@ -1,0 +1,504 @@
+"use client";
+
+import { useState } from "react";
+import { Graphic } from "@/components/slides/graphics";
+import { themeOf, type Theme } from "@/lib/themes";
+import type { Slide, TemplateId } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+export function SlideView({
+  slide,
+  template,
+  fit,
+  index,
+  total,
+  instructor,
+  interactive = true,
+}: {
+  slide: Slide;
+  template: TemplateId;
+  fit: "stage" | "flow";
+  index: number;
+  total: number;
+  instructor: string;
+  interactive?: boolean;
+}) {
+  const theme = themeOf(template);
+  const stage = fit === "stage";
+  return (
+    <article
+      data-layout={slide.layout}
+      data-fit={fit}
+      data-motif={theme.motif}
+      className={cn("slide-root relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden")}
+      style={{ background: theme.bg, color: theme.ink }}
+    >
+      <EdgeMotif theme={theme} />
+      <div className={cn("relative z-10 flex h-full min-h-0 flex-1 flex-col", stage ? "px-[4.5cqw] py-[3.2cqh]" : "px-4 py-4")}>
+        {slide.layout === "cover" ? (
+          <Cover slide={slide} theme={theme} />
+        ) : (
+          <>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              {slide.layout === "bullets" ? <Bullets slide={slide} theme={theme} /> : null}
+              {slide.layout === "split" ? <Split slide={slide} theme={theme} stage={stage} /> : null}
+              {slide.layout === "mission" ? (
+                <Mission key={slide.id} slide={slide} theme={theme} stage={stage} interactive={interactive} />
+              ) : null}
+              {slide.layout === "code" ? <CodeBlock slide={slide} theme={theme} stage={stage} /> : null}
+              {slide.layout === "quiz" ? (
+                <Quiz key={slide.id} slide={slide} theme={theme} stage={stage} interactive={interactive} />
+              ) : null}
+            </div>
+            <footer
+              className="t-meta flex shrink-0 items-center justify-between pt-[1.5cqh]"
+              style={{ color: theme.muted }}
+            >
+              <span>
+                {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+              </span>
+              <span>{instructor}</span>
+            </footer>
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function EdgeMotif({ theme }: { theme: Theme }) {
+  if (theme.motif === "lecture" && theme.headerBg && theme.headerFg) {
+    return (
+      <div
+        className="t-meta flex shrink-0 items-center justify-between px-[4.5cqw] font-extrabold"
+        style={{ background: theme.headerBg, color: theme.headerFg, minHeight: "2.4rem" }}
+      >
+        <span>You쌤융합교육원</span>
+        <span>교사연수</span>
+      </div>
+    );
+  }
+  if (theme.motif === "route" && theme.routes) {
+    return (
+      <div className="flex h-2 shrink-0" aria-hidden>
+        {theme.routes.map((color) => (
+          <div key={color} className="h-full flex-1" style={{ background: color }} />
+        ))}
+      </div>
+    );
+  }
+  if (theme.motif === "level" && theme.xp) {
+    return <div className="absolute inset-x-0 bottom-0 z-20 h-2" style={{ background: theme.xp }} aria-hidden />;
+  }
+  return null;
+}
+
+function PhaseLegend({ theme }: { theme: Theme }) {
+  if (theme.motif !== "phases" || !theme.phases) return null;
+  return (
+    <ol className="mb-[1.2cqh] flex flex-wrap gap-2" aria-label="수업 흐름">
+      {theme.phases.map((phase) => (
+        <li
+          key={phase.label}
+          className="t-meta rounded-full px-3 py-1 font-extrabold"
+          style={{ background: phase.fill, color: phase.ink }}
+        >
+          {phase.label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function markStyle(theme: Theme, index: number) {
+  const phase = theme.phases?.[index % (theme.phases.length || 1)];
+  if (theme.motif === "phases" && phase) {
+    return { background: phase.fill, color: phase.ink, borderColor: phase.fill, borderRadius: "999px" };
+  }
+  if (theme.motif === "route") {
+    return { background: "#ffffff", color: theme.ink, borderColor: theme.ink, borderRadius: "999px", borderWidth: 3 };
+  }
+  if (theme.motif === "level") {
+    return { background: theme.fill, color: theme.accentInk, borderColor: theme.fill, borderRadius: "10px" };
+  }
+  return { background: theme.fill, color: theme.accentInk, borderColor: theme.fill, borderRadius: "2px" };
+}
+
+function cardStyle(theme: Theme) {
+  return {
+    background: theme.card,
+    borderColor: theme.line,
+    borderRadius: theme.radius,
+    borderLeft: theme.motif === "lecture" ? `4px solid ${theme.fill}` : undefined,
+  };
+}
+
+function Cover({
+  slide,
+  theme,
+}: {
+  slide: Extract<Slide, { layout: "cover" }>;
+  theme: Theme;
+}) {
+  return (
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-4">
+        <span
+          className="t-meta rounded-full px-[1.2cqw] py-[0.6cqh] font-extrabold"
+          style={{ background: theme.badgeBg, color: theme.badgeFg }}
+        >
+          {slide.badge}
+        </span>
+        <span className="t-meta font-bold" style={{ color: theme.muted }}>
+          {theme.label}
+        </span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center">
+        {theme.motif === "phases" ? <PhaseLegend theme={theme} /> : null}
+        <h1 data-testid="slide-title" className="t-cover max-w-[18ch] font-extrabold text-balance">
+          {slide.title}
+        </h1>
+        <p className="t-sub mt-[1.6cqh] max-w-[28ch] text-balance" style={{ color: theme.muted }}>
+          {slide.subtitle}
+        </p>
+      </div>
+      <div
+        className="t-meta flex shrink-0 flex-wrap items-end justify-between gap-4 border-t pt-[1.4cqh]"
+        style={{ borderColor: theme.line }}
+      >
+        <p className="font-semibold">{slide.instructor}</p>
+        <p style={{ color: theme.muted }}>{slide.audience}</p>
+      </div>
+    </div>
+  );
+}
+
+function Bullets({
+  slide,
+  theme,
+}: {
+  slide: Extract<Slide, { layout: "bullets" }>;
+  theme: Theme;
+}) {
+  return (
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="shrink-0">
+        <PhaseLegend theme={theme} />
+        <Kicker theme={theme}>{slide.kicker}</Kicker>
+        <h2 data-testid="slide-title" className="t-title font-extrabold text-balance">
+          {slide.title}
+        </h2>
+      </div>
+      <ul className="slide-spread mt-[1.2cqh]">
+        {slide.items.map((item, itemIndex) => (
+          <li
+            key={`${item.title}-${itemIndex}`}
+            className="flex min-h-0 items-center gap-[1cqw] overflow-y-auto border px-[1.4cqw] py-[0.4cqh]"
+            style={cardStyle(theme)}
+          >
+            <span
+              className="t-mark grid shrink-0 place-items-center font-extrabold"
+              style={markStyle(theme, itemIndex)}
+            >
+              {String(itemIndex + 1).padStart(2, "0")}
+            </span>
+            <span className="min-w-0">
+              <span className="t-strong block font-extrabold">{item.title}</span>
+              <span className="t-body block font-semibold" style={{ color: theme.muted }}>
+                {item.body}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Split({
+  slide,
+  theme,
+  stage,
+}: {
+  slide: Extract<Slide, { layout: "split" }>;
+  theme: Theme;
+  stage: boolean;
+}) {
+  return (
+    <div className={cn("grid h-full min-h-0 flex-1 gap-[2cqw]", stage ? "grid-cols-2" : "grid-cols-1 grid-rows-2")}>
+      <div className="flex h-full min-h-0 flex-col justify-center gap-[1.2cqh] overflow-y-auto border px-[2cqw] py-[2cqh]" style={cardStyle(theme)}>
+        <div>
+          <p className="t-meta font-extrabold" style={{ color: theme.muted }}>
+            {slide.visual.eyebrow}
+          </p>
+          <p className="t-title mt-[0.6cqh] font-extrabold text-balance">{slide.visual.headline}</p>
+        </div>
+        <Graphic id={slide.visual.graphic} className="slide-graphic" />
+        <p className="t-body font-semibold" style={{ color: theme.muted }}>
+          {slide.visual.caption}
+        </p>
+      </div>
+      <div className="flex h-full min-h-0 flex-col justify-center">
+        <PhaseLegend theme={theme} />
+        <Kicker theme={theme}>{slide.kicker}</Kicker>
+        <h2 data-testid="slide-title" className="t-title font-extrabold text-balance">
+          {slide.title}
+        </h2>
+        <p className="t-body mt-[1cqh] font-semibold" style={{ color: theme.ink }}>
+          {slide.body}
+        </p>
+        {slide.points.length > 0 ? (
+          <ul className="slide-spread mt-[1.2cqh]">
+            {slide.points.map((point) => (
+              <li key={point} className="t-strong flex min-h-0 items-center gap-3 font-extrabold">
+                <span className="size-[0.7cqw] min-h-2 min-w-2 shrink-0 rounded-full" style={{ background: theme.fill }} />
+                {point}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function Mission({
+  slide,
+  theme,
+  stage,
+  interactive,
+}: {
+  slide: Extract<Slide, { layout: "mission" }>;
+  theme: Theme;
+  stage: boolean;
+  interactive: boolean;
+}) {
+  const [done, setDone] = useState<boolean[]>(() => slide.steps.map(() => false));
+  return (
+    <div className={cn("grid h-full min-h-0 flex-1 gap-[2cqw]", stage ? "grid-cols-[2fr_3fr]" : "grid-cols-1 grid-rows-2")}>
+      <div className="flex h-full min-h-0 flex-col justify-between gap-[1.4cqh] overflow-y-auto px-[2cqw] py-[2cqh]" style={{ background: theme.panelBg, color: theme.panelFg, borderRadius: theme.radius }}>
+        <div>
+          <p className="t-kicker font-extrabold">{slide.kicker || "미션"}</p>
+          <h2 data-testid="slide-title" className="t-title mt-[0.6cqh] font-extrabold text-balance">
+            {slide.title}
+          </h2>
+        </div>
+        <div>
+          <p className="t-body font-semibold">{slide.goal}</p>
+          {slide.minutes ? <p className="t-strong mt-[1cqh] font-extrabold">{slide.minutes}분</p> : null}
+        </div>
+      </div>
+      <div className="flex h-full min-h-0 flex-col">
+        <PhaseLegend theme={theme} />
+        <ol className="slide-spread slide-steps">
+          {slide.steps.map((step, stepIndex) => {
+            const checked = done[stepIndex] === true;
+            const mark = (
+              <span
+                className="t-mark grid shrink-0 place-items-center border font-extrabold"
+                style={{
+                  ...markStyle(theme, stepIndex),
+                  background: checked ? theme.fill : "transparent",
+                  color: checked ? theme.accentInk : theme.ink,
+                }}
+              >
+                {checked ? "✓" : stepIndex + 1}
+              </span>
+            );
+            const body = (
+              <span className="min-w-0 text-left">
+                <span className={cn("t-strong block font-bold", checked && "line-through decoration-2")}>{step.text}</span>
+                {step.tip ? (
+                  <span className="t-body block" style={{ color: theme.muted }}>
+                    {step.tip}
+                  </span>
+                ) : null}
+              </span>
+            );
+            const rowClass = "flex h-full min-h-0 w-full items-center gap-[1cqw] overflow-y-auto border px-[1.2cqw] py-[0.15cqh] text-left";
+            if (!interactive) {
+              return (
+                <li key={step.text} className={rowClass} style={cardStyle(theme)}>
+                  {mark}
+                  {body}
+                </li>
+              );
+            }
+            return (
+              <li key={step.text} className="min-h-0">
+                <button
+                  type="button"
+                  className={rowClass}
+                  style={cardStyle(theme)}
+                  aria-pressed={checked}
+                  onClick={() =>
+                    setDone((current) => current.map((value, index) => (index === stepIndex ? !value : value)))
+                  }
+                >
+                  {mark}
+                  {body}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        {slide.caution ? (
+          <p
+            className="t-body mt-[1cqh] border px-[1.2cqw] py-[1cqh] font-semibold"
+            style={{ ...cardStyle(theme), color: theme.ink }}
+          >
+            <span className="font-bold" style={{ color: theme.ink }}>주의 · </span>
+            {slide.caution}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function CodeBlock({
+  slide,
+  theme,
+  stage,
+}: {
+  slide: Extract<Slide, { layout: "code" }>;
+  theme: Theme;
+  stage: boolean;
+}) {
+  const lines = slide.code.replace(/\n$/, "").split("\n");
+  return (
+    <div className={cn("grid h-full min-h-0 flex-1 gap-[2cqw]", stage ? "grid-cols-[5fr_6fr]" : "grid-cols-1 grid-rows-2")}>
+      <div className="flex h-full min-h-0 flex-col justify-center overflow-y-auto">
+        <PhaseLegend theme={theme} />
+        <Kicker theme={theme}>{slide.kicker}</Kicker>
+        <h2 data-testid="slide-title" className="t-title font-extrabold text-balance">
+          {slide.title}
+        </h2>
+        <p className="t-body mt-[0.4cqh] font-semibold" style={{ color: theme.muted }}>
+          {slide.explanation}
+        </p>
+        {slide.notes.length > 0 ? (
+          <ul className="slide-spread">
+            {slide.notes.map((note) => (
+              <li key={note} className="t-body flex min-h-0 items-center font-semibold" style={{ color: theme.ink }}>
+                · {note}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      <div className="flex h-full min-h-0 flex-col overflow-hidden px-[1.6cqw] py-[1.6cqh]" style={{ background: theme.codeBg, color: theme.codeFg, borderRadius: theme.radius }}>
+        <p className="t-meta mb-[1cqh] shrink-0 font-extrabold" style={{ color: theme.codeMeta }}>
+          {slide.language}
+        </p>
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+        <pre className="t-code m-auto w-full font-semibold">
+          {lines.map((line, lineIndex) => {
+            // Long lines soft-wrap (like an editor) so code keeps its 24pt+ size;
+            // the indent sits in its own column so wrapped text stays aligned.
+            const indent = line.match(/^\s*/)?.[0] ?? "";
+            return (
+              <div key={`${lineIndex}-${line}`} className="flex gap-4">
+                <span className="w-[1.2em] shrink-0 text-right font-extrabold" style={{ color: theme.codeMeta }}>{lineIndex + 1}</span>
+                {indent ? <span className="shrink-0 whitespace-pre">{indent}</span> : null}
+                <span className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{line.slice(indent.length) || " "}</span>
+              </div>
+            );
+          })}
+        </pre>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Quiz({
+  slide,
+  theme,
+  stage,
+  interactive,
+}: {
+  slide: Extract<Slide, { layout: "quiz" }>;
+  theme: Theme;
+  stage: boolean;
+  interactive: boolean;
+}) {
+  const [revealed, setRevealed] = useState(false);
+  const columns = stage && slide.choices.length > 2;
+  return (
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="shrink-0">
+        <PhaseLegend theme={theme} />
+        <Kicker theme={theme}>{slide.kicker}</Kicker>
+        <h2 data-testid="slide-title" className="t-title font-extrabold text-balance">
+          {slide.title}
+        </h2>
+        <p className="t-sub mt-[0.8cqh] max-w-full font-semibold" style={{ color: theme.muted }}>
+          {slide.prompt}
+        </p>
+      </div>
+      <ul className={cn("mt-[1.4cqh] grid min-h-0 flex-1", columns ? "grid-cols-2" : "grid-cols-1")} style={{ gridAutoRows: "1fr", gap: "clamp(0.45rem, 1.3cqh, 1.4rem)" }}>
+        {slide.choices.map((choice, choiceIndex) => {
+          const show = revealed && choice.correct;
+          const letter = String.fromCharCode(65 + choiceIndex);
+          const className = "t-strong flex h-full min-h-0 w-full items-center gap-3 overflow-y-auto border px-[1.2cqw] py-[0.8cqh] text-left font-semibold";
+          const style = {
+            ...cardStyle(theme),
+            background: show ? theme.correctBg : theme.card,
+            color: show ? theme.correctInk : theme.ink,
+            borderColor: show ? theme.correctInk : theme.line,
+          };
+          const inner = (
+            <>
+              <span className="font-bold">{letter}</span>
+              <span className="font-semibold">
+                {choice.text}
+                {show ? <span className="ml-2 text-[0.8em]">정답</span> : null}
+              </span>
+            </>
+          );
+          return (
+            <li key={choice.id} className="min-h-0">
+              {interactive ? (
+                <button type="button" className={cn(className, "w-full")} style={style} onClick={() => setRevealed(true)}>
+                  {inner}
+                </button>
+              ) : (
+                <div className={className} style={style}>
+                  {inner}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-[1.2cqh] flex shrink-0 flex-wrap items-center gap-4">
+        {interactive ? (
+          <button
+            type="button"
+            className="t-strong rounded-full px-[1.4cqw] py-[0.8cqh] font-bold"
+            style={{ background: theme.fill, color: theme.accentInk, borderRadius: theme.radius }}
+            aria-pressed={revealed}
+            onClick={() => setRevealed((value) => !value)}
+          >
+            {revealed ? "정답 가리기" : "정답 보기"}
+          </button>
+        ) : null}
+        {revealed && slide.explanation ? (
+          <p className="t-body max-w-full" style={{ color: theme.muted }}>
+            {slide.explanation}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function Kicker({ theme, children }: { theme: Theme; children: string }) {
+  if (!children) return null;
+  return (
+    <p className="t-kicker font-bold" style={{ color: theme.accent }}>
+      {children}
+    </p>
+  );
+}
