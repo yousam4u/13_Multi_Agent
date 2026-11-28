@@ -146,7 +146,7 @@
 }
 
 /* Stage type (960pt basis, N pt = N/9.6 cqw), 중·고등 기준을 여유 있게: title 40pt, sub 29pt,
-   body 26pt, code/kicker 22-24pt, footer 20pt, line-height 1.3-1.5.
+   body 24pt, code 24pt, kicker 20pt, footer/header 14pt (user-set 2026-11-28), line-height 1.3-1.5.
    Slide type scales with the frame: cqw on the 1600px stage (then CSS-scaled
    to the projector) and on the phone card. Min sizes keep phones readable. */
 .slide-root[data-fit="stage"],
@@ -178,7 +178,7 @@
   flex: 1 1 auto;
 }
 .slide-root[data-fit="stage"] .slide-steps .t-strong {
-  font-size: 2.7cqw;
+  font-size: 2.5cqw;
   line-height: 1.3;
 }
 .slide-root[data-fit="stage"] .slide-steps .t-body {
@@ -199,7 +199,7 @@
   font-weight: 800;
 }
 .slide-root .t-kicker {
-  font-size: clamp(1.05rem, 2.3cqw, 2.3rem);
+  font-size: clamp(1.05rem, 2.08cqw, 2.1rem);
   line-height: 1.35;
 }
 .slide-root[data-fit="stage"] .t-cover {
@@ -227,7 +227,7 @@
   line-height: 1.4;
 }
 .slide-root[data-fit="stage"] .t-body {
-  font-size: 2.7cqw;
+  font-size: 2.5cqw;
   line-height: 1.4;
 }
 .slide-root[data-fit="flow"] .t-body {
@@ -243,7 +243,7 @@
   line-height: 1.35;
 }
 .slide-root[data-fit="stage"] .t-meta {
-  font-size: 2.1cqw;
+  font-size: 1.46cqw;
   line-height: 1.35;
 }
 .slide-root[data-fit="flow"] .t-meta {
@@ -315,7 +315,7 @@
   font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
-/* Editorial type ratio: headline 44pt over body 26pt (1.7x), cover 61pt over standfirst 29pt (2.1x). */
+/* Editorial type ratio: headline 44pt over body 24pt (1.8x), cover 61pt over standfirst 29pt (2.1x); body is 24pt. */
 .slide-root[data-motif="annual"][data-fit="stage"] .t-cover {
   font-size: 6.4cqw;
   line-height: 1.1;
