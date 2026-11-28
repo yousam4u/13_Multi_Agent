@@ -41,6 +41,13 @@ export function SlideView({
           <Cover slide={slide} theme={theme} />
         ) : (
           <>
+            {theme.motif === "annual" ? (
+              // Annual-report running header: report line in note grey, section name in evergreen.
+              <p className="t-meta mb-[1.4cqh] flex shrink-0 items-baseline gap-[0.8cqw] font-semibold" style={{ color: theme.muted }}>
+                <span>You쌤융합교육원 <span className="font-figure">{REPORT_YEAR}</span></span>
+                <span style={{ color: theme.accent }}>{("kicker" in slide && slide.kicker) || (slide.layout === "mission" ? "미션" : theme.category)}</span>
+              </p>
+            ) : null}
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               {slide.layout === "bullets" ? <Bullets slide={slide} theme={theme} /> : null}
               {slide.layout === "split" ? <Split slide={slide} theme={theme} stage={stage} /> : null}
@@ -52,7 +59,16 @@ export function SlideView({
                 <Quiz key={slide.id} slide={slide} theme={theme} stage={stage} interactive={interactive} />
               ) : null}
             </div>
-            {theme.motif === "audit" ? (
+            {theme.motif === "annual" ? (
+              // Annual-report footer: note bottom-left, page number bottom-right in ink.
+              <footer className="t-meta mt-[1.2cqh] flex shrink-0 items-end justify-between font-semibold" style={{ color: theme.muted }}>
+                <span>{instructor}</span>
+                <span className="font-figure tabular-nums" style={{ color: theme.ink }}>
+                  {index + 1}
+                  <span style={{ color: theme.muted }}> / {total}</span>
+                </span>
+              </footer>
+            ) : theme.motif === "audit" ? (
               // KPMG-style footer: hairline rule, label left, page number right.
               <footer
                 className="t-meta mt-[1.2cqh] flex shrink-0 items-center justify-between border-t pt-[1.2cqh] font-semibold"
@@ -85,7 +101,22 @@ export function SlideView({
   );
 }
 
+/** The reporting year shown as a graphic on annual-report slides. */
+const REPORT_YEAR = new Date().getFullYear();
+
 function EdgeMotif({ theme, cover }: { theme: Theme; cover: boolean }) {
+  if (theme.motif === "annual" && cover) {
+    // The year as a graphic: giant evergreen numerals cropped by the bottom and right edges.
+    return (
+      <span
+        className="annual-year font-figure pointer-events-none absolute select-none leading-none"
+        style={{ color: theme.accent }}
+        aria-hidden
+      >
+        {REPORT_YEAR}
+      </span>
+    );
+  }
   if (theme.motif === "audit" && cover) {
     // Title slide: 6px navy bar across the top (6px on the 900px stage = 0.67cqh).
     return <div className="h-[0.67cqh] min-h-[4px] shrink-0" style={{ background: theme.fill }} aria-hidden />;
@@ -134,6 +165,10 @@ function PhaseLegend({ theme }: { theme: Theme }) {
 }
 
 function markStyle(theme: Theme, index: number) {
+  if (theme.motif === "annual") {
+    // Serif step figures in evergreen, no box.
+    return { background: "transparent", color: theme.accent, borderColor: "transparent", borderRadius: "0px" };
+  }
   if ((theme.motif === "playbook" || theme.motif === "audit") && theme.marks?.length) {
     const mark = theme.marks[index % theme.marks.length];
     const radius = theme.motif === "audit" ? "0px" : "999px";
@@ -153,6 +188,18 @@ function markStyle(theme: Theme, index: number) {
 }
 
 function cardStyle(theme: Theme) {
+  if (theme.motif === "annual") {
+    // Ruled rows, not cards: no fill, no box, one 1px rule under each row.
+    return {
+      background: "transparent",
+      borderColor: theme.line,
+      borderRadius: "0px",
+      borderTopWidth: 0,
+      borderLeftWidth: 0,
+      borderRightWidth: 0,
+      borderBottomWidth: 1,
+    };
+  }
   return {
     background: theme.card,
     borderColor: theme.line,
@@ -170,6 +217,7 @@ function Cover({
 }) {
   if (theme.motif === "playbook") return <PlaybookCover slide={slide} theme={theme} />;
   if (theme.motif === "audit") return <AuditCover slide={slide} theme={theme} />;
+  if (theme.motif === "annual") return <AnnualCover slide={slide} theme={theme} />;
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center justify-between gap-4">
@@ -199,6 +247,37 @@ function Cover({
         <p className="font-semibold">{slide.instructor}</p>
         <p style={{ color: theme.muted }}>{slide.audience}</p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Annual-report cover: organisation small in evergreen, large title, one-sentence standfirst,
+ * a short gold keyline and the meta line. The giant cropped year is drawn by EdgeMotif.
+ */
+function AnnualCover({
+  slide,
+  theme,
+}: {
+  slide: Extract<Slide, { layout: "cover" }>;
+  theme: Theme;
+}) {
+  const meta = [slide.instructor, slide.audience].filter(Boolean).join(" · ");
+  return (
+    <div className="annual-cover flex h-full min-h-0 flex-1 flex-col">
+      <p className="t-meta font-bold" style={{ color: theme.accent }}>
+        You쌤융합교육원 · {slide.badge}
+      </p>
+      <h1 data-testid="slide-title" className="t-cover mt-[3cqh] max-w-[14ch] font-extrabold text-balance" style={{ color: theme.ink, letterSpacing: "-0.02em" }}>
+        {slide.title}
+      </h1>
+      <p className="t-sub mt-[2cqh] max-w-[24ch] text-balance font-semibold" style={{ color: theme.muted }}>
+        {slide.subtitle}
+      </p>
+      <span className="mt-[3cqh] block h-[2px] w-[7.5cqw] min-w-12 shrink-0" style={{ background: "#C9A227" }} aria-hidden />
+      <p className="t-meta mt-[2cqh] font-semibold" style={{ color: theme.muted }}>
+        {meta}
+      </p>
     </div>
   );
 }

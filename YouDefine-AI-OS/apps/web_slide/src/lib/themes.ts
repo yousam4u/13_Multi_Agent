@@ -7,7 +7,7 @@ export interface ThemeChip {
   ink: string;
 }
 
-export type ThemeMotif = "phases" | "level" | "route" | "lecture" | "playbook" | "audit";
+export type ThemeMotif = "phases" | "level" | "route" | "lecture" | "playbook" | "audit" | "annual";
 
 export interface Theme {
   id: TemplateId;
@@ -96,42 +96,79 @@ const audit = {
   marks: [{ label: "navy", fill: "#00338D", ink: "#FFFFFF" }],
 } as const satisfies Partial<Theme>;
 
+/**
+ * Annual — SlideSpeak "Annual Report", adapted for classrooms. White pages, one mint tint,
+ * evergreen accents, ruled rows instead of cards. Text pairs are all >= 7:1 (docs/design-themes.md).
+ * Gold #c9a227 and pale greens #4f9c7f / #a8d5c2 are rules and chart fills only, never text.
+ */
+const annual = {
+  slidespeak: "Annual Report",
+  slidespeakSlug: "annual-report",
+  motif: "annual",
+  surface: "light",
+  bg: "#FFFFFF",
+  ink: "#0E2A22",
+  muted: "#46574F",
+  accent: "#0E4D3C",
+  accentInk: "#FFFFFF",
+  fill: "#0E4D3C",
+  card: "#FFFFFF",
+  line: "#CFDED7",
+  radius: "0px",
+  badgeBg: "#EEF4F1",
+  badgeFg: "#0E4D3C",
+  panelBg: "#EEF4F1",
+  panelFg: "#0E2A22",
+  codeBg: "#EEF4F1",
+  codeFg: "#0E2A22",
+  codeMeta: "#0E4D3C",
+  poster: "#EEF4F1",
+  posterInk: "#0E2A22",
+  posterMuted: "#33443E",
+  correctBg: "#EEF4F1",
+  correctInk: "#0E4D3C",
+  marks: [{ label: "evergreen", fill: "transparent", ink: "#0E4D3C" }],
+} as const satisfies Partial<Theme>;
+
+/** Slide styles kept for switching back: spread one into the templates below. */
+export const themePresets = { annual, audit } as const;
+
 export const themes: Record<TemplateId, Theme> = {
   drone: {
-    ...audit,
+    ...annual,
     id: "drone",
     label: "드론 실습형",
     category: "드론",
     audience: "초등, 일부 중등",
-    blurb: "감사 보고서형. 흰 바탕, 각진 칸, 가는 선, 남색 사다리 색.",
-    marks: [...audit.marks],
+    blurb: "연간 보고서형. 흰 지면, 상록 녹색, 가는 줄, 큰 연도 숫자.",
+    marks: [...annual.marks],
   },
   coding: {
-    ...audit,
+    ...annual,
     id: "coding",
     label: "코딩 실습형",
     category: "코딩",
     audience: "초등, 일부 중등",
-    blurb: "감사 보고서형. 흰 바탕, 각진 칸, 가는 선, 남색 사다리 색.",
-    marks: [...audit.marks],
+    blurb: "연간 보고서형. 흰 지면, 상록 녹색, 가는 줄, 큰 연도 숫자.",
+    marks: [...annual.marks],
   },
   metaverse: {
-    ...audit,
+    ...annual,
     id: "metaverse",
     label: "메타버스·진로체험형",
     category: "메타버스",
     audience: "초등, 중등 진로는 조금 더 단정하게",
-    blurb: "감사 보고서형. 흰 바탕, 각진 칸, 가는 선, 남색 사다리 색.",
-    marks: [...audit.marks],
+    blurb: "연간 보고서형. 흰 지면, 상록 녹색, 가는 줄, 큰 연도 숫자.",
+    marks: [...annual.marks],
   },
   training: {
-    ...audit,
+    ...annual,
     id: "training",
     label: "교사연수·정리형",
     category: "교사연수",
     audience: "교사",
-    blurb: "감사 보고서형. 흰 바탕, 각진 칸, 가는 선, 남색 사다리 색.",
-    marks: [...audit.marks],
+    blurb: "연간 보고서형. 흰 지면, 상록 녹색, 가는 줄, 큰 연도 숫자.",
+    marks: [...annual.marks],
   },
 };
 

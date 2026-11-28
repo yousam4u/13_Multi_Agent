@@ -308,3 +308,51 @@
   border-bottom: 1px solid #0091da;
   padding-bottom: 1.2cqh;
 }
+
+/* Annual (SlideSpeak "Annual Report"). Serif is for Latin figures only; Korean stays Pretendard. */
+.font-figure {
+  font-family: var(--font-figure), "Pretendard Variable", serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+/* Editorial type ratio: headline 44pt over body 26pt (1.7x), cover 61pt over standfirst 29pt (2.1x). */
+.slide-root[data-motif="annual"][data-fit="stage"] .t-cover {
+  font-size: 6.4cqw;
+  line-height: 1.1;
+}
+.slide-root[data-motif="annual"][data-fit="stage"] .t-title {
+  font-size: 4.6cqw;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.slide-root[data-motif="annual"] h2.t-title {
+  color: #0e2a22;
+}
+/* The section name moves to the running header, so the in-slide kicker is hidden. */
+.slide-root[data-motif="annual"]:not([data-layout="cover"]) .t-kicker {
+  display: none;
+}
+.slide-root[data-motif="annual"] .t-mark {
+  font-family: var(--font-figure), "Pretendard Variable", serif;
+  font-weight: 400;
+}
+.slide-root[data-motif="annual"][data-fit="stage"] .t-mark {
+  font-size: 3.4cqw;
+}
+/* The year as a graphic, cropped by the bottom and right edges. Nothing sits on top of it. */
+.annual-year {
+  right: -1.5cqw;
+  bottom: -6.5cqw;
+  font-size: 30cqw;
+  z-index: 0;
+}
+.slide-root[data-fit="flow"] .annual-year {
+  font-size: 44cqw;
+  bottom: -9cqw;
+}
+.slide-root[data-fit="flow"] .annual-cover > span {
+  margin-top: 1rem;
+}
+.slide-root[data-fit="flow"] .annual-cover > p:last-child {
+  margin-top: 0.75rem;
+}
