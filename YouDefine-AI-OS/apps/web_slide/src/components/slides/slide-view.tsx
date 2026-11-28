@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { BrandBlocks } from "@/components/brand-blocks";
 import { Graphic } from "@/components/slides/graphics";
@@ -34,7 +35,7 @@ export function SlideView({
       className={cn("slide-root relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden")}
       style={{ background: theme.bg, color: theme.ink }}
     >
-      <EdgeMotif theme={theme} />
+      <EdgeMotif theme={theme} cover={slide.layout === "cover"} />
       <div className={cn("relative z-10 flex h-full min-h-0 flex-1 flex-col", stage ? "px-[4.5cqw] py-[3.2cqh]" : "px-4 py-4")}>
         {slide.layout === "cover" ? (
           <Cover slide={slide} theme={theme} />
@@ -51,19 +52,32 @@ export function SlideView({
                 <Quiz key={slide.id} slide={slide} theme={theme} stage={stage} interactive={interactive} />
               ) : null}
             </div>
-            <footer
-              className={cn(
-                "t-meta flex shrink-0 items-center justify-between",
-                theme.motif === "playbook" ? "mt-[1.2cqh] border-t pt-[1.2cqh]" : "pt-[1.5cqh]",
-              )}
-              style={{ color: theme.muted, borderColor: theme.line }}
-            >
-              <span className="flex items-center gap-[0.8cqw]">
-                {theme.motif === "playbook" ? <BrandBlocks variant="cluster" className="h-[1.6cqw] w-[1.6cqw] shrink-0" /> : null}
-                {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-              </span>
-              <span>{instructor}</span>
-            </footer>
+            {theme.motif === "audit" ? (
+              // KPMG-style footer: hairline rule, label left, page number right.
+              <footer
+                className="t-meta mt-[1.2cqh] flex shrink-0 items-center justify-between border-t pt-[1.2cqh] font-semibold"
+                style={{ color: theme.muted, borderColor: theme.line }}
+              >
+                <span>You쌤융합교육원 · {instructor}</span>
+                <span className="tabular-nums">
+                  {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                </span>
+              </footer>
+            ) : (
+              <footer
+                className={cn(
+                  "t-meta flex shrink-0 items-center justify-between",
+                  theme.motif === "playbook" ? "mt-[1.2cqh] border-t pt-[1.2cqh]" : "pt-[1.5cqh]",
+                )}
+                style={{ color: theme.muted, borderColor: theme.line }}
+              >
+                <span className="flex items-center gap-[0.8cqw]">
+                  {theme.motif === "playbook" ? <BrandBlocks variant="cluster" className="h-[1.6cqw] w-[1.6cqw] shrink-0" /> : null}
+                  {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                </span>
+                <span>{instructor}</span>
+              </footer>
+            )}
           </>
         )}
       </div>
@@ -71,7 +85,11 @@ export function SlideView({
   );
 }
 
-function EdgeMotif({ theme }: { theme: Theme }) {
+function EdgeMotif({ theme, cover }: { theme: Theme; cover: boolean }) {
+  if (theme.motif === "audit" && cover) {
+    // Title slide: 6px navy bar across the top (6px on the 900px stage = 0.67cqh).
+    return <div className="h-[0.67cqh] min-h-[4px] shrink-0" style={{ background: theme.fill }} aria-hidden />;
+  }
   if (theme.motif === "lecture" && theme.headerBg && theme.headerFg) {
     return (
       <div
@@ -116,9 +134,10 @@ function PhaseLegend({ theme }: { theme: Theme }) {
 }
 
 function markStyle(theme: Theme, index: number) {
-  if (theme.motif === "playbook" && theme.marks?.length) {
+  if ((theme.motif === "playbook" || theme.motif === "audit") && theme.marks?.length) {
     const mark = theme.marks[index % theme.marks.length];
-    return { background: mark.fill, color: mark.ink, borderColor: mark.fill, borderRadius: "999px" };
+    const radius = theme.motif === "audit" ? "0px" : "999px";
+    return { background: mark.fill, color: mark.ink, borderColor: mark.fill, borderRadius: radius };
   }
   const phase = theme.phases?.[index % (theme.phases.length || 1)];
   if (theme.motif === "phases" && phase) {
@@ -150,6 +169,7 @@ function Cover({
   theme: Theme;
 }) {
   if (theme.motif === "playbook") return <PlaybookCover slide={slide} theme={theme} />;
+  if (theme.motif === "audit") return <AuditCover slide={slide} theme={theme} />;
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center justify-between gap-4">
@@ -178,6 +198,49 @@ function Cover({
       >
         <p className="font-semibold">{slide.instructor}</p>
         <p style={{ color: theme.muted }}>{slide.audience}</p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * KPMG-style title slide: kicker, two-line left-aligned title, muted subtitle, then a bottom
+ * hairline row (instructor · audience · type) closed by a square navy monogram block.
+ */
+function AuditCover({
+  slide,
+  theme,
+}: {
+  slide: Extract<Slide, { layout: "cover" }>;
+  theme: Theme;
+}) {
+  const meta = [slide.instructor, slide.audience, theme.label].filter(Boolean);
+  return (
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col justify-center">
+        <p className="t-kicker font-bold" style={{ color: theme.accent }}>
+          {slide.badge}
+        </p>
+        <h1
+          data-testid="slide-title"
+          className="t-cover mt-[1.6cqh] max-w-[16ch] font-extrabold text-balance"
+          style={{ color: theme.accent, letterSpacing: "-0.01em" }}
+        >
+          {slide.title}
+        </h1>
+        <p className="t-sub mt-[1.8cqh] max-w-[30ch] text-balance font-semibold" style={{ color: theme.muted }}>
+          {slide.subtitle}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-end justify-between gap-4 border-t pt-[1.6cqh]" style={{ borderColor: theme.line }}>
+        <p className="t-meta flex flex-wrap gap-x-[2cqw] gap-y-1 font-semibold" style={{ color: theme.muted }}>
+          {meta.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </p>
+        <span className="audit-monogram grid size-[5.6cqw] shrink-0 place-items-center" style={{ background: theme.fill }} aria-hidden>
+          <Image src="/brand/youdefine-symbol-white.png" alt="" width={64} height={64} className="size-[3.4cqw]" />
+        </span>
       </div>
     </div>
   );

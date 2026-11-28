@@ -280,3 +280,31 @@
   gap: 0.5rem;
   margin-top: 1rem;
 }
+
+/* Audit (SlideSpeak "KPMG Style"): tracked kicker led by a light-blue rule, navy headline
+   closed by a full-width hairline. Light blue #0091da is a rule only (3.46:1, no text on it). */
+.slide-root[data-motif="audit"] .t-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.slide-root[data-motif="audit"] .t-kicker::before {
+  content: "";
+  width: 2.4cqw;
+  height: 0.35cqh;
+  min-height: 3px;
+  background: #0091da;
+  flex-shrink: 0;
+}
+.slide-root[data-motif="audit"]:not([data-layout="mission"]):not([data-layout="cover"]) h2.t-title {
+  color: #00338d;
+  border-bottom: 1px solid #d8dfe9;
+  padding-bottom: 1.2cqh;
+  margin-bottom: 0.6cqh;
+}
+.slide-root[data-motif="audit"][data-layout="mission"] h2.t-title {
+  border-bottom: 1px solid #0091da;
+  padding-bottom: 1.2cqh;
+}

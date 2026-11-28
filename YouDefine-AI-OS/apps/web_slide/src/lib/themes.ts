@@ -7,7 +7,7 @@ export interface ThemeChip {
   ink: string;
 }
 
-export type ThemeMotif = "phases" | "level" | "route" | "lecture" | "playbook";
+export type ThemeMotif = "phases" | "level" | "route" | "lecture" | "playbook" | "audit";
 
 export interface Theme {
   id: TemplateId;
@@ -65,78 +65,73 @@ const code = {
 } as const;
 
 /**
- * YouDefine Playbook — SlideSpeak "Atlassian Style" adapted to the YouDefine palette.
- * Text pairs are all >= 7:1 (see docs/design-themes.md). Bright brand blue #1463FF,
- * Electric Blue #0AA3FF, gold #FFC400 and light blue #CFE1FD are block shapes only; no text on them.
+ * Audit — SlideSpeak "KPMG Style" (unofficial homage), adapted for classrooms.
+ * White, hard-edged, hairlines, strict blue ladder. Text pairs are all >= 7:1
+ * (see docs/design-themes.md): light blue #0091da and teal #00a3a1 are rules and edges only.
  */
-const playbook = {
-  slidespeak: "Atlassian Style",
-  slidespeakSlug: "atlassian-style",
-  motif: "playbook",
+const audit = {
+  slidespeak: "KPMG Style",
+  slidespeakSlug: "kpmg-style",
+  motif: "audit",
   surface: "light",
   bg: "#FFFFFF",
-  ink: "#0A1B3A",
-  muted: "#3A4560",
-  accent: "#0A47C2",
+  ink: "#333940",
+  muted: "#4A5260",
+  accent: "#00338D",
   accentInk: "#FFFFFF",
-  fill: "#0A47C2",
-  card: "#F5F8FC",
-  line: "#DDE3EC",
-  radius: "12px",
-  badgeBg: "#CFE1FD",
-  badgeFg: "#0A1B3A",
-  panelBg: "#0A47C2",
+  fill: "#00338D",
+  card: "#F4F6FA",
+  line: "#D8DFE9",
+  radius: "0px",
+  badgeBg: "#E6ECF6",
+  badgeFg: "#00338D",
+  panelBg: "#00338D",
   panelFg: "#FFFFFF",
   ...code,
-  poster: "#EEF4FF",
-  posterInk: "#0A1B3A",
-  posterMuted: "#3A4560",
-  correctBg: "#E5F2EA",
-  correctInk: "#0f5130",
-  marks: [
-    { label: "blue", fill: "#0A47C2", ink: "#FFFFFF" },
-    { label: "navy", fill: "#0A1B3A", ink: "#FFFFFF" },
-    { label: "gold", fill: "#FFC400", ink: "#0A1B3A" },
-    { label: "green", fill: "#0B5C3B", ink: "#FFFFFF" },
-  ],
+  poster: "#F4F6FA",
+  posterInk: "#00338D",
+  posterMuted: "#4A5260",
+  correctBg: "#E0F4F4",
+  correctInk: "#005553",
+  marks: [{ label: "navy", fill: "#00338D", ink: "#FFFFFF" }],
 } as const satisfies Partial<Theme>;
 
 export const themes: Record<TemplateId, Theme> = {
   drone: {
-    ...playbook,
+    ...audit,
     id: "drone",
     label: "드론 실습형",
     category: "드론",
     audience: "초등, 일부 중등",
-    blurb: "YouDefine 플레이북. 흰 바탕, 남색 글자, 파랑 패널과 블록 모양.",
-    marks: [...playbook.marks],
+    blurb: "감사 보고서형. 흰 바탕, 각진 칸, 가는 선, 남색 사다리 색.",
+    marks: [...audit.marks],
   },
   coding: {
-    ...playbook,
+    ...audit,
     id: "coding",
     label: "코딩 실습형",
     category: "코딩",
     audience: "초등, 일부 중등",
-    blurb: "YouDefine 플레이북. 단계 번호 원, 어두운 코드 창.",
-    marks: [...playbook.marks],
+    blurb: "감사 보고서형. 흰 바탕, 각진 칸, 가는 선, 남색 사다리 색.",
+    marks: [...audit.marks],
   },
   metaverse: {
-    ...playbook,
+    ...audit,
     id: "metaverse",
     label: "메타버스·진로체험형",
     category: "메타버스",
     audience: "초등, 중등 진로는 조금 더 단정하게",
-    blurb: "YouDefine 플레이북. 장식은 블록 모양만, 글자는 크고 진하게.",
-    marks: [...playbook.marks],
+    blurb: "감사 보고서형. 흰 바탕, 각진 칸, 가는 선, 남색 사다리 색.",
+    marks: [...audit.marks],
   },
   training: {
-    ...playbook,
+    ...audit,
     id: "training",
     label: "교사연수·정리형",
     category: "교사연수",
     audience: "교사",
-    blurb: "YouDefine 플레이북. 연수용 정리 슬라이드, 파랑 패널과 연한 칸.",
-    marks: [...playbook.marks],
+    blurb: "감사 보고서형. 흰 바탕, 각진 칸, 가는 선, 남색 사다리 색.",
+    marks: [...audit.marks],
   },
 };
 
