@@ -1,4 +1,8 @@
-# 슬라이드 테마 — Annual (Annual Report)
+# 슬라이드 테마 — 현재: Audit (KPMG Style)
+
+> **2026-11-28 현재 적용**: 디자인은 **KPMG Style(audit)**, 글자 크기는 사용자 지정값 그대로 — 표지 61pt, 제목 44pt, 소제목 29pt, 본문 24pt, 꼬리표 20pt, 쪽수·강사명·머리말 14pt. 크기는 모든 테마 공통이라 테마를 바꿔도 유지됩니다 (`globals.css`). KPMG 테마의 색·배치·대비는 아래 "이전 테마 — Audit (KPMG Style)" 절을 따릅니다. Annual Report는 `themePresets.annual`로 남겨 두었습니다.
+
+## Annual (Annual Report) — 대기 중
 
 색과 배치는 [SlideSpeak Slide Design Prompts](https://slidespeak.co/slide-design-prompts)의 **Annual Report**(`prompts/annual-report/PROMPT.md`)를 교실 화면에 맞춘 것입니다. 2026-11-28 사용자가 프롬프트를 직접 지정했습니다. 원문 라이선스는 [MIT](https://github.com/SlideSpeak/slide-design-prompts/blob/main/LICENSE)입니다.
 
