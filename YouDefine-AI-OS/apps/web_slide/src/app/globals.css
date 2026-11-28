@@ -178,11 +178,31 @@
   flex: 1 1 auto;
 }
 .slide-root[data-fit="stage"] .slide-steps .t-strong {
-  font-size: 2.5cqw;
+  font-size: 2.8cqw;
   line-height: 1.3;
 }
 .slide-root[data-fit="stage"] .slide-steps .t-body {
   line-height: 1.3;
+}
+/* Step and key-point numbers: filled, larger than body so the order reads first. */
+.slide-root[data-fit="stage"] .slide-steps .t-mark {
+  width: 4.2cqw;
+  height: 4.2cqw;
+  font-size: 2.6cqw;
+}
+/* In-slide labels (panel names, code-window names, "주의", "활동 시간"): 20pt, same as the kicker.
+   14pt .t-meta is kept for page number, instructor and running header only. */
+.slide-root .t-label {
+  font-size: clamp(0.98rem, 4.2cqw, 1.25rem);
+  line-height: 1.35;
+}
+.slide-root[data-fit="stage"] .t-label {
+  font-size: 2.08cqw;
+}
+/* Non-code panels (block steps, logs, prompts) read in the body font, not monospace. */
+.slide-root .code-plain {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
 }
 .slide-graphic {
   height: clamp(4.5rem, 22cqh, 16rem);

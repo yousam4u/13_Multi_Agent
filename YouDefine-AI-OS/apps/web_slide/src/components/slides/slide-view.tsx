@@ -187,6 +187,22 @@ function markStyle(theme: Theme, index: number) {
   return { background: theme.fill, color: theme.accentInk, borderColor: theme.fill, borderRadius: "2px" };
 }
 
+/** List rows (key points, mission steps): no fill or box, one hairline under each row. */
+function rowStyle(theme: Theme) {
+  return {
+    background: "transparent",
+    borderColor: theme.line,
+    borderRadius: "0px",
+    borderTopWidth: 0,
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 1,
+  };
+}
+
+/** Programming languages keep the monospace code font; anything else (block steps, logs, prompts) uses the body font. */
+const PROGRAM_LANGUAGE = /^(python|py|javascript|js|typescript|ts|html|css|java|c|c\+\+|cpp|c#|json|bash|shell|sh|sql|arduino|kotlin|swift|go|rust|ruby|php|r)$/i;
+
 function cardStyle(theme: Theme) {
   if (theme.motif === "annual") {
     // Ruled rows, not cards: no fill, no box, one 1px rule under each row.
@@ -385,12 +401,12 @@ function Bullets({
           {slide.title}
         </h2>
       </div>
-      <ul className="slide-spread mt-[1.2cqh]">
+      <ul className="slide-spread slide-steps mt-[1.2cqh]">
         {slide.items.map((item, itemIndex) => (
           <li
             key={`${item.title}-${itemIndex}`}
-            className="flex min-h-0 items-center gap-[1cqw] overflow-y-auto border px-[1.4cqw] py-[0.4cqh]"
-            style={cardStyle(theme)}
+            className="flex min-h-0 items-center gap-[1.2cqw] overflow-y-auto border px-[0.4cqw] py-[0.4cqh]"
+            style={rowStyle(theme)}
           >
             <span
               className="t-mark grid shrink-0 place-items-center font-extrabold"
@@ -424,7 +440,7 @@ function Split({
     <div className={cn("grid h-full min-h-0 flex-1 gap-[2cqw]", stage ? "grid-cols-2" : "grid-cols-1 grid-rows-2")}>
       <div className="flex h-full min-h-0 flex-col justify-center gap-[1.2cqh] overflow-y-auto border px-[2cqw] py-[2cqh]" style={cardStyle(theme)}>
         <div>
-          <p className="t-meta font-extrabold" style={{ color: theme.muted }}>
+          <p className="t-label font-extrabold" style={{ color: theme.muted }}>
             {slide.visual.eyebrow}
           </p>
           <p className="t-title mt-[0.6cqh] font-extrabold text-balance">{slide.visual.headline}</p>
@@ -444,9 +460,9 @@ function Split({
           {slide.body}
         </p>
         {slide.points.length > 0 ? (
-          <ul className="slide-spread mt-[1.2cqh]">
+          <ul className="mt-[2.4cqh] flex flex-col gap-[1.6cqh]">
             {slide.points.map((point) => (
-              <li key={point} className="t-strong flex min-h-0 items-center gap-3 font-extrabold">
+              <li key={point} className="t-strong flex items-center gap-3 font-extrabold">
                 <span className="size-[0.7cqw] min-h-2 min-w-2 shrink-0 rounded-full" style={{ background: theme.fill }} />
                 {point}
               </li>
@@ -471,18 +487,19 @@ function Mission({
 }) {
   const [done, setDone] = useState<boolean[]>(() => slide.steps.map(() => false));
   return (
-    <div className={cn("grid h-full min-h-0 flex-1 gap-[2cqw]", stage ? "grid-cols-[2fr_3fr]" : "grid-cols-1 grid-rows-2")}>
-      <div className="flex h-full min-h-0 flex-col justify-between gap-[1.4cqh] overflow-y-auto px-[2cqw] py-[2cqh]" style={{ background: theme.panelBg, color: theme.panelFg, borderRadius: theme.radius }}>
-        <div>
-          <p className="t-kicker font-extrabold">{slide.kicker || "미션"}</p>
-          <h2 data-testid="slide-title" className="t-title mt-[0.6cqh] font-extrabold text-balance">
-            {slide.title}
-          </h2>
-        </div>
-        <div>
-          <p className="t-body font-semibold">{slide.goal}</p>
-          {slide.minutes ? <p className="t-strong mt-[1cqh] font-extrabold">{slide.minutes}분</p> : null}
-        </div>
+    <div className={cn("grid h-full min-h-0 flex-1 gap-[2cqw]", stage ? "grid-cols-[2fr_3fr]" : "grid-cols-1 grid-rows-[auto_1fr]")}>
+      <div className="flex h-full min-h-0 flex-col overflow-y-auto px-[2cqw] py-[2cqh]" style={{ background: theme.panelBg, color: theme.panelFg, borderRadius: theme.radius }}>
+        <p className="t-kicker font-extrabold">{slide.kicker || "미션"}</p>
+        <h2 data-testid="slide-title" className="t-title mt-[0.6cqh] font-extrabold text-balance">
+          {slide.title}
+        </h2>
+        <p className="t-body mt-[2.4cqh] font-semibold">{slide.goal}</p>
+        {slide.minutes ? (
+          <p className={cn("pt-[2cqh]", stage ? "mt-auto" : "mt-2")}>
+            <span className="t-label block font-bold">활동 시간</span>
+            <span className="t-title block font-extrabold tabular-nums">{slide.minutes}분</span>
+          </p>
+        ) : null}
       </div>
       <div className="flex h-full min-h-0 flex-col">
         <PhaseLegend theme={theme} />
@@ -494,8 +511,7 @@ function Mission({
                 className="t-mark grid shrink-0 place-items-center border font-extrabold"
                 style={{
                   ...markStyle(theme, stepIndex),
-                  background: checked ? theme.fill : "transparent",
-                  color: checked ? theme.accentInk : theme.ink,
+                  ...(checked ? { background: theme.correctBg, color: theme.correctInk, borderColor: theme.correctInk } : {}),
                 }}
               >
                 {checked ? "✓" : stepIndex + 1}
@@ -511,10 +527,10 @@ function Mission({
                 ) : null}
               </span>
             );
-            const rowClass = "flex h-full min-h-0 w-full items-center gap-[1cqw] overflow-y-auto border px-[1.2cqw] py-[0.15cqh] text-left";
+            const rowClass = "flex h-full min-h-0 w-full items-center gap-[1.2cqw] overflow-y-auto border px-[0.4cqw] py-[0.3cqh] text-left";
             if (!interactive) {
               return (
-                <li key={step.text} className={rowClass} style={cardStyle(theme)}>
+                <li key={step.text} className={rowClass} style={rowStyle(theme)}>
                   {mark}
                   {body}
                 </li>
@@ -525,7 +541,7 @@ function Mission({
                 <button
                   type="button"
                   className={rowClass}
-                  style={cardStyle(theme)}
+                  style={rowStyle(theme)}
                   aria-pressed={checked}
                   onClick={() =>
                     setDone((current) => current.map((value, index) => (index === stepIndex ? !value : value)))
@@ -540,10 +556,10 @@ function Mission({
         </ol>
         {slide.caution ? (
           <p
-            className="t-body mt-[1cqh] border px-[1.2cqw] py-[1cqh] font-semibold"
-            style={{ ...cardStyle(theme), color: theme.ink }}
+            className="slide-caution t-body mt-[1.6cqh] shrink-0 px-[1.2cqw] py-[1cqh] font-semibold"
+            style={{ background: theme.badgeBg, color: theme.ink, borderLeft: `0.5cqw solid ${theme.fill}` }}
           >
-            <span className="font-bold" style={{ color: theme.ink }}>주의 · </span>
+            <span className="t-label mb-[0.3cqh] block font-extrabold" style={{ color: theme.accent }}>주의</span>
             {slide.caution}
           </p>
         ) : null}
@@ -562,6 +578,7 @@ function CodeBlock({
   stage: boolean;
 }) {
   const lines = slide.code.replace(/\n$/, "").split("\n");
+  const program = PROGRAM_LANGUAGE.test(slide.language.trim());
   return (
     <div className={cn("grid h-full min-h-0 flex-1 gap-[2cqw]", stage ? "grid-cols-[5fr_6fr]" : "grid-cols-1 grid-rows-2")}>
       <div className="flex h-full min-h-0 flex-col justify-center overflow-y-auto">
@@ -574,9 +591,9 @@ function CodeBlock({
           {slide.explanation}
         </p>
         {slide.notes.length > 0 ? (
-          <ul className="slide-spread">
+          <ul className="mt-[2cqh] flex flex-col gap-[1.4cqh]">
             {slide.notes.map((note) => (
-              <li key={note} className="t-body flex min-h-0 items-center font-semibold" style={{ color: theme.ink }}>
+              <li key={note} className="t-body font-semibold" style={{ color: theme.ink }}>
                 · {note}
               </li>
             ))}
@@ -584,11 +601,11 @@ function CodeBlock({
         ) : null}
       </div>
       <div className="flex h-full min-h-0 flex-col overflow-hidden px-[1.6cqw] py-[1.6cqh]" style={{ background: theme.codeBg, color: theme.codeFg, borderRadius: theme.radius }}>
-        <p className="t-meta mb-[1cqh] shrink-0 font-extrabold" style={{ color: theme.codeMeta }}>
+        <p className="t-label mb-[1cqh] shrink-0 font-extrabold" style={{ color: theme.codeMeta }}>
           {slide.language}
         </p>
         <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-        <pre className="t-code m-auto w-full font-semibold">
+        <pre className={cn("t-code m-auto w-full font-semibold", !program && "code-plain")}>
           {lines.map((line, lineIndex) => {
             // Long lines soft-wrap (like an editor) so code keeps its 24pt+ size;
             // the indent sits in its own column so wrapped text stays aligned.
