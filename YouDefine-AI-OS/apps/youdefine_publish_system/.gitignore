@@ -1,0 +1,14 @@
+projects/
+archive/
+reports/
+output/
+tmp/
+web/
+.runtime/
+**/node_modules/
+**/.runtime/
+**/__pycache__/
+**/.env*
+**/server.config.json
+**/bridge.config.json
+*.log

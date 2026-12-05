@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('studio.js','utf8');const code=source.slice(source.indexOf('function deleteProject('),source.indexOf('function steps('));
+function setup({confirm=true,fail=false,blocked=false}={}){const state={store:{version:1,projects:[{id:'a',title:'보관할 프로젝트'},{id:'b',title:'삭제 시험',lessons:[{body:'원고'}]}]},storageBlocked:blocked,saveDirty:false,notifications:[],prompts:[],renders:0,saves:0};state.window={confirm:message=>{state.prompts.push(message);return confirm}};state.notify=message=>state.notifications.push(message);state.projects=()=>state.renders++;state.save=()=>{state.saves++;if(fail)return false;state.persisted=JSON.stringify(state.store);return true;};vm.createContext(state);vm.runInContext(code,state);return state;}
+let s=setup();s.deleteProject('b');assert.equal(s.store.projects.length,1);assert.equal(s.store.projects[0].id,'a');assert.equal(JSON.parse(s.persisted).projects.length,1);assert.equal(s.renders,1);assert.match(s.prompts[0],/삭제 시험/);
+s=setup({confirm:false});const before=JSON.stringify(s.store);s.deleteProject('b');assert.equal(JSON.stringify(s.store),before);assert.equal(s.saves,0);
+s=setup({fail:true});const original=s.store.projects;s.deleteProject('b');assert.equal(s.store.projects,original);assert.equal(s.store.projects[1].lessons[0].body,'원고');assert.equal(s.renders,0);
+s=setup({blocked:true});s.deleteProject('b');assert.equal(s.saves,0);assert.equal(s.prompts.length,0);assert.equal(s.store.projects.length,2);
+s=setup();s.deleteProject('missing');assert.equal(s.saves,0);s.deleteProject('a');s.deleteProject('b');assert.equal(s.store.projects.length,0);assert.equal(JSON.parse(s.persisted).projects.length,0);
+assert.match(fs.readFileSync('ux.js','utf8'),/data-delete=/);assert.match(source,/deleteProject\(b.dataset.delete\)/);
+console.log('PASS: confirmed deletion persists; other project preserved; cancel; save failure rollback; blocked storage; missing id; last project deletion');
