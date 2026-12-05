@@ -15,7 +15,7 @@
 .highlight-tools{position:sticky;top:8px;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:white;border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-bottom:18px}.highlight-tools small{font-size:11px}.highlight-toggle{background:linear-gradient(white 50%,#FDE68A 50%)}#highlight-status{font-size:11px;color:#475569}.highlight-inline-preview{font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;border:1px solid #e2e8f0;border-radius:6px;padding:12px;background:#f8fafc}
 
 /* 학년별 읽기와 학습 그림 */
-#book .prose {font-size:var(--reading-size,14pt);line-height:1.7;overflow-wrap:anywhere;}
+#book .prose {font-size:var(--reading-size,14pt);line-height:var(--reading-leading,1.7);overflow-wrap:anywhere;}
 .learning-figure{margin:24px 0;break-inside:avoid;text-align:center;}
 .learning-figure img{display:block;max-width:100%;max-height:none;width:100%;height:auto;margin:0 auto;object-fit:contain;}
 .learning-figure figcaption{text-align:center;font-size:12pt;line-height:1.7;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#475569;}
@@ -68,3 +68,11 @@ body{background:var(--page);color:var(--ink);font-size:15px;line-height:1.6}main
 .ai-voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}.ai-voice-grid article{border:1px solid #d7e2ef;border-radius:12px;padding:14px;display:grid;gap:10px}.ai-voice-grid .btn{font-size:12px}#ai-sample-player audio{width:100%}#ai-voice-controls blockquote{margin:16px 0;padding:14px;border-left:3px solid #1a56db;background:#f3f7fc}
 
 #windows-voice-label[hidden],#ai-voice-controls[hidden],#audio-engine[hidden]{display:none!important}
+
+@media screen {
+ #book.genre-book .sheet {
+  box-sizing:border-box;width:148mm;max-width:100%;min-height:210mm;
+  padding:var(--top) var(--outer) var(--bottom) var(--inner);
+ }
+ #book.genre-book .sheet:nth-child(even) {padding-left:var(--outer);padding-right:var(--inner)}
+}

@@ -1,13 +1,13 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const reading=require('./reading.js');
-const ROOT=path.resolve(__dirname,'../projects');
+const ROOT=path.resolve(process.env.BOOKSTUDIO_PROJECTS||path.join(__dirname,'../projects'));
 function validate(p){if(!p||typeof p.id!=='string'||!p.id||p.id.length>200||typeof p.title!=='string'||p.title.length>200||!Array.isArray(p.lessons)||(p.lessons.length<1||p.lessons.length>12))throw Error('프로젝트 형식을 확인해 주세요.');for(const k of ['grade','topic','author','month','tools','source'])if(typeof p[k]!=='string'||p[k].length>50000)throw Error('원고 형식이 올바르지 않습니다.');for(const l of p.lessons){if(l.screenshots!==undefined&&(!Array.isArray(l.screenshots)||l.screenshots.length>6||l.screenshots.some(x=>!reading.validImage(x))))throw Error("화면 캡처 형식을 확인해 주세요.");for(const k of ['title','goal','body','activity','reflection','teacher'])if(typeof l[k]!=='string'||l[k].length>50000)throw Error('차시 원고를 확인해 주세요.');if(l.image&&!reading.validImage(l.image))throw Error('그림 형식이 올바르지 않습니다.');}if(p.cover){for(const k of ['subtitle','backText','closing'])if(p.cover[k]!==undefined&&(typeof p.cover[k]!=='string'||p.cover[k].length>600))throw Error('표지 문구를 확인해 주세요.');}return p;}
 async function writeProject(p,root=ROOT,settings={}){validate(p);
  let student,teacher,front,back;
  if(!settings.auto&&!settings.checkpoint){
  const {createBookPdf}=require('./pdf-export.js'),pdfLib=require('./vendor/pdf-lib.min.js');
- const options={pdfLib,fontkit:require('./vendor/fontkit.umd.min.js'),fontBytes:fs.readFileSync(path.join(__dirname,'assets',p.font==='serif'?'MaruBuri-Regular.ttf':'Pretendard-Regular.ttf'))};
+ const options={pdfLib,fontkit:require('./vendor/fontkit.umd.min.js'),fontBytes:fs.readFileSync(path.join(__dirname,'assets',reading.fontFile(p)))};
  student=await createBookPdf(p,'student',options),teacher=await createBookPdf(p,'teacher',options);
  const src=await pdfLib.PDFDocument.load(student.bytes);async function single(i){const d=await pdfLib.PDFDocument.create();d.addPage((await d.copyPages(src,[i]))[0]);return d.save();}
  front=await single(0),back=await single(src.getPageCount()-1);
@@ -38,3 +38,17 @@ function saveProject(p,root=ROOT,settings={}){const key=path.resolve(root)+'/'+p
 module.exports={saveProject,validate,ROOT};
 function listProjects(root=ROOT){const projects=[],errors=[];if(!fs.existsSync(root))return {projects,errors};for(const d of fs.readdirSync(root,{withFileTypes:true})){if(!d.isDirectory()||d.isSymbolicLink())continue;const file=path.join(root,d.name,'현재원본.json');if(!fs.existsSync(file))continue;try{projects.push(validate(JSON.parse(fs.readFileSync(file,'utf8'))));}catch{errors.push(d.name);}}return {projects,errors};}
 module.exports.listProjects=listProjects;
+
+// Avoid blocking the web server while a remote filesystem enumerates projects.
+async function listProjectsAsync(root=ROOT){
+ const io=fs.promises,projects=[],errors=[];
+ let dirs;try{dirs=await io.readdir(root,{withFileTypes:true});}catch(e){if(e.code==='ENOENT')return {projects,errors};throw e;}
+ const candidates=dirs.filter(d=>d.isDirectory()&&!d.isSymbolicLink()&&/--[a-f0-9]{12}$/.test(d.name));
+ for(let i=0;i<candidates.length;i+=4){await Promise.all(candidates.slice(i,i+4).map(async d=>{
+  try{const dir=path.join(root,d.name);if(!(await io.readdir(dir)).includes('현재원본.json'))return;
+   projects.push(validate(JSON.parse(await io.readFile(path.join(dir,'현재원본.json'),'utf8'))));
+  }catch{errors.push(d.name);}
+ }));}
+ return {projects,errors};
+}
+module.exports.listProjectsAsync=listProjectsAsync;

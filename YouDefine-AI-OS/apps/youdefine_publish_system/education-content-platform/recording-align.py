@@ -46,8 +46,8 @@ def main(jobfile):
     if transcript.exists(): words=json.loads(transcript.read_text(encoding='utf-8'))['words']
     else:
         from faster_whisper import WhisperModel
-        progress('PC에서 음성을 인식할 준비를 하고 있습니다.',2)
-        model=WhisperModel(str(Path(__file__).parent/'.runtime/models/small'),device='cpu',compute_type='int8',cpu_threads=8)
+        progress('음성을 인식할 준비를 하고 있습니다.',2)
+        model=WhisperModel(os.environ.get('BOOKSTUDIO_SPEECH_MODEL', str(Path(__file__).parent/'.runtime/models/small')),device='cpu',compute_type='int8',cpu_threads=int(os.environ.get('BOOKSTUDIO_SPEECH_THREADS', '2')))
         segments,info=model.transcribe(str(root/data['sourceFile']),language='ko',word_timestamps=True,vad_filter=True,beam_size=5)
         words=[]
         for seg in segments:

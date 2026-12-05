@@ -1,6 +1,31 @@
-function readingPanel(p){const r=YouDefineReading.get(p);return `<section class="panel"><h2>학년별 읽기 설정</h2><label>교재 읽기 수준<select id="reading-level">${Object.entries(YouDefineReading.profiles).map(([k,v])=>`<option value="${k}" ${k===YouDefineReading.key(p)?'selected':''}>${v.label}</option>`).join('')}</select></label><p id="reading-summary">${readingSummary(r)}</p><button class="btn" type="button" id="reading-apply">학년 권장 분량 적용</button><small>페이지당 분량은 그림·활동 공간이 있는 설명 페이지의 시작 기준입니다. 실제 쪽수는 내용에 따라 늘어납니다. 학년을 바꿔도 기존 원고와 직접 정한 목표 분량은 유지됩니다.</small></section>`;}
-function readingSummary(r){return `학생용 ${r.size}pt · 줄 간격 170% · 페이지당 약 ${r.min}~${r.max}자 · 기본 4차시 기준 본문 권장 ${r.target.toLocaleString()}자. 교사용 본문은 12pt입니다.`;}
-function bindReading(p){$('#reading-level').onchange=e=>{p.readingLevel=e.target.value;p.grade=YouDefineReading.get(p).label;const el=document.querySelector('[name="grade"]');if(el)el.value=p.grade;$('#reading-summary').textContent=readingSummary(YouDefineReading.get(p));touch(p);};$('#reading-apply').onclick=()=>{p.aiTarget=YouDefineReading.get(p).target;$('#ai-length').value=p.aiTarget;touch(p);notify('학년별 권장 분량을 적용했습니다.');};}
+function genreOptions(selected){
+ const choices=Object.entries(YouDefineReading.genres).map(([key,g])=>[key,g.label+' · A5']);
+ choices.push(['','학년별 교재 · A4']);
+ return choices.map(([key,label])=>`<option value="${key}" ${key===selected?'selected':''}>${label}</option>`).join('');
+}
+function genreSummary(p){
+ const s=YouDefineReading.layout(p);
+ const font=s.font==='serif'?'마루부리':'Pretendard';
+ if(!s.a5)return `A4 · ${font} · 본문 크기는 읽기 수준에 맞춰 적용됩니다.`;
+ return `A5 · ${font} ${s.size}pt · 고정 줄간격 ${s.leading}pt · 안쪽 ${s.inner}, 바깥쪽 ${s.outer}, 위 ${s.top}, 아래 ${s.bottom}mm`;
+}
+function genrePrintStyle(p){
+ const s=YouDefineReading.layout(p);
+ if(!s.a5)return '';
+ return `<style media="print">
+ @page genreSheet{size:148mm 210mm;margin:${s.top}mm ${s.outer}mm ${s.bottom}mm ${s.inner}mm}
+ @page genreSheet:left{margin-left:${s.outer}mm;margin-right:${s.inner}mm}
+ #book.genre-book .sheet{page:genreSheet;padding:0!important;min-height:0!important}
+ </style>`;
+}
+function bookLayoutAttributes(p,kind){
+ const s=YouDefineReading.layout(p,kind);
+ if(!s.a5)return `style="--reading-size:${s.size}pt"`;
+ return `class="genre-book" style="--reading-size:${s.size}pt;--reading-leading:${s.leading}pt;--inner:${s.inner}mm;--outer:${s.outer}mm;--top:${s.top}mm;--bottom:${s.bottom}mm"`;
+}
+function readingPanel(p){const r=YouDefineReading.get(p);return `<section class="panel"><h2>학년별 읽기 설정</h2><label>교재 읽기 수준<select id="reading-level">${Object.entries(YouDefineReading.profiles).map(([k,v])=>`<option value="${k}" ${k===YouDefineReading.key(p)?'selected':''}>${v.label}</option>`).join('')}</select></label><p id="reading-summary">${readingSummary(r,p)}</p><button class="btn" type="button" id="reading-apply">학년 권장 분량 적용</button><small>페이지당 분량은 그림·활동 공간이 있는 설명 페이지의 시작 기준입니다. 실제 쪽수는 내용에 따라 늘어납니다. 학년을 바꿔도 기존 원고와 직접 정한 목표 분량은 유지됩니다.</small></section>`;}
+function readingSummary(r,p){if(YouDefineReading.layout(p).a5)return `장르별 본문 조판을 적용합니다. 읽기 수준은 원고의 난이도와 권장 분량에 반영됩니다. 페이지당 약 ${r.min}~${r.max}자 · 4차시 권장 ${r.target.toLocaleString()}자.`;return `학생용 ${r.size}pt · 줄 간격 170% · 페이지당 약 ${r.min}~${r.max}자 · 기본 4차시 기준 본문 권장 ${r.target.toLocaleString()}자. 교사용 본문은 12pt입니다.`;}
+function bindReading(p){$('#reading-level').onchange=e=>{p.readingLevel=e.target.value;p.grade=YouDefineReading.get(p).label;const el=document.querySelector('[name="grade"]');if(el)el.value=p.grade;$('#reading-summary').textContent=readingSummary(YouDefineReading.get(p),p);touch(p);};$('#reading-apply').onclick=()=>{p.aiTarget=YouDefineReading.get(p).target;$('#ai-length').value=p.aiTarget;touch(p);notify('학년별 권장 분량을 적용했습니다.');};}
 function learningImageHTML(l){if(!YouDefineReading.validImage(l.image))return '';return `<figure class="learning-figure ${l.image.kind==='diagram'?'diagram-figure':l.image.kind==='screenshot'?'screenshot-figure':''}"><img src="${l.image.src}" alt="${esc(l.image.alt)}"><figcaption>${esc(l.image.caption)}</figcaption></figure>`;}
 function lessonCapturesHTML(l){return (l.captureIntro?`<p class="prose">${esc(l.captureIntro)}</p>`:'')+(l.screenshots||[]).map(image=>learningImageHTML({image})).join('');}
 function imagePanel(p,l){return `<section class="panel image-editor"><h2>이해를 돕는 그림</h2><label>캡처 앞 안내 문장<input id="capture-intro" maxlength="500" value="${esc(l.captureIntro||'')}"></label><label>본문 뒤 이미지 순서<select id="image-order"><option value="illustration-first" ${l.imageOrder!=='screenshots-first'?'selected':''}>대표 그림 → 화면 캡처</option><option value="screenshots-first" ${l.imageOrder==='screenshots-first'?'selected':''}>화면 캡처 → 대표 그림</option></select></label><p>차시마다 그림 1개를 넣을 수 있습니다. 새 그림은 현재 그림을 교체합니다.</p><label>그림 설명·대체 텍스트<textarea id="image-prompt" maxlength="500">${esc(l.imagePrompt||`${p.grade} 학생이 '${l.title}'을 이해하는 학습용 그림. 학습 목표: ${l.goal}. 글자 없이 주요 장면과 관계를 명확하게 표현.`)}</textarea></label><label>그림 아래 설명<input id="image-caption" maxlength="300" value="${esc(l.image?.caption||l.title)}"></label><div class="actions"><label class="btn file-control">캡처·그림 파일 올리기<input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" class="btn" id="image-generate">이 설명으로 AI 그림 생성</button><button type="button" class="btn" id="image-remove" ${l.image?'':'disabled'}>그림 삭제</button></div><label class="btn file-control">화면 캡처 추가 (최대 6장)<input id="screenshot-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label><div id="screenshot-list">${(l.screenshots||[]).map(image=>learningImageHTML({image})).join('')}</div><div id="screenshot-paste" tabindex="0" role="group" aria-label="화면 캡처 붙여넣기" class="notice">화면을 캡처해 복사한 뒤 이 영역을 클릭하고 Ctrl+V로 붙여넣으세요. 이미지 링크는 캡처 파일로 교체할 수 있습니다.</div><small>AI 그림은 기존 OpenAI 계정의 별도 이미지 사용량이 발생합니다. 버튼을 누를 때 한 장만 요청합니다. 업로드는 PNG·JPG·WebP, 최대 10MB이며 저장용으로 크기를 줄입니다.</small><details><summary>활동 순서도 만들기 · AI 사용량 없음</summary><label>단계별 문구 (한 줄에 한 단계, 2~4개)<textarea id="diagram-steps" placeholder="관찰하기\n생각 나누기\n직접 만들기">${esc(l.diagramSteps||'')}</textarea></label><button type="button" class="btn" id="image-diagram">순서도 넣기</button></details><p id="image-status" role="status">${saveDirty&&l.image?esc(imageSaveFailure()):''}</p><div class="actions"><button type="button" class="btn" id="image-save">그림 다시 저장</button><a class="btn" id="image-download" ${l.image?`href="${l.image.src}" download="학습그림.jpg"`:"hidden"}>그림 내려받기</a></div><div id="image-view">${learningImageHTML(l)}</div></section>`;}

@@ -10,6 +10,27 @@
  function validImage(x){return !!x&&typeof x.src==='string'&&x.src.length<=280000&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(x.src)&&typeof x.caption==='string'&&x.caption.length<=300&&typeof x.alt==='string'&&x.alt.length<=500;}
  function cover(p){const c=p.cover||{};return {theme:c.theme==='mint'?'mint':'blue',subtitle:typeof c.subtitle==='string'?c.subtitle:(p.topic||''),backText:typeof c.backText==='string'?c.backText:(p.topic||'배운 내용을 직접 해 보고, 나의 생각으로 정리해 보세요.'),closing:typeof c.closing==='string'?c.closing:'함께 탐험하고, 나의 가능성을 발견해요.',imageLesson:Number.isInteger(c.imageLesson)?c.imageLesson:0};}
  function coverImage(p){const c=cover(p);return c.imageLesson>=0&&validImage(p.lessons?.[c.imageLesson]?.image)?p.lessons[c.imageLesson].image:null;}
- const api={profiles,get,key,validImage,cover,coverImage};root.YouDefineReading=api;if(typeof module!=='undefined')module.exports=api;
+ // A5 starting values from the YouDefine six-genre guide, p. 16.
+ const genres={
+  essay:   {label:'에세이',font:'serif',size:11,leading:19,inner:20,outer:18,top:22,bottom:24},
+  novel:   {label:'소설',font:'serif',size:10.5,leading:17.5,inner:20,outer:16,top:19,bottom:21},
+  graphic: {label:'그래픽노블',font:'sans',size:10,leading:13,inner:16,outer:12,top:15,bottom:17},
+  textbook:{label:'교재',font:'sans',size:11.5,leading:19,inner:20,outer:16,top:19,bottom:21},
+  picture: {label:'그림책',font:'serif',size:17,leading:25,inner:18,outer:14,top:16,bottom:18},
+  story:   {label:'동화책',font:'serif',size:14,leading:23,inner:20,outer:18,top:20,bottom:22}
+ };
+ function layout(p,kind='student'){
+  const preset=Object.hasOwn(genres,p.genre)?genres[p.genre]:null;
+  const font=p.font==='serif'||p.font==='sans'?p.font:preset?.font||'sans';
+  if(preset)return {...preset,font,a5:true};
+  const size=kind==='teacher'?12:get(p).size;
+  return {font,size,leading:size*1.7,a5:false};
+ }
+ function applyGenre(p,genre){
+  if(Object.hasOwn(genres,genre)){p.genre=genre;p.font=genres[genre].font;}
+  else {delete p.genre;p.font='sans';}
+ }
+ function fontFile(p){return layout(p).font==='serif'?'MaruBuri-Regular.ttf':'Pretendard-Regular.ttf';}
+ const api={profiles,get,key,validImage,cover,coverImage,genres,layout,applyGenre,fontFile};root.YouDefineReading=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 
