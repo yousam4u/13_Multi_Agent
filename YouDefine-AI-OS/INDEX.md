@@ -89,6 +89,7 @@ relations:
 | CLAUDE.md | 스키마층(llm-wiki Schema). 매 세션 자동 로드 — 세션 시작 순서·5단계 수명주기·SSOT 표·규칙 포인터·훅 목록. 규칙 원본은 rules/, 여기선 포인터만 | ✅ |
 | .claude/settings.json + tools/hooks/ | 하네스 검증 장치 4종 — 2026-09-14부터 `AKM-You/harness-kit` 설치본(설정 `harness.config.json`, 갱신은 `install.mjs --force`). node 단독, 플러그인 무의존: SessionStart 요약, PreToolUse 동결파일 차단, PostToolUse md lint(frontmatter·관계·링크·판단27·산출물 depends_on), Stop 대차 검사. `node tools/hooks/lint-md.mjs --all`로 전체 점검 | ✅ |
 | .claude/agents/reviewer-*.md + .claude/skills/review/ | 독립 리뷰어 4명과 `/review` 오케스트레이터 — harness-kit 설치본(문서·코드 겸용). 계약은 [[reviewer-output-contract]] | ✅ |
+| apps/★강의기획서★/ | 강좌 제안서 작업 폴더. 2026-12-08 경남대 평생교육원 2027-1학기 AI 강좌 시장조사 v0.3(draft, 출처 27·HOLD 9, 경남대 기존 AI 입문 강좌 정정 반영) + 강좌 제안서 초안 v0.3(AI+캔바 작품 5종, 경남대 AI 입문 강좌의 다음 단계, 12주 30시간, HOLD 4 — 신청자격 해소) + 한글 양식 채움본(hwpx, 5쪽) + 예시 작품집(html, AI+캔바 버전) + 강사 경력 점검표. 독립 검수(/review) 미실시. 실행 기록 [[knowledge-delta-kyungnam-cce-market-research-2026-12-08]] | ⬜ |
 | apps/afterschool/ | 방과후 1세대 앱(정본 template·서류 스크립트). 엔진 sync가 읽는 살아있는 의존성 | ✅ |
 | (외부) D:\Workspace\Projects\afterschool-engine | 방과후 2세대 상시 가동 엔진. 마스터 경로 = apps/afterschool/…/template (env: YD_FORMS_MASTER). **산출물 SSOT**: data/output/<YYYY-MM>/, 학생명단 SSOT: vault/after-school/학생명단/ | ✅ |
 | (외부) 13_Multi_Agent\_방과후_아카이브 | 죽은 자산·삭제 대기(_to_delete) 보관소 | ✅ |
