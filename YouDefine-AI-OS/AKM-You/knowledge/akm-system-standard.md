@@ -20,6 +20,8 @@ relations:
   related: [akm-notion-obsidian, akm-operating-pointers, akm-metadata-standard, ontology, multi-agent, harness-vs-loop]
 ---
 # 전 시스템 공통 체계 표준
+
+> 2026-09-26 사용자 합의 추가: [[yousam-global-policy]]를 전역 선독한다. 모든 환경을 포괄하되 경량·표준·엄격으로 깊이를 조절하며, 이 문서의 4인 독립 검수는 엄격 작업에 필수다. Claude 훅 설치 여부와 타 도구의 실제 집행 여부는 별개다. 새 산출물 위치·민감 원문·금전 승인·규칙 변경에는 최신 헌장을 적용한다.
 > 상태: 후보(candidate) · 최종갱신: 2026-09-14 · 다음점검: 두 번째 프로젝트에 설치한 뒤
 > 근거: owner 요구(2026-09-13) "나의 모든 시스템은 하네스·루프·지식관리·AKM이 필수, 검수는 여러 각도에서 단호하고 냉정하게, 옵시디언과 일관되게, 앞으로 만들 곳에도 적용"
 

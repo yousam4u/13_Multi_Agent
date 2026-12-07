@@ -15,6 +15,10 @@ relations:
 
 매 세션 먼저 읽는 짧은 포인터입니다. 긴 지식은 이 파일에 넣지 않습니다.
 
+## 전역 작업 계약 (2026-09-26 사용자 합의)
+
+모든 작업 시작 시 [[yousam-global-policy]]를 함께 읽는다. 정본은 `G:/내 드라이브/13_Multi_Agent/YouDefine-AI-OS/rules/yousam-global-policy.md`다. 위험도·민감 원문·금전 승인·새 산출물 위치·전역 규칙 변경은 이 최신 합의를 따른다. 도구별 실제 적용 확인은 이번 작업의 `outputs/2026-09-26_global-governance/manifest.md`에 기록한다.
+
 ## 기본 응답 기준
 
 - 기본 응답은 한국어로 한다.

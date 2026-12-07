@@ -42,6 +42,8 @@ relations:
 
 ### 1-2. 산출물 원칙 (outputs/)
 
+> 2026-09-26 전역 인터뷰 합의: **새 작업**의 저장 구조와 산출물 버전명은 [[yousam-global-policy]] §4가 우선한다. 아래 case/월 구조는 기존 작업·운영 엔진 호환 규칙이며 자동 이관하지 않는다. 지식 문서의 §2 파일명·버전 관례는 유지한다.
+
 지식 문서(개념·설계·원장)와 실제 업무 산출물(알림장 본문, ContentFlow 변환 초안 등)은 다르다 — 산출물은 [[ontology]] 7종에 속하지 않고 frontmatter도 강제하지 않는다.
 
 - **type 값 (2026-09-12 신설, owner 결정)**: 산출물이 frontmatter를 가지면 `type: output`을 쓴다. `output`은 [[ontology]] 7종 밖의 산출물 전용 값이며 노드가 아니다 — 리뷰어는 이를 ontology §2 위반으로 보지 않는다. 근거: r3·r5·r6 검수에서 같은 리뷰어가 `type: output`을 PASS/FAIL로 번갈아 판정(evidence r6 D-01), 규칙 공백이 원인. `lint-md`도 output을 허용한다.

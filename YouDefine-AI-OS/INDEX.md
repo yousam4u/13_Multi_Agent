@@ -25,6 +25,7 @@ relations:
 | 문서 | 요약 | 상태 |
 |---|---|---|
 | [[doc-writing-principles]] | 모든 문서가 따르는 작성·검수·보안 규칙 | ✅ |
+| [[yousam-global-policy]] | 2026-09-26 사용자 합의 전역 헌장: 명세·AKM·안전·산출물 위치·도구별 적용 범위 | ✅ |
 | [[verification-policy]] | 증거 기반 검증 정책 (Risk Tier·Correction Gate·Stop Rule·HOLD 계약) | ✅ |
 | [[akm-metadata-standard]] | AKM 메타데이터 표준 (semantic_role·scope·authority·freshness). v1.1: authority verified·status hold·확장 관계어(§10-1) | ✅ |
 | [[reviewer-output-contract]] | 독립 리뷰어 4명(evidence·safety·reader·structure)의 출력·권한·합산 계약. 실행체는 `.claude/agents/reviewer-*.md` + `/review` 스킬 | 📝 |
