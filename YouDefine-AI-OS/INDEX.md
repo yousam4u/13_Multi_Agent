@@ -43,6 +43,7 @@ relations:
 | [[harness-vs-loop]] | 하네스와 루프의 역할 구분과 상호 의존 관계 | ✅ |
 | [[multi-agent]] | 여러 AI 에이전트의 역할 분담과 협업 구조 | ✅ |
 | [[double-entry-knowledge]] | 실행·지식 두 원장에 복식 기입해 지식을 복리로 쌓는 구조 | ✅ |
+| [[youdefine-agent-guide]] | (루트 파일) 믿음직한 AI 에이전트 작성 가이드 v2.2 (Tier 3) — 설계·맥락·도구·권한·OWASP 에이전트 10대 위험·AI 윤리·법(AI기본법·EU AI Act)·평가·2026 트렌드, 템플릿 A~F, 공식 출처 19건, HOLD 5. 2026-12-08 기준. /review r1 FAIL → v2.1 수정 → r2 FAIL → v2.2 → r3 FAIL 2건(Tier 범위, related 대칭)·재시도 상한 도달로 HOLD, 사람 결정 대기 [[evidence-youdefine-agent-guide-2026-12-08-r3]] · 전역 승격 후보(AKM-You). 실행 기록 [[knowledge-delta-agent-guide-v2-2026-12-08]] | 📝 |
 
 ### 적용 사례 (case)
 
@@ -89,7 +90,8 @@ relations:
 | CLAUDE.md | 스키마층(llm-wiki Schema). 매 세션 자동 로드 — 세션 시작 순서·5단계 수명주기·SSOT 표·규칙 포인터·훅 목록. 규칙 원본은 rules/, 여기선 포인터만 | ✅ |
 | .claude/settings.json + tools/hooks/ | 하네스 검증 장치 4종 — 2026-09-14부터 `AKM-You/harness-kit` 설치본(설정 `harness.config.json`, 갱신은 `install.mjs --force`). node 단독, 플러그인 무의존: SessionStart 요약, PreToolUse 동결파일 차단, PostToolUse md lint(frontmatter·관계·링크·판단27·산출물 depends_on), Stop 대차 검사. `node tools/hooks/lint-md.mjs --all`로 전체 점검 | ✅ |
 | .claude/agents/reviewer-*.md + .claude/skills/review/ | 독립 리뷰어 4명과 `/review` 오케스트레이터 — harness-kit 설치본(문서·코드 겸용). 계약은 [[reviewer-output-contract]] | ✅ |
-| apps/★강의기획서★/ | 강좌 제안서 작업 폴더. 2026-12-08 경남대 평생교육원 2027-1학기 AI 강좌 시장조사 v0.3(draft, 출처 27·HOLD 9, 경남대 기존 AI 입문 강좌 정정 반영) + 강좌 제안서 초안 v0.3(AI+캔바 작품 5종, 경남대 AI 입문 강좌의 다음 단계, 12주 30시간, HOLD 4 — 신청자격 해소) + 한글 양식 채움본(hwpx, 5쪽) + 예시 작품집(html, AI+캔바 버전) + 강사 경력 점검표. 독립 검수(/review) 미실시. 실행 기록 [[knowledge-delta-kyungnam-cce-market-research-2026-12-08]] | ⬜ |
+| apps/★강의기획서★/ | 강좌 제안서 작업 폴더. 2026-12-08 경남대 평생교육원 2027-1학기 AI 강좌 시장조사 v0.3(draft, 출처 27·HOLD 9, 경남대 기존 AI 입문 강좌 정정 반영) + 강좌 제안서 초안 v0.3(AI+캔바 작품 5종, 경남대 AI 입문 강좌의 다음 단계, 12주 30시간, HOLD 4 — 신청자격 해소) + 한글 양식 채움본(hwpx, 5쪽) + 예시 작품집(html, AI+캔바 버전) + 강사 경력 점검표. 2026-12-11 최종 초안 v1.0(가게 정보표 B안 뼈대 + 중장년 AI 실전안 별지 흡수, 한글 양식+별지 4쪽, HOLD 7) 추가. 독립 검수(/review) 미실시. 실행 기록 [[knowledge-delta-kyungnam-cce-market-research-2026-12-08]] | ⬜ |
+| apps/지역홍보/ | 지역(창원) 홍보영상 기획 폴더. 2026-12-13 30초 제작 대본 1안(마산 10끼)·2안(진해군항제 팁)·추가안(소사마을) 기획안+구성안(내레이션 실제 문장) — 창원홍보영상_30초_제작대본_1안-2안-추가안.md (draft, docx 사본 동봉, 근거=같은 폴더 docx, Muse 원본 미확인, HOLD 5). 2026-12-15 60초 「창원, 실사판 오픈월드」 콘티 9컷(conti/storyboard.html)·게임 UI 시안(ui/ui-mockup.html)·캐릭터 설계서(창원홍보영상_캐릭터설계서_삼형제와엄마.md, 2안 「싸워도 한 집」 삼형제+엄마, 영문 고정 프롬프트 블록, draft v0.3 — 둘째 이름 '창원' 유지·이름 규칙 3가지·§9 투명 배경 전신/캐릭터 시트/라인업 제작 프롬프트, 열린 HOLD 7)·60초 기획안·구성안 「싸워도 한 집」(창원홍보영상_60초_기획안-구성안_싸워도한집.md, 웹툰 캐릭터+실사 인서트, 30초·15초 시리즈 파생, draft, HOLD 6)·본편 결정(오픈월드 우선, 삼형제는 2차 쇼츠)·오픈월드 촬영 컷 리스트(창원홍보영상_60초_촬영컷리스트_오픈월드.md, 30컷·핵심 18, 2일+예비, 섭외·허가 표, v0.2 실제 장소 반영)·60초 본편 대본 정본(창원홍보영상_60초_대본_오픈월드.md, 실제 장소 7곳 웹 검색 확인표·출처 링크, 창원광장·흑백다방·건아구찜·QR 대여로 구체화, HOLD 6) 추가. /review 미실시 | ⬜ |
 | apps/afterschool/ | 방과후 1세대 앱(정본 template·서류 스크립트). 엔진 sync가 읽는 살아있는 의존성 | ✅ |
 | (외부) D:\Workspace\Projects\afterschool-engine | 방과후 2세대 상시 가동 엔진. 마스터 경로 = apps/afterschool/…/template (env: YD_FORMS_MASTER). **산출물 SSOT**: data/output/<YYYY-MM>/, 학생명단 SSOT: vault/after-school/학생명단/ | ✅ |
 | (외부) 13_Multi_Agent\_방과후_아카이브 | 죽은 자산·삭제 대기(_to_delete) 보관소 | ✅ |
