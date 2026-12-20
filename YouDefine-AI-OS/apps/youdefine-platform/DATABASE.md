@@ -149,7 +149,18 @@
 - notes text
 - created_at timestamptz
 
-> ~~inquiries~~ 테이블은 폐지됐다(D-19) — 문의하기는 메일·카카오톡·텔레그램 3개 채널 외부 링크로 대체되어 DB가 필요 없다.
+### inquiries
+- id uuid PK
+- inquiry_type text  — lecture / project / collaboration / general (D-06)
+- name text
+- organization text nullable
+- email text
+- phone text nullable
+- subject text
+- message text
+- status text
+- created_at timestamptz
+- updated_at timestamptz
 
 ## 3. Phase 2+ 테이블 후보
 - contents
@@ -193,6 +204,14 @@
 - paid
 - cancelled
 
+### inquiry status
+- new
+- reviewed
+- consulting
+- active
+- completed
+- on_hold
+
 ### wiki status
 - draft
 - review
@@ -203,8 +222,8 @@
 - PUBLIC: visibility = 'public' 데이터만 SELECT
 - ADMIN: 인증된 admin role만 CRUD
 - service_role: 서버 전용 작업
-- 개인 연락처/증빙자료는 public SELECT 금지
-- 모든 테이블 anon 쓰기 금지 (D-19: 공개 문의 폼이 없어져 anon INSERT 예외가 필요 없음)
+- 개인 연락처/문의/증빙자료는 public SELECT 금지
+- inquiries만 anon INSERT 허용(공개 문의 폼). 나머지 테이블 anon 쓰기 금지
 - admin 판별은 `profiles.role IN ('admin','super_admin')`을 보는 `is_admin()` 함수로 통일
 
 ## 6. 공개 페이지 연결

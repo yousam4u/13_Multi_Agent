@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>예시 작품집 · AI와 캔바로 만드는 나의 이야기</title>
+<style>
+  :root{--ink:#1f2a37;--sub:#55606e;--line:#e3e6ea;--bg:#fbfaf7;--sea:#2f6f8f;--sun:#e9a23b;--leaf:#5f8f5a;--rose:#c8586a;--violet:#6b5ca5;--canva:#7d2ae8;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:19px;line-height:1.75}
+  .wrap{max-width:900px;margin:0 auto;padding:32px 20px 64px}
+  .notice{background:#fff4e0;border:1px solid #f0d3a2;border-radius:10px;padding:12px 16px;font-size:16px;color:#7a5414}
+  header.hero{margin:28px 0 30px}
+  .hero small{color:var(--sub);font-size:16px}
+  .hero h1{font-size:38px;line-height:1.3;margin:6px 0 10px}
+  .hero p{margin:0;color:var(--sub)}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+  .toc a{display:inline-block;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px;margin:0 0 22px}
+  section h2{font-size:26px;margin:0 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tag{font-size:14px;font-weight:600;color:#fff;border-radius:6px;padding:2px 8px}
+  .meta{color:var(--sub);font-size:16px;margin:0 0 16px}
+  /* 매주 흐름 */
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+  .flow .step{border-radius:12px;padding:14px 10px;font-size:17px}
+  .flow .step b{display:block;font-size:20px}
+  .flow .ai{background:#eaf3f8;border:1px solid #c9e0ec}
+  .flow .cv{background:#f3ecfd;border:1px solid #dcc8f8}
+  .flow .sh{background:#eef6ec;border:1px solid #cfe3cb}
+  .flow .arrow{font-size:26px;color:var(--sub)}
+  /* AI → 캔바 두 단계 */
+  .twostep{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 0}
+  .twostep>div{border-radius:10px;padding:12px 14px;font-size:16px}
+  .twostep .ai{background:#eaf3f8}
+  .twostep .cv{background:#f3ecfd}
+  .twostep h4{margin:0 0 4px;font-size:16px}
+  .twostep .ai h4{color:var(--sea)}
+  .twostep .cv h4{color:var(--canva)}
+  .twostep ul{margin:0;padding-left:20px}
+  .story p{margin:0 0 14px}
+  .story h3{font-size:19px;margin:18px 0 6px;color:var(--sea)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:6px}
+  figure{margin:0}
+  figure svg{width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--line)}
+  figcaption{font-size:15px;color:var(--sub);margin-top:6px}
+  .prompt{background:#f4f6f8;border-radius:8px;padding:10px 12px;font-size:15px;margin-top:6px}
+  .prompt b{color:var(--ink)}
+  .lyrics{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .lyrics div{background:#f7f9fb;border-radius:10px;padding:14px 16px;white-space:pre-line}
+  .lyrics h4{margin:0 0 6px;font-size:16px;color:var(--rose)}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+  th{background:#f4f6f8;font-weight:600}
+  .say{border-left:4px solid var(--leaf);background:#f3f8f2;padding:12px 16px;border-radius:0 8px 8px 0;margin:10px 0}
+  .say.cv{border-left-color:var(--canva);background:#f7f2fe}
+  .result{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .result div{flex:1 1 150px;border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;font-size:16px}
+  .free{background:#f3ecfd;border:1px solid #dcc8f8;border-radius:10px;padding:12px 16px;font-size:16px}
+  .free b{color:var(--canva)}
+  .free ul{margin:6px 0 0;padding-left:20px}
+  .weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:15px}
+  .weeks div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .weeks b{color:var(--sea)}
+  footer{color:var(--sub);font-size:14px;text-align:center;margin-top:30px}
+  @media (max-width:640px){.lyrics,.twostep{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}.hero h1{font-size:30px}section{padding:20px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="notice"><b>예시 작품입니다.</b> 이 페이지는 강좌 소개를 위해 만든 <b>가상의 수강생</b> 이야기예요. 실제 인물과 관계없어요. 그림은 설명용 단순 도안이고, 수업에서는 AI와 캔바로 만들어요.</div>
+
+<header class="hero">
+  <small>AI와 캔바로 만드는 나의 이야기 · 12주 수료 작품 예시</small>
+  <h1>바다가 보이는 골목</h1>
+  <p>가상 수강생 ‘봄날 씨’(68세)가 본인 스마트폰 하나로 12주 동안 만든 다섯 가지 작품</p>
+  <ul class="toc">
+    <li><a href="#how">매주 이렇게</a></li>
+    <li><a href="#write">① 글</a></li><li><a href="#image">② 그림</a></li>
+    <li><a href="#music">③ 노래</a></li><li><a href="#video">④ 영상</a></li>
+    <li><a href="#code">⑤ 홈페이지</a></li><li><a href="#weeks">12주 결과물</a></li>
+  </ul>
+</header>
+
+<section id="how">
+  <h2>매주 이렇게 만들어요</h2>
+  <p class="meta">AI에게 말로 부탁해서 내용을 만들고, 캔바 앱으로 보기 좋게 꾸민 뒤, 가족과 나눠요.</p>
+  <div class="flow">
+    <div class="step ai"><b>① AI로 만들기</b>글·그림·노래를<br>말로 부탁해요</div>
+    <div class="arrow">→</div>
+    <div class="step cv"><b>② 캔바로 꾸미기</b>카드·표지·영상·<br>홈페이지로 완성</div>
+    <div class="arrow">→</div>
+    <div class="step sh"><b>③ 나누기</b>카카오톡·링크·QR로<br>가족에게 보내요</div>
+  </div>
+</section>
+
+<section id="write">
+  <h2><span class="tag" style="background:var(--sea)">2~3주</span>① 글쓰기 · 나의 이야기 원고</h2>
+  <p class="meta">AI가 질문하고 내가 대답한 메모를 장면 8개짜리 원고로 다듬고, 캔바 문서로 정리했어요. 아래는 그중 세 장면이에요.</p>
+  <div class="story">
+    <h3>장면 1 · 골목 끝 바다</h3>
+    <p>내가 자란 집은 골목 끝에 있었다. 대문을 열면 짠 바람이 먼저 들어왔고, 어머니는 그 바람으로 빨래가 잘 마른다고 웃으셨다.</p>
+    <h3>장면 4 · 빨간 자전거</h3>
+    <p>스물여섯 봄, 그이는 빨간 자전거를 끌고 와서 바닷가 길을 같이 걷자고 했다. 자전거는 한 번도 타지 않고 끝까지 끌기만 했다.</p>
+    <h3>장면 8 · 손주에게</h3>
+    <p>바다는 지금도 같은 자리에 있다. 네가 크면 그 골목에 같이 가 보자. 할머니가 대문 여는 법부터 알려 줄게.</p>
+  </div>
+  <div class="say"><b>AI에게 한 말:</b> “내가 어릴 때 살던 동네 이야기를 하고 싶어. 나한테 하나씩 질문해 줘.”</div>
+  <div class="gallery">
+    <figure>
+      <svg viewBox="0 0 320 200" role="img" aria-label="캔바로 만든 인사 카드">
+        <rect width="320" height="200" fill="#fdf3e3"/><circle cx="270" cy="40" r="22" fill="#f6c56b"/>
+        <text x="24" y="66" fill="#2f6f8f" font-size="22" font-weight="700" font-family="Malgun Gothic, sans-serif">새해 복 많이 받아라</text>
+        <text x="24" y="102" fill="#55606e" font-size="14" font-family="Malgun Gothic, sans-serif">올해도 바다처럼 넓은 마음으로</text>
+        <text x="24" y="124" fill="#55606e" font-size="14" font-family="Malgun Gothic, sans-serif">건강하게 지내자. 할머니가.</text>
+        <path d="M0 170 Q40 160 80 170 T160 170 T240 170 T320 170" stroke="#7fb3cf" stroke-width="4" fill="none"/>
+      </svg>
+      <figcaption>2주 · 인사 카드 (AI가 다듬은 문장 + 캔바 카드 템플릿)</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 320 200" role="img" aria-label="캔바 문서로 정리한 원고">
+        <rect width="320" height="200" fill="#fff"/><rect x="0" y="0" width="320" height="44" fill="#2f6f8f"/>
+        <text x="20" y="29" fill="#fff" font-size="17" font-weight="700" font-family="Malgun Gothic, sans-serif">바다가 보이는 골목 · 원고</text>
+        <rect x="20" y="62" width="90" height="10" rx="3" fill="#2f6f8f" opacity=".6"/>
+        <rect x="20" y="82" width="280" height="7" rx="3" fill="#d5dbe1"/><rect x="20" y="96" width="250" height="7" rx="3" fill="#d5dbe1"/>
+        <rect x="20" y="120" width="90" height="10" rx="3" fill="#2f6f8f" opacity=".6"/>
+        <rect x="20" y="140" width="270" height="7" rx="3" fill="#d5dbe1"/><rect x="20" y="154" width="230" height="7" rx="3" fill="#d5dbe1"/>
+      </svg>
+      <figcaption>3주 · 대표작① 이야기 원고 (캔바 문서, 큰 글씨)</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="image">
+  <h2><span class="tag" style="background:var(--sun)">4~5주</span>② 이미지 · 장면 삽화와 그림책 표지</h2>
+  <p class="meta">캔바 AI로 원고 장면마다 같은 그림체의 삽화를 만들고, 그림을 모아 그림책 표지와 초대장을 꾸몄어요.</p>
+  <div class="gallery">
+    <figure>
+      <svg viewBox="0 0 320 220" role="img" aria-label="골목 끝 바다 삽화">
+        <rect width="320" height="220" fill="#cfe6f2"/><circle cx="250" cy="55" r="26" fill="#f6c56b"/>
+        <rect y="130" width="320" height="90" fill="#5b9cc0"/><path d="M0 140 Q40 132 80 140 T160 140 T240 140 T320 140" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+        <rect x="20" y="70" width="70" height="80" fill="#e8d7bf"/><polygon points="15,72 55,45 95,72" fill="#b5563f"/><rect x="45" y="110" width="20" height="40" fill="#7a5a3a"/>
+        <rect x="200" y="85" width="60" height="65" fill="#efe3cf"/><polygon points="195,87 230,62 265,87" fill="#a14b3a"/>
+      </svg>
+      <figcaption>4주 · 장면 1 삽화 (캔바 AI 그림 만들기)</figcaption>
+      <div class="prompt"><b>그림을 만든 말:</b> 1970년대 바닷가 골목, 붉은 지붕 작은 집, 따뜻한 수채화 그림책 느낌</div>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 320 220" role="img" aria-label="빨간 자전거 삽화">
+        <rect width="320" height="220" fill="#fbe9d0"/><rect y="150" width="320" height="70" fill="#9fc4a0"/>
+        <rect y="120" width="320" height="34" fill="#7fb3cf"/>
+        <g stroke="#c8364a" stroke-width="6" fill="none"><circle cx="120" cy="170" r="26"/><circle cx="200" cy="170" r="26"/><path d="M120 170 L150 135 L200 170 M150 135 L185 135 L200 170 M185 135 L180 122"/></g>
+        <circle cx="85" cy="110" r="12" fill="#6b4a3a"/><rect x="77" y="122" width="16" height="42" rx="6" fill="#3d6b8f"/>
+        <circle cx="240" cy="110" r="12" fill="#6b4a3a"/><rect x="232" y="122" width="16" height="42" rx="6" fill="#d98a9a"/>
+      </svg>
+      <figcaption>4주 · 장면 4 삽화 (같은 그림체 유지)</figcaption>
+      <div class="prompt"><b>그림을 만든 말:</b> 바닷가 길에서 빨간 자전거를 끌고 걷는 젊은 부부, 앞 그림과 같은 수채화 그림체</div>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 320 220" role="img" aria-label="캔바로 만든 그림책 표지">
+        <rect width="320" height="220" fill="#2f6f8f"/><rect x="18" y="18" width="284" height="184" fill="none" stroke="#f6c56b" stroke-width="2"/>
+        <text x="160" y="92" text-anchor="middle" fill="#fff" font-size="28" font-weight="700" font-family="Malgun Gothic, sans-serif">바다가 보이는 골목</text>
+        <text x="160" y="126" text-anchor="middle" fill="#f6c56b" font-size="15" font-family="Malgun Gothic, sans-serif">봄날 씨의 이야기 그림책</text>
+        <path d="M40 170 Q80 160 120 170 T200 170 T280 170" stroke="#cfe6f2" stroke-width="3" fill="none"/>
+        <text x="290" y="196" text-anchor="end" fill="#cfe6f2" font-size="9" font-family="Malgun Gothic, sans-serif">AI 생성 이미지 포함</text>
+      </svg>
+      <figcaption>5주 · 대표작② 그림책 표지 (캔바 표지 템플릿)</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 320 220" role="img" aria-label="캔바로 만든 발표회 초대장">
+        <rect width="320" height="220" fill="#fff8ee"/><rect x="0" y="0" width="320" height="10" fill="#e9a23b"/>
+        <text x="160" y="58" text-anchor="middle" fill="#c8586a" font-size="15" font-family="Malgun Gothic, sans-serif">초대합니다</text>
+        <text x="160" y="92" text-anchor="middle" fill="#1f2a37" font-size="20" font-weight="700" font-family="Malgun Gothic, sans-serif">봄날 씨의 작품 발표회</text>
+        <rect x="70" y="112" width="180" height="56" rx="8" fill="#fdecd1"/>
+        <text x="160" y="136" text-anchor="middle" fill="#55606e" font-size="13" font-family="Malgun Gothic, sans-serif">12주차 수업 시간</text>
+        <text x="160" y="156" text-anchor="middle" fill="#55606e" font-size="13" font-family="Malgun Gothic, sans-serif">가족 모두 환영해요</text>
+        <rect x="140" y="180" width="40" height="28" fill="none" stroke="#c9ced4"/><text x="160" y="198" text-anchor="middle" fill="#8b949e" font-size="9" font-family="Malgun Gothic, sans-serif">사진</text>
+      </svg>
+      <figcaption>5주 · 발표회 초대장 (가족에게 카톡으로 보냄)</figcaption>
+    </figure>
+  </div>
+  <div class="twostep">
+    <div class="ai"><h4>AI가 한 일</h4><ul><li>말로 설명한 장면을 그림으로</li><li>흐릿한 옛 가족사진을 또렷하게 복원</li></ul></div>
+    <div class="cv"><h4>캔바에서 한 일</h4><ul><li>표지·초대장 템플릿 고르기</li><li>제목 글씨 크기·색 바꾸기, 사진 넣기</li></ul></div>
+  </div>
+</section>
+
+<section id="music">
+  <h2><span class="tag" style="background:var(--rose)">6~7주</span>③ 음악 · 나만의 노래와 앨범 표지</h2>
+  <p class="meta">원고에서 마음에 남는 문장을 골라 AI와 함께 노랫말을 쓰고, AI로 노래를 만들었어요. 노랫말 카드와 앨범 표지는 캔바로 꾸몄어요. 곡 정보: 잔잔한 포크 발라드 · 느린 빠르기 · 3분 남짓</p>
+  <div class="lyrics">
+    <div><h4>1절</h4>대문을 열면 바람이 먼저
+짠 내음 안고 들어오던 집
+어머니 빨래 줄에 걸린
+하얀 봄날이 흔들렸지</div>
+    <div><h4>후렴</h4>바다가 보이는 골목 끝에
+내 어린 날이 아직 살아
+언젠가 너의 손을 잡고
+그 대문 다시 열어 볼게</div>
+  </div>
+  <div class="say"><b>AI에게 한 말:</b> “이 원고에서 노랫말로 쓸 만한 문장을 골라 주고, 4줄씩 운율을 맞춰 줘. 내 말투는 남겨 줘.”</div>
+  <div class="gallery">
+    <figure>
+      <svg viewBox="0 0 320 200" role="img" aria-label="캔바로 만든 노랫말 카드">
+        <rect width="320" height="200" fill="#f7eef0"/>
+        <text x="160" y="40" text-anchor="middle" fill="#c8586a" font-size="13" font-family="Malgun Gothic, sans-serif">♪ 후렴</text>
+        <text x="160" y="78" text-anchor="middle" fill="#1f2a37" font-size="16" font-family="Malgun Gothic, sans-serif">바다가 보이는 골목 끝에</text>
+        <text x="160" y="104" text-anchor="middle" fill="#1f2a37" font-size="16" font-family="Malgun Gothic, sans-serif">내 어린 날이 아직 살아</text>
+        <text x="160" y="130" text-anchor="middle" fill="#1f2a37" font-size="16" font-family="Malgun Gothic, sans-serif">언젠가 너의 손을 잡고</text>
+        <text x="160" y="156" text-anchor="middle" fill="#1f2a37" font-size="16" font-family="Malgun Gothic, sans-serif">그 대문 다시 열어 볼게</text>
+      </svg>
+      <figcaption>6주 · 노랫말 카드 (캔바)</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 320 200" role="img" aria-label="캔바로 만든 앨범 표지">
+        <rect width="320" height="200" fill="#1f3b4d"/>
+        <rect x="90" y="20" width="140" height="140" fill="#5b9cc0"/><circle cx="190" cy="60" r="16" fill="#f6c56b"/>
+        <path d="M90 120 Q125 110 160 120 T230 120" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+        <text x="160" y="182" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Malgun Gothic, sans-serif">봄날 · 바다가 보이는 골목</text>
+      </svg>
+      <figcaption>7주 · 대표작③ 앨범 표지 (삽화를 다시 써서 캔바로)</figcaption>
+    </figure>
+  </div>
+  <div class="prompt"><b>배운 것:</b> AI로 만든 노래·그림은 서비스마다 쓸 수 있는 범위(약관)가 달라요. 가족과 나누는 건 괜찮지만, 판매하거나 대회에 낼 때는 먼저 확인해요.</div>
+</section>
+
+<section id="video">
+  <h2><span class="tag" style="background:var(--violet)">8~9주</span>④ 영상 · 추억 뮤직비디오</h2>
+  <p class="meta">캔바 동영상에서 삽화·옛 사진·내 노래를 엮고 자막을 넣었어요. 아래는 장면 계획표예요.</p>
+  <table>
+    <thead><tr><th>시간</th><th>화면 (캔바 동영상)</th><th>소리·자막</th></tr></thead>
+    <tbody>
+      <tr><td>0:00–0:15</td><td>그림책 표지가 천천히 커짐 (애니메이션 효과)</td><td>파도 소리, 제목 자막</td></tr>
+      <tr><td>0:15–0:50</td><td>장면 1 삽화 → AI로 복원한 옛 가족사진</td><td>1절 시작, 노랫말 자막</td></tr>
+      <tr><td>0:50–1:30</td><td>빨간 자전거 삽화, 장면 전환 효과</td><td>후렴</td></tr>
+      <tr><td>1:30–2:40</td><td>지금의 바닷가 사진(직접 촬영)</td><td>2절</td></tr>
+      <tr><td>2:40–3:10</td><td>장면 8 원고 문장이 한 줄씩 나타남</td><td>마지막 후렴, “손주에게” 자막</td></tr>
+    </tbody>
+  </table>
+  <div class="twostep">
+    <div class="ai"><h4>AI가 한 일</h4><ul><li>노래 만들기</li><li>자막으로 넣을 문장 고르기</li></ul></div>
+    <div class="cv"><h4>캔바에서 한 일</h4><ul><li>장면 순서대로 사진·그림 놓기</li><li>노래 넣기, 자막·전환 효과, 영상 저장</li></ul></div>
+  </div>
+  <div class="prompt"><b>배운 것:</b> 얼굴과 목소리를 흉내 낸 딥페이크 영상이 있어요. 가족 목소리로 돈을 보내 달라는 영상·전화는 끊고 직접 다시 전화해서 확인해요.</div>
+</section>
+
+<section id="code">
+  <h2><span class="tag" style="background:var(--leaf)">10~11주</span>⑤ 바이브코딩 · 나의 홈페이지</h2>
+  <p class="meta">코드를 쓰지 않고 AI에게 말로 부탁해서 페이지를 만들고, 캔바 웹사이트로 꾸며서 무료 주소(○○.my.canva.site)에 올렸어요. 지금 보고 계신 이 페이지가 그 모습을 흉내 낸 예시예요.</p>
+  <div class="say"><b>AI에게 처음 한 말:</b> “내 원고, 그림, 노래, 뮤직비디오를 한 페이지에 모아 줘. 글씨는 크게, 바다 색으로.”</div>
+  <div class="say"><b>고칠 때 한 말:</b> “표지가 너무 작아. 맨 위에 크게 보여 줘. 그리고 손주가 휴대폰으로 볼 수 있게 해 줘.”</div>
+  <div class="say cv"><b>캔바에서 한 일:</b> 공유 → 웹사이트 → 웹사이트 게시. 받은 주소로 QR 코드를 만들어 초대장에 넣었어요.</div>
+  <div class="result">
+    <div>📖<br>원고 8장면</div><div>🎨<br>삽화·표지</div><div>🎵<br>나만의 노래</div><div>🎬<br>뮤직비디오</div><div>🔗<br>링크·QR 공유</div>
+  </div>
+</section>
+
+<section id="weeks">
+  <h2>12주 동안 쌓인 결과물</h2>
+  <p class="meta">매주 하나씩 만들어서, 마지막 주에 홈페이지 하나로 모았어요.</p>
+  <div class="weeks">
+    <div><b>1주</b> 나만의 AI 비서·캔바 시작</div>
+    <div><b>2주</b> 인사 카드</div>
+    <div><b>3주</b> 대표작① 이야기 원고</div>
+    <div><b>4주</b> 장면 삽화</div>
+    <div><b>5주</b> 대표작② 그림책 표지·초대장</div>
+    <div><b>6주</b> 노랫말 카드</div>
+    <div><b>7주</b> 대표작③ 나의 노래·앨범 표지</div>
+    <div><b>8주</b> 추억 영상</div>
+    <div><b>9주</b> 대표작④ 뮤직비디오</div>
+    <div><b>10주</b> 홈페이지 첫 페이지</div>
+    <div><b>11주</b> 대표작⑤ 나의 홈페이지</div>
+    <div><b>12주</b> 가족 초대 발표회·수료</div>
+  </div>
+</section>
+
+<div class="free">
+  <b>캔바 무료 요금제로 만들 수 있어요</b>
+  <ul>
+    <li>AI 그림·디자인 만들기는 한 달 사용량이 정해져 있어요. 한 번에 여러 장 만들지 말고, 고를 그림을 미리 정해요.</li>
+    <li>AI 글쓰기(매직 라이트)는 사용량이 거의 줄지 않아요.</li>
+    <li>배경 지우기는 유료 기능이라 이 강좌에서는 쓰지 않아요.</li>
+    <li>홈페이지는 무료 주소로 5개까지 올릴 수 있어요.</li>
+  </ul>
+</div>
+
+<footer>강좌: AI와 캔바로 만드는 나의 이야기 — 글·그림·노래·영상·홈페이지 · 담당 You쌤 유희진 · You쌤융합교육원 by YouDefine<br>이 페이지의 인물·이야기·노랫말은 강좌 소개용 예시입니다. 캔바 무료 요금제 내용은 2026-12-08 캔바 도움말 기준이며 바뀔 수 있어요.</footer>
+</div>
+</body>
+</html>

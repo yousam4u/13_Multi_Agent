@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>창원, 실사판 오픈월드 — 게임 UI 시안 v1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+:root{
+  --mint:#4BE3B0;      /* UI 주색 */
+  --mint-dim:#2A8F6E;  /* 테두리·비활성 */
+  --ink:#0B1F1A;       /* 패널 바탕 */
+  --panel:rgba(11,31,26,.78);
+  --warn:#FF5A5F;      /* 보스·실패 */
+  --gold:#FFD25A;      /* 보상 */
+  --px:"Galmuri11","Galmuri9","DungGeunMo",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#eee;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+header{padding:28px 32px 8px}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;color:#aaa;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:22px;padding:20px 32px 40px}
+.tile{background:#1b1b1b;border-radius:10px;overflow:hidden;border:1px solid #2a2a2a}
+.cap{padding:10px 14px;font-size:13px;color:#bbb;line-height:1.5}
+.cap b{color:#fff;font-size:14px}
+/* 16:9 프레임 */
+.frame{position:relative;aspect-ratio:16/9;background:#222 center/cover no-repeat;overflow:hidden;font-family:var(--px);container-type:inline-size}
+.frame::before{content:"";position:absolute;inset:-24px;background:inherit;filter:blur(6px) brightness(.55) saturate(.6);z-index:0}
+.frame>*{position:absolute;z-index:1}
+/* 공통 패널 */
+.pnl{background:var(--panel);border:2px solid var(--mint);box-shadow:0 0 0 2px var(--ink),0 0 12px rgba(75,227,176,.35);color:var(--mint)}
+.u{font-size:2.4cqw}
+
+/* 1. HP 바 */
+.hp{left:3%;top:5%;padding:.6cqw 1cqw;display:flex;gap:.8cqw;align-items:center}
+.hp .lbl{font-size:2cqw}
+.hp .bar{width:18cqw;height:1.8cqw;border:2px solid var(--mint);padding:2px;background:var(--ink)}
+.hp .fill{height:100%;width:80%;background:repeating-linear-gradient(90deg,var(--mint) 0 calc(20% - 3px),transparent calc(20% - 3px) 20%)}
+.hp.full .fill{animation:fill 1.6s steps(5) infinite alternate}
+@keyframes fill{from{width:20%}to{width:100%}}
+/* 미니맵 */
+.mini{right:3%;top:5%;width:15cqw;height:15cqw;border-radius:50%;overflow:hidden;padding:0}
+.mini svg{width:100%;height:100%}
+.ride{left:50%;bottom:5%;transform:translateX(-50%);padding:.5cqw 1.4cqw;font-size:2cqw}
+
+/* PRESS START */
+.start{left:50%;top:50%;transform:translate(-50%,-50%);font-size:7cqw;color:var(--mint);text-shadow:0 0 1.5cqw rgba(75,227,176,.7);letter-spacing:.3cqw;animation:blink 1s steps(1) infinite;font-family:var(--px)}
+@keyframes blink{50%{opacity:0}}
+.coin{left:50%;top:68%;transform:translateX(-50%);font-size:2cqw;color:#fff}
+
+/* 퀘스트 */
+.quest{left:3%;top:22%;padding:1cqw 1.4cqw;width:30cqw}
+.quest .t{font-size:1.6cqw;color:var(--mint-dim);color:#9fe9cf}
+.quest .n{font-size:2.6cqw;margin-top:.4cqw}
+.stamp{left:12%;top:47%;font-size:7cqw;color:var(--gold);border:.6cqw solid var(--gold);padding:0 1.5cqw;transform:rotate(-12deg);text-shadow:0 0 1cqw rgba(0,0,0,.6);animation:stamp 2.4s ease-out infinite}
+@keyframes stamp{0%,20%{transform:rotate(-12deg) scale(2.2);opacity:0}32%{transform:rotate(-12deg) scale(1);opacity:1}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+
+/* 아이템 획득 */
+.item{right:4%;top:18%;padding:1.2cqw 1.6cqw;width:30cqw;animation:slide 2.4s ease-out infinite}
+@keyframes slide{0%{transform:translateX(120%)}15%,100%{transform:translateX(0)}}
+.item .h{font-size:2.8cqw;color:var(--gold)}
+.item .row{display:flex;justify-content:space-between;font-size:2.2cqw;margin-top:.6cqw}
+.item .row .v{color:#fff}
+.item .icon{display:inline-block;width:2.6cqw;height:2.6cqw;background:var(--warn);border:2px solid #fff;margin-right:.6cqw;vertical-align:middle;
+  clip-path:polygon(20% 0,80% 0,100% 30%,100% 70%,80% 100%,20% 100%,0 70%,0 30%)}
+
+/* 보스 */
+.boss{left:50%;top:5%;transform:translateX(-50%);width:56cqw;text-align:center;font-family:var(--px)}
+.boss .nm{display:inline-block;background:var(--warn);color:#fff;font-size:2.4cqw;padding:.3cqw 1.2cqw;border:2px solid #fff}
+.boss .bar{margin-top:.6cqw;height:2cqw;border:2px solid #fff;background:#300;padding:2px}
+.boss .bar i{display:block;height:100%;width:97%;background:linear-gradient(#ff8a8e,var(--warn))}
+.fail{left:50%;top:40%;transform:translateX(-50%);font-size:4cqw;color:#fff;background:rgba(0,0,0,.6);padding:.6cqw 2cqw;font-family:var(--px)}
+.bonus{right:4%;bottom:12%;padding:1cqw 1.6cqw;border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(255,210,90,.5);font-size:2.6cqw;animation:pop 1.2s ease-in-out infinite alternate}
+@keyframes pop{to{transform:scale(1.06)}}
+
+/* 숨겨진 맵 */
+.found{left:50%;top:14%;transform:translateX(-50%);padding:1cqw 3cqw;font-size:3.2cqw;white-space:nowrap;animation:fade 3s ease-in-out infinite}
+@keyframes fade{0%{opacity:0}15%,60%{opacity:1}100%{opacity:0}}
+.uioff{right:3%;bottom:5%;font-size:1.6cqw;color:#fff;opacity:.7}
+
+/* 세이브 */
+.save{left:50%;bottom:9%;transform:translateX(-50%);width:40cqw;padding:1cqw 1.6cqw;text-align:center}
+.save .t{font-size:2.8cqw}
+.save .load{margin-top:.8cqw;height:1.6cqw;border:2px solid var(--mint);padding:2px}
+.save .load i{display:block;height:100%;background:var(--mint);animation:load 2.5s steps(10) infinite}
+@keyframes load{from{width:0}to{width:100%}}
+.save .s{font-size:1.6cqw;margin-top:.5cqw;color:#9fe9cf}
+
+/* 진행률 */
+.prog{right:3%;top:5%;width:30cqw;padding:1cqw}
+.prog .h{display:flex;justify-content:space-between;align-items:baseline;font-size:2.2cqw}
+.prog .h b{font-size:3.6cqw;color:#fff}
+.prog svg{width:100%;margin-top:.6cqw;display:block}
+
+/* CONTINUE */
+.cont{left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;color:var(--mint);font-family:var(--px)}
+.cont .q{font-size:6cqw;text-shadow:0 0 1.5cqw rgba(75,227,176,.6)}
+.cont .o{font-size:3.4cqw;margin-top:1.5cqw;display:flex;gap:6cqw;justify-content:center}
+.cont .o .sel::before{content:"▶ ";animation:blink 1s steps(1) infinite}
+.cont .o .no{color:var(--mint-dim)}
+.slogan{left:50%;top:70%;transform:translateX(-50%);font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:800;font-size:4.4cqw;color:#fff;white-space:nowrap}
+.logo{left:50%;top:84%;transform:translateX(-50%);font-size:1.6cqw;color:#888;border:1px dashed #666;padding:.4cqw 1.4cqw;font-family:sans-serif}
+
+/* 사투리 자막 */
+.sub{left:50%;bottom:7%;transform:translateX(-50%);text-align:center;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;white-space:nowrap}
+.sub .d{font-size:5cqw;font-weight:900;color:#fff;-webkit-text-stroke:.35cqw #111;paint-order:stroke fill}
+.sub .s{display:inline-block;margin-top:.6cqw;font-size:2.2cqw;color:#111;background:var(--mint);padding:.2cqw 1cqw;font-weight:700}
+
+/* 스펙 */
+.spec{padding:0 32px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.spec div{background:#1b1b1b;border:1px solid #2a2a2a;border-radius:10px;padding:14px;font-size:13px;line-height:1.7;color:#ccc}
+.spec h3{margin:0 0 6px;font-size:14px;color:#fff}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid #555}
+.pxs{font-family:var(--px);font-size:18px;color:var(--mint)}
+</style>
+</head>
+<body>
+<header>
+  <h1>창원, 실사판 오픈월드 — 게임 UI 시안 v1</h1>
+  <p>배경은 콘티 이미지를 흐리게 처리한 임시 배경 · 실제 영상에서는 촬영본 위에 얹습니다 · 움직임은 브라우저에서 확인</p>
+</header>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 창원 미니맵(추상화한 도형, 실제 지도 아님) -->
+    <g id="map">
+      <rect width="200" height="200" fill="#0B1F1A"/>
+      <path d="M0 0H200V90C175 100 160 120 150 140C140 160 120 165 100 160C85 175 70 190 40 200H0Z" fill="#163a30"/>
+      <path d="M0 0H200V90C175 100 160 120 150 140C140 160 120 165 100 160C85 175 70 190 40 200H0Z" fill="none" stroke="#4BE3B0" stroke-width="2"/>
+      <g stroke="#2A8F6E" stroke-width="1.5" fill="none">
+        <path d="M20 40H180M20 75H170M60 10V150M120 10V140"/>
+        <circle cx="90" cy="58" r="10"/>
+      </g>
+      <circle cx="40" cy="185" r="3" fill="#2A8F6E"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="grid">
+
+  <!-- 1 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S1.png)">
+      <div class="start">PRESS START</div>
+      <div class="coin">QR을 찍어 시작하세요</div>
+    </div>
+    <div class="cap"><b>① PRESS START (S1)</b> · 1초 간격 깜빡임 · 동전 효과음과 동시에 사라짐</div>
+  </div>
+
+  <!-- 2 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S2.png)">
+      <div class="pnl hp full"><span class="lbl">HP</span><div class="bar"><div class="fill"></div></div></div>
+      <div class="pnl mini"><svg viewBox="0 0 200 200"><use href="#map"/><circle cx="90" cy="58" r="6" fill="#FFD25A"><animate attributeName="r" values="5;8;5" dur="1s" repeatCount="indefinite"/></circle></svg></div>
+      <div class="pnl ride">탈것: 누비자</div>
+    </div>
+    <div class="cap"><b>② 기본 HUD (S2~S8 공통)</b> · HP 바(5칸) · 창원 미니맵(추상 도형) · 탈것 표시 · UI는 0.3초 간격으로 하나씩 '착' 붙음</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S3.png)">
+      <div class="pnl quest"><div class="t">QUEST 1</div><div class="n">로터리를 통과하라</div></div>
+      <div class="stamp">CLEAR!</div>
+    </div>
+    <div class="cap"><b>③ 퀘스트 창 + CLEAR 도장 (S3)</b> · 도장은 크게 → 쾅 찍히는 애니메이션 · 효과음 동기화</div>
+  </div>
+
+  <!-- 4 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S4.png)">
+      <div class="pnl hp full"><span class="lbl">HP</span><div class="bar"><div class="fill"></div></div></div>
+      <div class="pnl item">
+        <div class="h"><span class="icon"></span>아이템 획득!</div>
+        <div class="row"><span>마산 건아구찜</span><span class="v">×1</span></div>
+        <div class="row"><span>HP</span><span class="v">+100</span></div>
+        <div class="row"><span>매운맛</span><span class="v">+50</span></div>
+      </div>
+    </div>
+    <div class="cap"><b>④ 아이템 획득 팝업 (S4)</b> · 오른쪽에서 밀려 들어옴 · 동시에 HP 바가 꽉 참 · 레벨업 효과음</div>
+  </div>
+
+  <!-- 5 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S5.png)">
+      <div class="boss"><span class="nm">BOSS · 어시장 이모 Lv.99</span><div class="bar"><i></i></div></div>
+      <div class="fail">흥정 실패…</div>
+      <div class="pnl bonus">?! 히든 보상: 덤 획득</div>
+    </div>
+    <div class="cap"><b>⑤ 보스전 (S5)</b> · 빨간 이름표 + 체력바(거의 꽉 참 = 못 이김) · "흥정 실패" 다음 1초 정적 → 금색 "히든 보상"</div>
+  </div>
+
+  <!-- 6 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S6.png)">
+      <div class="pnl found">숨겨진 맵 발견 · 저도</div>
+      <div class="uioff">이후 UI 전부 OFF</div>
+    </div>
+    <div class="cap"><b>⑥ 숨겨진 맵 배너 (S6)</b> · 2초만 떴다 사라짐 → 이어서 모든 UI가 한 칸씩 지워짐 (감정 정점)</div>
+  </div>
+
+  <!-- 7 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S7.png)">
+      <div class="pnl save"><div class="t">SAVE POINT</div><div class="load"><i></i></div><div class="s">저장 중… 진해 흑백다방 · 세이브 파일 1955</div></div>
+    </div>
+    <div class="cap"><b>⑦ 세이브 포인트 (S7)</b> · 10칸 로딩 바 · UI가 조용히 되돌아오는 첫 요소</div>
+  </div>
+
+  <!-- 8 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S8.png)">
+      <div class="pnl prog">
+        <div class="h"><span>진행률</span><b>12%</b></div>
+        <svg viewBox="0 0 200 200">
+          <defs><clipPath id="lit"><circle cx="90" cy="58" r="34"/><circle cx="40" cy="178" r="16"/></clipPath></defs>
+          <use href="#map" opacity=".25"/>
+          <g clip-path="url(#lit)"><use href="#map"/></g>
+          <circle cx="90" cy="58" r="5" fill="#FFD25A"/>
+        </svg>
+      </div>
+    </div>
+    <div class="cap"><b>⑧ 진행률 미니맵 (S8)</b> · 밝혀진 곳만 선명, 나머지는 안개(흐림) · 숫자 12%는 연출용 가상 수치</div>
+  </div>
+
+  <!-- 9 -->
+  <div class="tile">
+    <div class="frame" style="background:#000">
+      <div class="cont"><div class="q">CONTINUE?</div><div class="o"><span class="sel">YES</span><span class="no">NO</span></div></div>
+      <div class="slogan">창원, 실사판 오픈월드</div>
+      <div class="logo">창원시 로고 · QR 자리</div>
+    </div>
+    <div class="cap"><b>⑨ 엔딩 카드 (S9)</b> · 커서가 YES로 '딸깍' → 슬로건은 픽셀체가 아닌 굵은 고딕(가독성)</div>
+  </div>
+
+  <!-- 10 -->
+  <div class="tile">
+    <div class="frame" style="background-image:url(../conti/S5.png)">
+      <div class="sub"><div class="d">단디 들고 가래이</div><span class="s">잘 들고 가요</span></div>
+    </div>
+    <div class="cap"><b>⑩ 사투리 자막</b> · 사투리는 크고 굵게(흰 글씨 + 검은 테두리) · 표준어는 민트 띠로 작게 · 소리 꺼도 웃겨야 함</div>
+  </div>
+
+</div>
+
+<div class="spec">
+  <div><h3>색</h3>
+    <span class="sw" style="background:#4BE3B0"></span>민트 #4BE3B0 — UI 주색<br>
+    <span class="sw" style="background:#0B1F1A"></span>잉크 #0B1F1A — 패널 바탕(78% 불투명)<br>
+    <span class="sw" style="background:#FFD25A"></span>골드 #FFD25A — 보상·CLEAR<br>
+    <span class="sw" style="background:#FF5A5F"></span>레드 #FF5A5F — 보스·위험<br>
+    색은 이 4가지만 씁니다.</div>
+  <div><h3>글꼴</h3>
+    <span class="pxs">갈무리11 픽셀체 ABC 123</span><br>
+    UI 글자: 픽셀체(예: 갈무리, 둥근모꼴)<br>
+    슬로건·자막: 굵은 고딕<br>
+    ※ 글꼴 라이선스(영상 상업 이용 가능 여부)는 확정 전 확인</div>
+  <div><h3>배치 규칙</h3>
+    가장자리 여백: 화면 폭의 3% 이상<br>
+    세로(9:16) 버전: UI를 위·아래 15% 안쪽으로, 오른쪽 버튼 영역 피하기<br>
+    한 화면에 패널 최대 3개</div>
+  <div><h3>움직임</h3>
+    등장: 0.2~0.3초, 계단식(steps) 움직임으로 '게임 느낌'<br>
+    효과음과 프레임 단위로 맞춤<br>
+    S6에서만 UI 완전 OFF</div>
+</div>
+</body>
+</html>

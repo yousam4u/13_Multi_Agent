@@ -4,8 +4,8 @@ title: 방과후 엔진 작업 Knowledge Delta
 type: knowledge-delta
 status: candidate
 version: 1.0
-created: 2026-09-08
-updated: 2026-09-08
+created: 2026-10-03
+updated: 2026-10-03
 owner: You쌤
 semantic_role: evaluation
 scope: project
@@ -34,12 +34,10 @@ freshness: current
 
 - 생성 전 Source Packet으로 학교 Context를 동결한다
 - 게시 전 파일 형식별 Read-back과 미치환 태그 검사를 수행한다
-- 검증 또는 승인 실패 결과는 정상 출력 대신 quarantine에 격리한다
 
 ## 미해결 항목
 
-- unresolved_tags
-- output_readback_failed
+- 없음
 
 ## 승격 판정
 

@@ -12,7 +12,7 @@ YouDefine AI OS에서 관리하는 주요 앱의 공식 등록 정보.
 - Owner: YouDefine
 - Integration Type: Core
 - Auth: Supabase Auth (프로젝트 `AfterSchool-Pro` 공유, D-14)
-- Deploy: Vercel, 도메인 `youdefine.kr`(구매 완료, D-17)
+- Deploy: Vercel (도메인 미정, O-01)
 - Notes: 전체 서비스 통합 진입점
 
 ## 2. afterschool-engine
@@ -24,9 +24,8 @@ YouDefine AI OS에서 관리하는 주요 앱의 공식 등록 정보.
 - Access: Admin only
 - Supabase: `AfterSchool-Pro` (arhykgctsixmgtvntlrj) — Platform과 같은 프로젝트
 - Platform 진입점: `/admin/afterschool` 런처 (ROADMAP Phase 4) — 하위 라우트 없음 (D-03)
-- 서브도메인: `school.youdefine.kr`(확정, D-17) — 실제 배포·DNS 연결은 아직(O-02)
 - SSO/API 연계: ROADMAP Phase 8
-- Notes: 코드 및 로컬 프로젝트를 YouDefine Platform 폴더로 이동하지 않음
+- Notes: 코드 및 로컬 프로젝트를 YouDefine Platform 폴더로 이동하지 않음. 배포 URL 미정(O-02)
 
 ## 3. YouRecall
 - Name: YouRecall
@@ -36,9 +35,8 @@ YouDefine AI OS에서 관리하는 주요 앱의 공식 등록 정보.
 - Integration Type: External App
 - Access: 현재 Admin 연결, 향후 Member 기능 확장 가능
 - Platform 진입점: `/admin/yourecall` 런처 (ROADMAP Phase 4), 공개 소개 `/projects/yourecall` (D-04)
-- 서브도메인: `yourecall.youdefine.kr`(확정, D-17) — 실제 배포·DNS 연결은 아직(O-02)
 - SSO/API 연계: ROADMAP Phase 8
-- Notes: PC/Android/iOS 확장 고려
+- Notes: PC/Android/iOS 확장 고려. 배포 URL 미정(O-02)
 
 ## 운영 원칙
 1. 로컬 폴더 위치가 달라도 허용한다.
